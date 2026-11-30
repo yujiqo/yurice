@@ -25,7 +25,7 @@ PanelWindow {
   }
 ```
 
-[`modules/bar/Bar.qml:46-48`](../../config/quickshell/modules/bar/Bar.qml#L46-L48)
+[`modules/bar/Bar.qml:81-83`](../../config/quickshell/modules/bar/Bar.qml#L81-L83)
 
 Clicking an island asks for its panel, and clicking it again closes it. Since there's only one `dropdown` per bar, opening one panel closes any other on the same screen for free.
 
@@ -43,11 +43,12 @@ Here's the window's shape:
   implicitHeight: Math.min(Theme.barMarginTop + Theme.barHeight + Theme.dropdownMaxHeight + Theme.toastAreaHeight, modelData.height)
   exclusionMode: ExclusionMode.Normal
   exclusiveZone: Theme.barMarginTop + Theme.barHeight
+  WlrLayershell.layer: covered ? WlrLayer.Overlay : WlrLayer.Top
   WlrLayershell.keyboardFocus: dropdown !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   color: "transparent"
 ```
 
-[`modules/bar/Bar.qml:95-105`](../../config/quickshell/modules/bar/Bar.qml#L95-L105)
+[`modules/bar/Bar.qml:130-141`](../../config/quickshell/modules/bar/Bar.qml#L130-L141)
 
 The bar itself is 30 pixels high plus a 10 pixel margin, and that's all `exclusiveZone` reserves, so tiled windows start just below it. The window is much taller, though: room for the bar, a panel up to 520 pixels high (`dropdownMaxHeight`), and 420 pixels of toasts below it, all inside a transparent surface.
 
@@ -59,13 +60,13 @@ A transparent window still catches clicks, though. Without help, the empty area 
 
 ```qml
   mask: Region {
-    item: workspaces
+    item: root.onScreen ? workspaces : null
 
     Region {
-      item: leftRow
+      item: root.onScreen ? leftRow : null
     }
     Region {
-      item: rightRow
+      item: root.onScreen ? rightRow : null
     }
     Region {
       x: toasts.x
@@ -76,9 +77,9 @@ A transparent window still catches clicks, though. Without help, the empty area 
   }
 ```
 
-[`modules/bar/Bar.qml:107-122`](../../config/quickshell/modules/bar/Bar.qml#L107-L122)
+[`modules/bar/Bar.qml:143-158`](../../config/quickshell/modules/bar/Bar.qml#L143-L158)
 
-A `Region` tells the compositor which parts of the window accept input. Everything else passes straight through to whatever is underneath. The region here is the union of the three groups of islands and the visible toasts. Since the regions follow items, and an island grows into its panel, an open panel is clickable automatically and the mask shrinks again when it closes.
+A `Region` tells the compositor which parts of the window accept input. Everything else passes straight through to whatever is underneath. The region here is the union of the three groups of islands and the visible toasts, or nothing while the bar is hidden (see "Getting out of the way" below). Since the regions follow items, and an island grows into its panel, an open panel is clickable automatically and the mask shrinks again when it closes.
 
 ## Three groups
 
@@ -97,6 +98,10 @@ The bar has three groups of islands. The workspaces sit in the center, anchored 
       y: root.hideOffset
     }
 
+    HoverHandler {
+      id: leftHover
+    }
+
     UserIsland {
       host: root
     }
@@ -111,7 +116,7 @@ The bar has three groups of islands. The workspaces sit in the center, anchored 
     ...
 ```
 
-[`modules/bar/Bar.qml:145-167`](../../config/quickshell/modules/bar/Bar.qml#L145-L167)
+[`modules/bar/Bar.qml:185-211`](../../config/quickshell/modules/bar/Bar.qml#L185-L211)
 
 Every island gets `host: root`. That's how an island reaches the bar's `dropdown` and `request`, and it's the only thing an island knows about the bar.
 
@@ -176,7 +181,7 @@ The bar only ever reads `Islands.hidden`, the list of ids that fail that check. 
   }
 ```
 
-[`modules/bar/Bar.qml:79-85`](../../config/quickshell/modules/bar/Bar.qml#L79-L85)
+[`modules/bar/Bar.qml:114-120`](../../config/quickshell/modules/bar/Bar.qml#L114-L120)
 
 ### BarSlot
 
@@ -232,9 +237,28 @@ When a window covers the whole screen, the bar hides. Chapter 5 showed the sprin
   }
 ```
 
-[`modules/bar/Bar.qml:22-25`](../../config/quickshell/modules/bar/Bar.qml#L22-L25)
+[`modules/bar/Bar.qml:25-28`](../../config/quickshell/modules/bar/Bar.qml#L25-L28)
 
 Note what doesn't change: the exclusive zone. Tiled windows keep their space at the top, so the screen doesn't reflow every time a window goes full size and back. The bar only hides from windows that already cover that space, like fullscreen video.
+
+Hidden doesn't mean gone. The bar comes back over a fullscreen window while a panel is open, for 2 seconds (`Theme.barPeek`) after the volume, mute or brightness changes, and while the pointer is over it:
+
+```qml
+  readonly property bool hovered: workspacesHover.hovered || leftHover.hovered || rightHover.hovered
+  readonly property bool shown: !covered || dropdown !== "" || peek.running || hovered
+  readonly property bool onScreen: hide.value < 1
+  ...
+  function peekHere() {
+    if (modelData.name === Niri.activeOutput)
+      peek.restart();
+  }
+```
+
+[`modules/bar/Bar.qml:20-38`](../../config/quickshell/modules/bar/Bar.qml#L20-L38)
+
+`peek` is a `Timer`, and `Connections` on `Audio` and `Brightness` call `peekHere()` when their values change, so the media keys and the panel sliders both bring the bar up. Only the bar on the focused monitor peeks. Leaving the bar with the pointer restarts the timer, so it doesn't vanish the moment you move away.
+
+Niri draws fullscreen windows above the `Top` layer, so sliding the bar back in isn't enough on its own. While a window covers the screen, the bar sits on the `Overlay` layer (the `WlrLayershell.layer` line shown earlier). It stays there even when fully hidden, and `onScreen` empties the input mask and hides the toasts instead, so clicks go to the fullscreen window and notifications stay out of the way. Dropping back to `Top` once hidden doesn't work: under a fullscreen window the surface gets no frame callbacks, so Qt stops drawing it, and the next peek would run its whole animation before a frame reached the screen.
 
 ## Keeping the bar honest
 

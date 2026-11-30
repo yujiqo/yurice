@@ -4,6 +4,10 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ## [Unreleased]
 
+### Added
+
+- the bar no longer stays out of reach over fullscreen windows. it comes back while a panel is open (so panel keybinds work), for 2 seconds after you change the volume or brightness, and while your pointer is on it.
+
 ### Changed
 
 - the user panel has a new location group. the city you pick there sets the weather and the system time zone, so the clock is right even when your ip points to another country. set `syncTimeZone` to `false` in `settings.json` to keep managing it yourself. on nixos, `automatic-timezoned` is now off by default because it would fight over the time zone.

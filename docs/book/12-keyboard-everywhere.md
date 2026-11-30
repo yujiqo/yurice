@@ -10,7 +10,7 @@ Chapter 2 showed this line in the bar:
   WlrLayershell.keyboardFocus: dropdown !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 ```
 
-[`modules/bar/Bar.qml:104`](../../config/quickshell/modules/bar/Bar.qml#L104)
+[`modules/bar/Bar.qml:140`](../../config/quickshell/modules/bar/Bar.qml#L140)
 
 A layer-shell surface doesn't get keyboard input unless it asks. The bar asks for exclusive focus only while a panel is open, and gives it back when the panel closes, so you're never typing into a bar you can't see.
 

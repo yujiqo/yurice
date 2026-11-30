@@ -217,7 +217,7 @@ exclusiveZone: Theme.barMarginTop + Theme.barHeight
 WlrLayershell.keyboardFocus: dropdown !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 ```
 
-[`modules/bar/Bar.qml:95-104`](../../config/quickshell/modules/bar/Bar.qml#L95-L104)
+[`modules/bar/Bar.qml:130-140`](../../config/quickshell/modules/bar/Bar.qml#L130-L140)
 
 The last line matters for chapter 12. The bar takes keyboard focus only while a panel is open, so your typing never disappears into an invisible bar.
 

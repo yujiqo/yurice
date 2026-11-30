@@ -17,6 +17,9 @@ PanelWindow {
   readonly property string keyboardPanel: Panels.output === modelData.name ? Panels.name : ""
 
   readonly property bool covered: Niri.outputCovered(modelData.name, modelData.width, modelData.height)
+  readonly property bool hovered: workspacesHover.hovered || leftHover.hovered || rightHover.hovered
+  readonly property bool shown: !covered || dropdown !== "" || peek.running || hovered
+  readonly property bool onScreen: hide.value < 1
   readonly property real hideOffset: -(Theme.barMarginTop + Theme.barHeight + 8) * hide.value
 
   onCoveredChanged: {
@@ -24,9 +27,41 @@ PanelWindow {
       dropdown = "";
   }
 
+  onHoveredChanged: {
+    if (!hovered)
+      peekHere();
+  }
+
+  function peekHere() {
+    if (modelData.name === Niri.activeOutput)
+      peek.restart();
+  }
+
   Spring {
     id: hide
-    target: root.covered ? 1 : 0
+    target: root.shown ? 0 : 1
+  }
+
+  Timer {
+    id: peek
+    interval: Theme.barPeek
+  }
+
+  Connections {
+    target: Audio
+    function onPercentChanged() {
+      root.peekHere();
+    }
+    function onMutedChanged() {
+      root.peekHere();
+    }
+  }
+
+  Connections {
+    target: Brightness
+    function onPercentChanged() {
+      root.peekHere();
+    }
   }
 
   onKeyboardPanelChanged: {
@@ -101,17 +136,18 @@ PanelWindow {
   implicitHeight: Math.min(Theme.barMarginTop + Theme.barHeight + Theme.dropdownMaxHeight + Theme.toastAreaHeight, modelData.height)
   exclusionMode: ExclusionMode.Normal
   exclusiveZone: Theme.barMarginTop + Theme.barHeight
+  WlrLayershell.layer: covered ? WlrLayer.Overlay : WlrLayer.Top
   WlrLayershell.keyboardFocus: dropdown !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   color: "transparent"
 
   mask: Region {
-    item: workspaces
+    item: root.onScreen ? workspaces : null
 
     Region {
-      item: leftRow
+      item: root.onScreen ? leftRow : null
     }
     Region {
-      item: rightRow
+      item: root.onScreen ? rightRow : null
     }
     Region {
       x: toasts.x
@@ -132,6 +168,10 @@ PanelWindow {
     }
     output: root.modelData.name
     host: root
+
+    HoverHandler {
+      id: workspacesHover
+    }
   }
 
   Toasts {
@@ -139,7 +179,7 @@ PanelWindow {
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.top: workspaces.bottom
     anchors.topMargin: Theme.barGap * 2
-    visible: root.modelData.name === Niri.activeOutput
+    visible: root.onScreen && root.modelData.name === Niri.activeOutput
   }
 
   Row {
@@ -152,6 +192,10 @@ PanelWindow {
     opacity: 1 - hide.value
     transform: Translate {
       y: root.hideOffset
+    }
+
+    HoverHandler {
+      id: leftHover
     }
 
     UserIsland {
@@ -217,6 +261,10 @@ PanelWindow {
     opacity: 1 - hide.value
     transform: Translate {
       y: root.hideOffset
+    }
+
+    HoverHandler {
+      id: rightHover
     }
 
     BarSlot {

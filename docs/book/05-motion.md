@@ -202,13 +202,13 @@ The bar uses one to hide. When a window covers the whole screen, the bar slides 
   ...
   Spring {
     id: hide
-    target: root.covered ? 1 : 0
+    target: root.shown ? 0 : 1
   }
 ```
 
-[`modules/bar/Bar.qml:20-29`](../../config/quickshell/modules/bar/Bar.qml#L20-L29)
+[`modules/bar/Bar.qml:23-42`](../../config/quickshell/modules/bar/Bar.qml#L23-L42)
 
-Two lines of logic. The binding from chapter 2 flips `covered`, the spring turns it into motion, and the offset follows.
+Two lines of logic. `shown` is false when the binding from chapter 2 flips `covered` (chapter 10 covers the exceptions), the spring turns it into motion, and the offset follows.
 
 Notice the shape that keeps repeating: a boolean becomes a 0→1 spring, and every animated property is a formula of that one number. Width, opacity and offset can't drift apart, because they're the same number.
 

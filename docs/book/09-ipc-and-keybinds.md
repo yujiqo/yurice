@@ -127,7 +127,7 @@ Follow `Mod+A` all the way:
      }
    ```
 
-   [`modules/bar/Bar.qml:31-36`](../../config/quickshell/modules/bar/Bar.qml#L31-L36)
+   [`modules/bar/Bar.qml:67-72`](../../config/quickshell/modules/bar/Bar.qml#L67-L72)
 
 6. The volume island sees `dropdown === "volume"` and grows into its panel (chapter 11).
 
@@ -138,7 +138,7 @@ It also works the other way. If you close the panel with `Esc` or a click, the b
       Panels.close();
 ```
 
-[`modules/bar/Bar.qml:67-68`](../../config/quickshell/modules/bar/Bar.qml#L67-L68)
+[`modules/bar/Bar.qml:102-103`](../../config/quickshell/modules/bar/Bar.qml#L102-L103)
 
 There are two pieces of state here, the global `Panels.name` and each bar's own `dropdown`. They're needed because a click on an island is local to one bar, while a keybind is global. The two `on…Changed` handlers keep them in step. The launcher and power menu use the same pattern with `Launcher.output` and `Session.output`.
 
