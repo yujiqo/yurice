@@ -6,6 +6,7 @@ QtObject {
     t.eq(Hotkeys.keysOf("Mod+Shift+Slash"), ["Super", "Shift", "/"]);
     t.eq(Hotkeys.keysOf("XF86AudioMute"), ["Mute"]);
     t.eq(Hotkeys.keysOf("XF86Calculator"), ["Calculator"]);
+    t.eq(Hotkeys.keysOf("Alt+Shift+XF86AudioRaiseVolume"), ["Alt", "Shift", "Vol +"]);
   }
 
   function test_humanize(t) {

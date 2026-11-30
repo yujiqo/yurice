@@ -30,6 +30,10 @@ binds {
   // section: Media
   XF86AudioRaiseVolume allow-when-locked=true hotkey-overlay-title="Volume up" { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
   XF86AudioLowerVolume allow-when-locked=true hotkey-overlay-title="Volume down" { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
+  Alt+XF86AudioRaiseVolume allow-when-locked=true hotkey-overlay-title="Volume up 5%" { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+ -l 1.0"; }
+  Alt+XF86AudioLowerVolume allow-when-locked=true hotkey-overlay-title="Volume down 5%" { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-"; }
+  Alt+Shift+XF86AudioRaiseVolume allow-when-locked=true hotkey-overlay-title="Volume up 1%" { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.01+ -l 1.0"; }
+  Alt+Shift+XF86AudioLowerVolume allow-when-locked=true hotkey-overlay-title="Volume down 1%" { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.01-"; }
   XF86AudioMute        allow-when-locked=true hotkey-overlay-title="Mute output" { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
   XF86AudioMicMute     allow-when-locked=true hotkey-overlay-title="Mute microphone" { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
 
@@ -38,8 +42,12 @@ binds {
   XF86AudioPrev        allow-when-locked=true hotkey-overlay-title="Previous track" { spawn-sh "playerctl previous"; }
   XF86AudioNext        allow-when-locked=true hotkey-overlay-title="Next track" { spawn-sh "playerctl next"; }
 
-  XF86MonBrightnessUp allow-when-locked=true hotkey-overlay-title="Brightness up" { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
-  XF86MonBrightnessDown allow-when-locked=true hotkey-overlay-title="Brightness down" { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
+  XF86MonBrightnessUp allow-when-locked=true hotkey-overlay-title="Brightness up" { spawn "brightnessctl" "--class=backlight" "--min-value=1%" "set" "+10%"; }
+  XF86MonBrightnessDown allow-when-locked=true hotkey-overlay-title="Brightness down" { spawn "brightnessctl" "--class=backlight" "--min-value=1%" "set" "10%-"; }
+  Alt+XF86MonBrightnessUp allow-when-locked=true hotkey-overlay-title="Brightness up 5%" { spawn "brightnessctl" "--class=backlight" "--min-value=1%" "set" "+5%"; }
+  Alt+XF86MonBrightnessDown allow-when-locked=true hotkey-overlay-title="Brightness down 5%" { spawn "brightnessctl" "--class=backlight" "--min-value=1%" "set" "5%-"; }
+  Alt+Shift+XF86MonBrightnessUp allow-when-locked=true hotkey-overlay-title="Brightness up 1%" { spawn "brightnessctl" "--class=backlight" "--min-value=1%" "set" "+1%"; }
+  Alt+Shift+XF86MonBrightnessDown allow-when-locked=true hotkey-overlay-title="Brightness down 1%" { spawn "brightnessctl" "--class=backlight" "--min-value=1%" "set" "1%-"; }
 
   // section: Windows
   Mod+X repeat=false { close-window; }

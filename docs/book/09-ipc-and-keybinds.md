@@ -85,6 +85,8 @@ Look at the media keys:
 
 The volume key calls PipeWire's `wpctl` directly, not the shell. That's deliberate. It works even if the shell has crashed or is restarting, and `allow-when-locked=true` lets it work on the lock screen. The shell still finds out. PipeWire tells the `Audio` service, and the volume island updates like it would after any other change. One source of truth again: nobody tells the shell "volume went up", it just sees it.
 
+The same key with `Alt` steps by 5% (`0.05+`), and with `Alt+Shift` by 1% (`0.01+`), like Option and Option+Shift on macOS. The brightness keys work the same way through `brightnessctl`, with `--min-value=1%` so stepping down never turns the backlight off.
+
 The rule: if a key changes the system, let it talk to the system. If it changes the shell (opens a panel, starts a screenshot), go through IPC.
 
 ## From key press to open panel

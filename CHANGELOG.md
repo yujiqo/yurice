@@ -6,6 +6,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ### Added
 
+- hold alt with the volume or brightness keys to change them by 5%, or alt+shift for 1%. the brightness keys no longer go below 1%, so the screen can't turn off by accident.
 - the bar no longer stays out of reach over fullscreen windows. it comes back while a panel is open (so panel keybinds work), for 2 seconds after you change the volume or brightness, and while your pointer is on it.
 
 ### Changed
