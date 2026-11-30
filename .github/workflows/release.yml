@@ -36,23 +36,30 @@ jobs:
             exit 0
           fi
           git log --no-merges --reverse --format='%s' "$prev..$tag" | awk '
+            BEGIN {
+              n = split("feat fix docs chore other", order, " ")
+              heading["feat"] = "Features"
+              heading["fix"] = "Fixes"
+              heading["docs"] = "Docs"
+              heading["chore"] = "Chores"
+              heading["other"] = "Other"
+            }
             {
-              if (match($0, /^[a-z0-9-]+: /)) {
-                area = substr($0, 1, RLENGTH - 2)
-                msg = substr($0, RLENGTH + 1)
-              } else {
-                area = "other"
-                msg = $0
+              type = "other"
+              msg = $0
+              if (match($0, /^[a-z]+: /)) {
+                prefix = substr($0, 1, RLENGTH - 2)
+                if (prefix in heading) {
+                  type = prefix
+                  msg = substr($0, RLENGTH + 1)
+                }
               }
-              if (!(area in seen)) {
-                seen[area] = 1
-                order[++n] = area
-              }
-              items[area] = items[area] "- " msg "\n"
+              items[type] = items[type] "- " msg "\n"
             }
             END {
               for (i = 1; i <= n; i++)
-                printf "### %s\n\n%s\n", order[i], items[order[i]]
+                if (order[i] in items)
+                  printf "### %s\n\n%s\n", heading[order[i]], items[order[i]]
             }
           ' > notes.md
           printf '**Full changelog**: https://github.com/%s/compare/%s...%s\n' "$GITHUB_REPOSITORY" "$prev" "$tag" >> notes.md

@@ -146,16 +146,16 @@ The README is casual and lowercase. Everything in `docs/` uses normal capitaliza
 
 ## Commits and pull requests
 
-Commit messages are one short lowercase line in the imperative, starting with the area they touch:
+Commit messages are one short lowercase line in the imperative, starting with the type of change:
 
 ```text
-bar: make battery profile change smooth
-lock: relock after a shell crash
-install: build matugen from source on aarch64
+feat: add battery profile switcher to bar
+fix: relock lock screen after a shell crash
 docs: explain the display editor
+chore: build matugen from source on aarch64
 ```
 
-Use the part of yurice you changed as the area: `bar`, `lock`, `greeter`, `wallpaper`, `launcher`, `screenshot`, `theme`, `niri`, `kitty`, `fish`, `tmux`, `nvim`, `matugen`, `install`, `nix`, `tests` or `docs`. If a change really spans several, pick the main one. Release notes are grouped by these areas, so they matter.
+There are four types. `feat` is new behavior users can see, `fix` is a bug fix, `docs` covers the README, `docs/`, the book and the changelog, and `chore` is everything else: refactors, dependencies, the installers, Nix, tests, CI and releases. The type doesn't say which part of yurice changed, so name it in the message when it isn't obvious. Release notes are grouped by type.
 
 Pull requests are squash-merged into `dev`, so the pull request title becomes the commit and follows the same format. In the description, say what changed and why, how you tested it, and add a screenshot or short recording for anything visual. Keep one change per pull request. A fix and an unrelated refactor are two pull requests. If your change is breaking (see Releases below), say so at the top of the description.
 
@@ -177,7 +177,7 @@ Versions follow semantic versioning, starting from 1.0.0. The patch number goes 
 
 Changing a default keybind, a look or an animation isn't breaking. Mention it in the release notes anyway.
 
-When `dev` has been stable for a while, first turn `## [Unreleased]` in the changelog into the new version on `dev`. Rename the heading to `## [1.1.0] - <date>`, add a fresh empty `## [Unreleased]` above it, and update the two compare links at the bottom of the file. Commit that as `docs: release 1.1.0`, then:
+When `dev` has been stable for a while, first turn `## [Unreleased]` in the changelog into the new version on `dev`. Rename the heading to `## [1.1.0] - <date>`, add a fresh empty `## [Unreleased]` above it, and update the two compare links at the bottom of the file. Commit that as `chore: release 1.1.0`, then:
 
 ```sh
 git switch main
@@ -186,4 +186,4 @@ git tag -a v1.1.0 -m v1.1.0
 git push origin main v1.1.0
 ```
 
-`main` only fast-forwards to `dev`, so the two never diverge. Pushing the tag starts [the release workflow](../.github/workflows/release.yml), which creates a GitHub release using that version's section of the changelog as its notes. If the changelog has no section for the tag, it falls back to the commit messages since the previous tag, grouped by area. The notes can be edited on GitHub afterwards. A tag with a hyphen, like `v2.0.0-rc.1`, is published as a pre-release.
+`main` only fast-forwards to `dev`, so the two never diverge. Pushing the tag starts [the release workflow](../.github/workflows/release.yml), which creates a GitHub release using that version's section of the changelog as its notes. If the changelog has no section for the tag, it falls back to the commit messages since the previous tag, grouped by type. The notes can be edited on GitHub afterwards. A tag with a hyphen, like `v2.0.0-rc.1`, is published as a pre-release.

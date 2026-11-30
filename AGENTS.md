@@ -58,5 +58,5 @@ The README is casual and lowercase. Everything in `docs/` uses normal capitaliza
 
 - Work happens on `dev`. `main` only receives tested releases, so never commit to `main` directly.
 - User-visible changes get a line under `## [Unreleased]` in `CHANGELOG.md`, written for users.
-- Commit messages are `area: short lowercase imperative`, like `bar: make battery profile smooth` or `install: build matugen on aarch64`. See CONTRIBUTING for the areas.
+- Commit messages are `type: short lowercase imperative`, where type is `feat`, `fix`, `docs` or `chore`, like `fix: relock lock screen after a shell crash` or `chore: build matugen on aarch64`. Name the part of yurice in the message when it isn't obvious. See CONTRIBUTING for what each type covers.
 - Don't commit, push, tag or open pull requests unless the person you're working with asks for it.
