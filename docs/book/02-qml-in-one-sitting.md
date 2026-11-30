@@ -238,6 +238,18 @@ ShellRoot {
     WallpaperPublish.schedule();
   }
 
+  Connections {
+    target: Quickshell
+
+    function onReloadCompleted() {
+      Quickshell.inhibitReloadPopup();
+    }
+
+    function onReloadFailed() {
+      Quickshell.inhibitReloadPopup();
+    }
+  }
+
   Variants {
     model: Quickshell.screens
 
@@ -277,6 +289,8 @@ ShellRoot {
 The first line looks like a comment but isn't. `//@ pragma` lines are read by quickshell before Qt starts, and `Env` sets an environment variable for the shell. `QSG_RENDER_LOOP=basic` makes Qt draw every window on the main thread instead of a separate render thread. With the threaded loop, the render thread could be presenting a frame for a window at the same moment the main thread tore that window's surface down, for example when a screenshot or the lock screen opened, and quickshell crashed inside `eglSwapBuffers`. On the main thread those two things can't overlap. `greeter.qml` starts with the same line.
 
 `settings.watchFiles` turns off hot reload while the screen is locked, because saving a file must never reload the shell and drop your lock.
+
+After every hot reload quickshell shows its own "Configuration Loaded" popup, or an error popup if the reload failed. On quickshell 0.3.2 with Qt 6.12 that popup's window crashes the shell as it opens, even in a config with nothing but one empty window. The `Connections` block calls `Quickshell.inhibitReloadPopup()` from both reload signals, so the popup is never created. Reload errors still go to the log, which `qs log` prints.
 
 `Component.onCompleted` starts two background jobs. One watches Caps Lock so a toast can tell you when it changes (chapter 18). The other publishes your wallpaper for the login screen (chapter 20).
 

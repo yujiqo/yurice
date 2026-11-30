@@ -16,6 +16,18 @@ ShellRoot {
     WallpaperPublish.schedule();
   }
 
+  Connections {
+    target: Quickshell
+
+    function onReloadCompleted() {
+      Quickshell.inhibitReloadPopup();
+    }
+
+    function onReloadFailed() {
+      Quickshell.inhibitReloadPopup();
+    }
+  }
+
   Variants {
     model: Quickshell.screens
 

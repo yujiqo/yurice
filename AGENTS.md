@@ -26,6 +26,7 @@ yurice is a desktop for niri built with quickshell (QML), themed by matugen, plu
 - Never trust hardware or files to exist. Use `?.`, `??`, `printErrors: false` and an `available` or `ready` flag.
 - Don't use `MultiEffect` from `QtQuick.Effects`. It crashes quickshell on Qt 6.12. Use `components/Blur.qml` or `ShaderEffectSource`.
 - Keep `//@ pragma Env QSG_RENDER_LOOP=basic` in `shell.qml` and `greeter.qml`. The threaded render loop crashes in `eglSwapBuffers` when a window's surface is destroyed mid-frame. Don't create windows or `ScreencopyView`s while `Displays.outputsSettling` is true, or Qt can crash in `surface_enter` on a removed output. Prefer always-mapped windows with an empty `mask` over toggling `visible`.
+- Keep the `Quickshell.inhibitReloadPopup()` calls in `shell.qml`. quickshell's built-in reload popup crashes the shell on Qt 6.12.
 - Every new file starts with `pragma ComponentBehavior: Bound`. Format QML with `qmlformat -w 2`.
 - Dependencies change in `deps/arch/`, `deps/debian/` and `nix/packages.nix` together. Pinned versions in `install.sh` change tag, commit, URL and SHA-256 together.
 - User files belong in the right place: settings in `~/.config/yurice/custom/quickshell/settings.json`, keys in `~/.config/yurice/*.key`, state in `~/.local/state/yurice/`, generated files in `~/.cache/yurice/`. Every config ends by loading its optional file from `~/.config/yurice/custom/`.

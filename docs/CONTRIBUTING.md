@@ -119,6 +119,7 @@ These come from [PHILOSOPHY](PHILOSOPHY.md) and the book. Pull requests that bre
 - Services report state that comes back from the system. They don't set it themselves.
 - Don't use `MultiEffect`. It crashes quickshell on Qt 6.12. Use `components/Blur.qml`.
 - Keep the single-threaded render loop (`QSG_RENDER_LOOP=basic`) in `shell.qml` and `greeter.qml`. Don't create windows or capture views while `Displays.outputsSettling` is true. Prefer windows that stay mapped with an empty input mask over toggling `visible`. Chapter 20 explains the crashes behind these rules.
+- Keep the `Quickshell.inhibitReloadPopup()` calls in `shell.qml`. quickshell's built-in reload popup crashes the shell on Qt 6.12 (chapter 2).
 - New QML files start with `pragma ComponentBehavior: Bound`.
 - The three package lists change together.
 
