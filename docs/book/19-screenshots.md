@@ -42,7 +42,7 @@ The service moves through a few phases, like the lock screen will in the next ch
 
 ```qml
   function start() {
-    if (phase !== "")
+    if (phase !== "" || Displays.outputsSettling)
       return;
     output = Niri.activeOutput;
     takenAt = new Date();
@@ -55,6 +55,8 @@ The service moves through a few phases, like the lock screen will in the next ch
 [`services/Screenshot.qml:30-42`](../../config/quickshell/services/Screenshot.qml#L30-L42)
 
 In `capturing`, every overlay loads its two captures. Each screen reports `markReady` when both have content, and when all screens have, the phase becomes `selecting`. The overlays then dim, take keyboard focus on the screen you're using, and start accepting the mouse. A 1.5 second fallback moves on even if a capture never arrives, so a misbehaving monitor can't leave you stuck.
+
+`start` does nothing while `Displays.outputsSettling` is true, which lasts 400 ms after any monitor is added or removed. Creating capture views and surfaces on a screen that's going away can crash Qt (chapter 20 has the details), so a screenshot right after plugging or unplugging a monitor waits for you to press `Print` again.
 
 `takenAt` is recorded at the start, so the file name has the time you pressed `Print`, not the time you finished selecting.
 

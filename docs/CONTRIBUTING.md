@@ -111,13 +111,14 @@ When bumping an existing pin, change the tag, commit, URL and SHA-256 together, 
 
 These come from [PHILOSOPHY](PHILOSOPHY.md) and the book. Pull requests that break them get sent back.
 
-- No code comments. Use names that explain themselves. The only comments are the section headers in `Theme.qml` and the `// section:` markers in `binds.kdl`.
+- No code comments. Use names that explain themselves. The only comments are the section headers in `Theme.qml` and the `// section:` markers in `binds.kdl`. `//@ pragma` lines at the top of `shell.qml` and `greeter.qml` are quickshell directives, not comments.
 - Layers only depend downwards: modules on components and services, components on the theme. Services never draw.
 - Every color, size and duration comes from `Theme.qml`. Use roles and semantic aliases, never color literals.
 - Reuse components. If two places need the same thing, make it one component.
 - Everything works with the keyboard only, through the keyboard contract (chapter 6).
 - Services report state that comes back from the system. They don't set it themselves.
 - Don't use `MultiEffect`. It crashes quickshell on Qt 6.12. Use `components/Blur.qml`.
+- Keep the single-threaded render loop (`QSG_RENDER_LOOP=basic`) in `shell.qml` and `greeter.qml`. Don't create windows or capture views while `Displays.outputsSettling` is true. Prefer windows that stay mapped with an empty input mask over toggling `visible`. Chapter 20 explains the crashes behind these rules.
 - New QML files start with `pragma ComponentBehavior: Bound`.
 - The three package lists change together.
 

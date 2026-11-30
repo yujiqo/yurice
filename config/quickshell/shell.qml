@@ -1,3 +1,4 @@
+//@ pragma Env QSG_RENDER_LOOP=basic
 pragma ComponentBehavior: Bound
 import Quickshell
 import QtQuick

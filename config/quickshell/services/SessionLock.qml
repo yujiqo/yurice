@@ -34,12 +34,24 @@ Singleton {
     Panels.close();
     Session.close();
     Launcher.close();
-    if (overlayOpen) {
-      phase = "settling";
+    phase = "settling";
+    settleLimit.restart();
+    if (overlayOpen)
       settleDelay.restart();
-    } else {
+    else
+      Qt.callLater(proceed);
+  }
+
+  function proceed(force) {
+    if (phase !== "settling")
+      return;
+    if (!force && (settleDelay.running || Displays.outputsSettling))
+      return;
+    settleLimit.stop();
+    if (preparingForSleep)
+      engage();
+    else
       startCapture();
-    }
   }
 
   function startCapture() {
@@ -70,6 +82,12 @@ Singleton {
   function handleSleepSignal(line) {
     if (line === "b true") {
       preparingForSleep = true;
+      Displays.holdOutputs();
+      if (phase === "capturing") {
+        captureTimeout.stop();
+        phase = "settling";
+        settleLimit.restart();
+      }
       lock();
       if (revealAnim.running)
         startReveal();
@@ -89,7 +107,7 @@ Singleton {
   }
 
   function engage() {
-    if (phase !== "capturing")
+    if (phase !== "capturing" && phase !== "settling")
       return;
     captureTimeout.stop();
     reveal = 0;
@@ -203,7 +221,20 @@ Singleton {
   Timer {
     id: settleDelay
     interval: Theme.animLockSettle
-    onTriggered: root.startCapture()
+    onTriggered: root.proceed()
+  }
+
+  Timer {
+    id: settleLimit
+    interval: 2000
+    onTriggered: root.proceed(true)
+  }
+
+  Connections {
+    target: Displays
+    function onOutputsSettled() {
+      root.proceed();
+    }
   }
 
   Timer {

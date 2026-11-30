@@ -226,6 +226,10 @@ The last line matters for chapter 12. The bar takes keyboard focus only while a 
 That's enough to read the real entry point in full:
 
 ```qml
+//@ pragma Env QSG_RENDER_LOOP=basic
+pragma ComponentBehavior: Bound
+...
+
 ShellRoot {
   settings.watchFiles: !SessionLock.sessionLocked
 
@@ -269,6 +273,8 @@ ShellRoot {
 ```
 
 [`shell.qml`](../../config/quickshell/shell.qml)
+
+The first line looks like a comment but isn't. `//@ pragma` lines are read by quickshell before Qt starts, and `Env` sets an environment variable for the shell. `QSG_RENDER_LOOP=basic` makes Qt draw every window on the main thread instead of a separate render thread. With the threaded loop, the render thread could be presenting a frame for a window at the same moment the main thread tore that window's surface down, for example when a screenshot or the lock screen opened, and quickshell crashed inside `eglSwapBuffers`. On the main thread those two things can't overlap. `greeter.qml` starts with the same line.
 
 `settings.watchFiles` turns off hot reload while the screen is locked, because saving a file must never reload the shell and drop your lock.
 

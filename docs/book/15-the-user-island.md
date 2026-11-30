@@ -115,7 +115,7 @@ The idle durations aren't used by the user island at all. They're read by four `
   }
 ```
 
-[`services/SessionLock.qml:302-309`](../../config/quickshell/services/SessionLock.qml#L302-L309)
+[`services/SessionLock.qml:333-340`](../../config/quickshell/services/SessionLock.qml#L333-L340)
 
 `IdleMonitor` is quickshell's wrapper around Wayland's idle notification protocol: the compositor tells it when you've been inactive for `timeout` seconds. There's one monitor per setting. While unlocked, one turns the screens off and one locks. While locked, one turns the screens off again and one suspends. Each is disabled when its setting is 0 or caffeine is on, which is all caffeine really is on the shell side. The monitors only depend on settings, so changing a duration takes effect immediately with no restart. Chapter 20 covers the lock itself.
 
@@ -176,7 +176,7 @@ Applying turns the draft into `niri msg output` commands, one line per setting p
   }
 ```
 
-[`services/Displays.qml:298-312`](../../config/quickshell/services/Displays.qml#L298-L312)
+[`services/Displays.qml:306-320`](../../config/quickshell/services/Displays.qml#L306-L320)
 
 Monitors are turned on before others are turned off, so there's always at least one screen lit, and `apply` refuses a draft with no enabled monitors at all.
 
@@ -191,7 +191,7 @@ Only "Keep" makes the change permanent, in two places:
     writeKdl(stored);
 ```
 
-[`services/Displays.qml:372-373`](../../config/quickshell/services/Displays.qml#L372-L373)
+[`services/Displays.qml:380-381`](../../config/quickshell/services/Displays.qml#L380-L381)
 
 `writeKdl` writes an `output` block per monitor to `~/.config/yurice/custom/niri/outputs.kdl`, which niri's config includes (chapter 21). That's what applies your layout on the next login, and since it's a plain KDL file in `custom/`, you can also edit it by hand.
 

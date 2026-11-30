@@ -4,6 +4,10 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ## [Unreleased]
 
+### Fixed
+
+- the shell no longer crashes when you take a screenshot, lock the screen or close the lid. it now draws on one thread, skips the lock snapshot before sleep, and waits for monitors to settle (at most 2 seconds) before opening the lock screen or a screenshot.
+
 ## [1.0.0] - 2026-11-24
 
 the first release. everything below is new.

@@ -17,7 +17,7 @@ yurice is a desktop for niri built with quickshell (QML), themed by matugen, plu
 
 ## Rules
 
-- No code comments. Use clear names instead. The only comments are the section headers in `Theme.qml` and the `// section:` markers in `binds.kdl`, which the cheatsheet parses.
+- No code comments. Use clear names instead. The only comments are the section headers in `Theme.qml` and the `// section:` markers in `binds.kdl`, which the cheatsheet parses. `//@ pragma` lines at the top of `shell.qml` and `greeter.qml` are quickshell directives, not comments.
 - Layers only depend downwards: modules use components and services, components use the theme, services never draw. Components don't run commands, except `Poller`, `KeyFile` and `SearchFeed`.
 - Every color, size and duration comes from `Theme.qml`. Use Material roles or semantic aliases, never color literals. A value used in more than one place becomes a token.
 - Reuse what's in `components/` before writing something new. If two places need the same thing, make it one component.
@@ -25,6 +25,7 @@ yurice is a desktop for niri built with quickshell (QML), themed by matugen, plu
 - Services expose readonly properties and functions. After asking the system to change something, let the new value come back from the system instead of setting it yourself. Assign new objects to `var` properties instead of mutating them, or bindings won't update.
 - Never trust hardware or files to exist. Use `?.`, `??`, `printErrors: false` and an `available` or `ready` flag.
 - Don't use `MultiEffect` from `QtQuick.Effects`. It crashes quickshell on Qt 6.12. Use `components/Blur.qml` or `ShaderEffectSource`.
+- Keep `//@ pragma Env QSG_RENDER_LOOP=basic` in `shell.qml` and `greeter.qml`. The threaded render loop crashes in `eglSwapBuffers` when a window's surface is destroyed mid-frame. Don't create windows or `ScreencopyView`s while `Displays.outputsSettling` is true, or Qt can crash in `surface_enter` on a removed output. Prefer always-mapped windows with an empty `mask` over toggling `visible`.
 - Every new file starts with `pragma ComponentBehavior: Bound`. Format QML with `qmlformat -w 2`.
 - Dependencies change in `deps/arch/`, `deps/debian/` and `nix/packages.nix` together. Pinned versions in `install.sh` change tag, commit, URL and SHA-256 together.
 - User files belong in the right place: settings in `~/.config/yurice/custom/quickshell/settings.json`, keys in `~/.config/yurice/*.key`, state in `~/.local/state/yurice/`, generated files in `~/.cache/yurice/`. Every config ends by loading its optional file from `~/.config/yurice/custom/`.

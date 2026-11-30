@@ -24,6 +24,14 @@ Singleton {
   readonly property bool confirming: snapshot !== null
   readonly property bool dirty: outputs.some(o => !same(draft[o.name], stateOf(o)))
   readonly property int enabledCount: outputs.filter(o => draft[o.name]?.enabled ?? o.enabled).length
+  property bool outputsSettling: false
+
+  signal outputsSettled
+
+  function holdOutputs() {
+    outputsSettling = true;
+    outputHold.restart();
+  }
 
   function open() {
     editing = true;
@@ -444,9 +452,19 @@ Singleton {
     onTriggered: root.refresh()
   }
 
+  Timer {
+    id: outputHold
+    interval: 400
+    onTriggered: {
+      root.outputsSettling = false;
+      root.outputsSettled();
+    }
+  }
+
   Connections {
     target: Quickshell
     function onScreensChanged() {
+      root.holdOutputs();
       root.refresh();
     }
   }

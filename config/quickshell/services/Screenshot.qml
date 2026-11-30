@@ -28,7 +28,7 @@ Singleton {
   readonly property bool closing: phase === "closing"
 
   function start() {
-    if (phase !== "")
+    if (phase !== "" || Displays.outputsSettling)
       return;
     output = Niri.activeOutput;
     takenAt = new Date();

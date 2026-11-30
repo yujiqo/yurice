@@ -9,7 +9,7 @@ PanelWindow {
 
   required property ShellScreen modelData
   screen: modelData
-  visible: SessionLock.phase === "capturing"
+  visible: true
 
   anchors {
     top: true
@@ -25,7 +25,7 @@ PanelWindow {
 
   Loader {
     anchors.fill: parent
-    active: root.visible
+    active: SessionLock.phase === "capturing"
 
     sourceComponent: ScreencopyView {
       id: view

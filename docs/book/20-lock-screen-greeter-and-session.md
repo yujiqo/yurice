@@ -63,18 +63,34 @@ Wayland has a protocol made for lock screens, `ext-session-lock`. A client asks 
     Panels.close();
     Session.close();
     Launcher.close();
-    if (overlayOpen) {
-      phase = "settling";
+    phase = "settling";
+    settleLimit.restart();
+    if (overlayOpen)
       settleDelay.restart();
-    } else {
+    else
+      Qt.callLater(proceed);
+  }
+
+  function proceed(force) {
+    if (phase !== "settling")
+      return;
+    if (!force && (settleDelay.running || Displays.outputsSettling))
+      return;
+    settleLimit.stop();
+    if (preparingForSleep)
+      engage();
+    else
       startCapture();
-    }
   }
 ```
 
-[`services/SessionLock.qml:28-43`](../../config/quickshell/services/SessionLock.qml#L28-L43)
+[`services/SessionLock.qml:28-55`](../../config/quickshell/services/SessionLock.qml#L28-L55)
 
-Locking starts by closing any open panel, launcher, power menu or picker, and waiting 450 ms for them to animate away if there were any. That's because the next step takes a picture of your screen.
+Locking starts by closing any open panel, launcher, power menu or picker, and waiting 450 ms for them to animate away if there were any. That's because the next step takes a picture of your screen. Even with nothing open, the next step waits one turn of the event loop, so whatever just closed is gone before anything new appears.
+
+`proceed` also waits while `Displays.outputsSettling` is true. Chapter 8's `Displays` service sets it for 400 ms whenever `Quickshell.screens` changes, and emits `outputsSettled` when the time is up, which calls `proceed` again. The reason is a crash in Qt's Wayland code: if a new surface is created while a monitor is being removed, the compositor can tell it "you're on this output" for an output Qt has already dropped, and quickshell segfaults in `QWaylandSurface::surface_enter`. Waiting until the monitors stop changing avoids that.
+
+`outputsSettling` is a plain property that the timer clears before it emits `outputsSettled`, not a binding to the timer's `running`. Inside a `Timer`'s `onTriggered`, `running` is already false, but properties bound to it still hold the old value until the handler returns. A bound version would make `proceed` see "still settling" on the very signal meant to release it, and the lock would never happen. As a last guard, `settleLimit` calls `proceed(true)` after 2 seconds, so waiting can delay the lock but never block it. That's still well inside logind's 5 second sleep delay.
 
 ### The transition
 
@@ -92,6 +108,8 @@ Locking starts by closing any open panel, launcher, power menu or picker, and wa
 ```
 
 [`modules/lock/LockSurface.qml:168-175`](../../config/quickshell/modules/lock/LockSurface.qml#L168-L175)
+
+Like the screenshot overlays, the snapshot windows exist all the time, one per screen, with an empty input mask. Only the `ScreencopyView` inside is loaded, and only during `capturing`. So locking doesn't create a new surface on every screen just to take a picture.
 
 This is why the panels have to close first. The snapshot is what you see at the start of the animation, and a half-closed panel frozen in it would look wrong.
 
@@ -119,7 +137,7 @@ Passwords go to PAM, the system's authentication library, through quickshell's `
   }
 ```
 
-[`services/SessionLock.qml:230-244`](../../config/quickshell/services/SessionLock.qml#L230-L244)
+[`services/SessionLock.qml:261-275`](../../config/quickshell/services/SessionLock.qml#L261-L275)
 
 It uses the system's `login` PAM config, the same rules as logging in on a console. `submit` stores the password, starts PAM, and answers PAM's prompt with it. The password is cleared from the service as soon as PAM is done, whether it succeeded or not. A 30 second timeout aborts a PAM conversation that never finishes.
 
@@ -136,9 +154,9 @@ When the laptop suspends, the lock has to be in place before the system sleeps, 
   }
 ```
 
-[`services/SessionLock.qml:254-257`](../../config/quickshell/services/SessionLock.qml#L254-L257)
+[`services/SessionLock.qml:285-288`](../../config/quickshell/services/SessionLock.qml#L285-L288)
 
-A delay inhibitor tells logind "wait for me before sleeping", for up to a few seconds. Another process watches for logind's `PrepareForSleep` signal with `busctl wait`. When it arrives, the service locks right away and skips the animation. Once the lock is confirmed, the binding above becomes false, the inhibitor process ends, and logind lets the system sleep. This is the "process as a state" pattern from chapter 7, the same as caffeine.
+A delay inhibitor tells logind "wait for me before sleeping", for up to a few seconds. Another process watches for logind's `PrepareForSleep` signal with `busctl wait`. When it arrives, the service locks without the snapshot or the animation. Closing the lid is what usually sends it, and niri turns the laptop screen off at the same moment, so the service first holds `Displays.outputsSettling` for 400 ms. It creates the lock surfaces only after the laptop's output is gone, which avoids the `surface_enter` crash described above. If a lock you started by hand is still capturing, the capture is dropped and the same thing happens. Once the lock is confirmed, the binding above becomes false, the inhibitor process ends, and logind lets the system sleep. This is the "process as a state" pattern from chapter 7, the same as caffeine.
 
 Suspend from the power menu goes the other way: `lockAndSuspend()` locks first and only calls `systemctl suspend` once the phase is `locked` and the lock is confirmed.
 
