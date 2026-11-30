@@ -464,20 +464,6 @@ Column {
         }
       }
     }
-
-    SettingSwitch {
-      icon: "update"
-      label: "Set time zone"
-      key: "syncTimeZone"
-    }
-
-    InfoRow {
-      width: parent.width
-      visible: TimeZone.available
-      icon: "public"
-      label: "Time zone"
-      value: TimeZone.current
-    }
   }
 
   Group {

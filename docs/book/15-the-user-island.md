@@ -98,7 +98,7 @@ The folder is created if needed, and the setting is only saved if it exists and 
 
 ### Location
 
-The Location group sets where you are for both the weather and the clock. The location row is a search box. Typing calls `Weather.search`, which asks open-meteo's geocoding API for up to six places, and picking one stores `{ name, latitude, longitude }` as `weatherLocation`. "Use automatic location" removes it again, and the weather service goes back to ipinfo (chapter 14). "Set time zone" toggles `syncTimeZone`, which makes the system time zone follow the location, and the row under it shows the current zone from `TimeZone.current`.
+The Location group sets where you are for both the weather and the clock. The location row is a search box. Typing calls `Weather.search`, which asks open-meteo's geocoding API for up to six places, and picking one stores `{ name, latitude, longitude }` as `weatherLocation`. "Use automatic location" removes it again, and the weather service goes back to ipinfo (chapter 14). The system time zone follows the location too (chapter 14), unless `syncTimeZone` is `false` in `settings.json`.
 
 ## Idle
 

@@ -142,7 +142,7 @@ Keys live in plain text files in `~/.config/yurice/`, outside `custom/`, the she
   - `posts:index`, for searching posts
   - `users:profile`, for reading your account's tag limit
 - **wallhaven:** optional. Without a key, every search is SFW only. With a key, the rest of wallhaven's content becomes available, but only in the first mode.
-- **weather:** uses [open-meteo](https://open-meteo.com) and needs no key. If you don't set a location, it guesses one from your IP through ipinfo.io. The same location also sets the system time zone unless you turn off "Set time zone" in the user panel.
+- **weather:** uses [open-meteo](https://open-meteo.com) and needs no key. If you don't set a location, it guesses one from your IP through ipinfo.io. The same location also sets the system time zone. Set `syncTimeZone` to `false` in `settings.json` to manage the time zone yourself.
 
 ## Where things live
 
