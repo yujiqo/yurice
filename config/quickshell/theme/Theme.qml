@@ -22,10 +22,10 @@ Singleton {
   readonly property color off: outline
   readonly property color volume: secondary
   readonly property color brightness: secondary
-  readonly property color good: primary
-  readonly property color charging: tertiary
+  readonly property color good: palette.good || "#7bd88f"
+  readonly property color charging: good
   readonly property color warn: error
-  readonly property color bad: error
+  readonly property color bad: palette.bad || "#ff6b6b"
   readonly property color balanced: secondary
   readonly property color weather: primary
   readonly property color wallpaper: secondary
@@ -85,6 +85,8 @@ Singleton {
       property string tertiary
       property string onSurfaceVariant
       property string error
+      property string good
+      property string bad
     }
   }
 
@@ -97,6 +99,14 @@ Singleton {
   readonly property int pillPadding: 10
   readonly property int pillSegmentGap: 8
   readonly property int pillIconGap: 5
+  readonly property int batteryWidth: 18
+  readonly property int batteryHeight: 11
+  readonly property int batteryBorder: 2
+  readonly property int batteryCapGap: 1
+  readonly property int batteryCapWidth: 2
+  readonly property int batteryCapHeight: 5
+  readonly property int batteryBoltSize: 15
+  readonly property int batteryLow: 20
   readonly property int wsDot: 12
   readonly property int wsDotActive: 28
   readonly property int wsGap: 6

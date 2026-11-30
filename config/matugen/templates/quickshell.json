@@ -15,5 +15,7 @@
   "onSecondaryContainer": "{{colors.on_secondary_container.default.hex}}",
   "tertiary": "{{colors.tertiary.default.hex}}",
   "onSurfaceVariant": "{{colors.on_surface_variant.default.hex}}",
-  "error": "{{colors.error.default.hex}}"
+  "error": "{{colors.error.default.hex}}",
+  "good": "{{colors.good.default.hex}}",
+  "bad": "{{colors.bad.default.hex}}"
 }

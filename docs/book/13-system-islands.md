@@ -129,6 +129,21 @@ The battery island is only on the bar if `Battery.available`, so desktops never 
 
 `PowerProfiles` comes straight from quickshell's UPower module, and `profiles` only includes performance on machines that support it. Chapter 6 read the battery panel in full.
 
+The charge isn't a font icon. Material Symbols only has battery icons in a few steps, and the bolt in the charging ones is too small to notice at 20 pixels. [`BatteryGlyph`](../../config/quickshell/components/BatteryGlyph.qml) draws the battery from `Rectangle`s instead, copying the shape of Material Symbols Sharp's `battery_android_*` icons so it sits next to them without looking foreign. Those icons have a 15 by 9 body with a 1.5 pixel frame and a 1 by 4 cap one pixel to the right, all square-cornered, on a 20 pixel grid. The glyph scales that to whole pixels: an 18 by 11 body, a 2 pixel frame (the stroke Material uses at 24 pixels) and a 2 by 5 cap. As in the font, the charge is a solid block joined to the frame, so the empty part reads as a hole on the right:
+
+```qml
+    Rectangle {
+      x: Theme.batteryBorder
+      y: Theme.batteryBorder
+      width: Math.round(root.innerWidth * root.level)
+      height: parent.height - Theme.batteryBorder * 2
+      color: root.color
+```
+
+[`components/BatteryGlyph.qml:32-37`](../../config/quickshell/components/BatteryGlyph.qml#L32-L37)
+
+While plugged in, a filled `bolt` icon fades in over the middle of the body, drawn twice: a larger copy in `Theme.surface` underneath cuts an outline around the `Theme.text` bolt on top, so it reads over both the charge and the hole. The whole glyph is one color, like a font icon, taken from `Battery.glyphColor`: `Theme.charging` while plugged in, `Theme.bad` on battery at `Theme.batteryLow` (20) percent or less, and `Theme.text` otherwise. The percentage sits to the left of it. The battery panel's header keeps the Material icon and uses `Battery.color`, which picks between the same green and red but falls back to `Theme.good` instead of the text color.
+
 ## Time and calendar
 
 The clock island shows the time, and the date on hover (chapter 5's `Reveal` example). The time format comes from `Clock.timeFormat`, which is copied from `Settings` in the middle of a fade (chapter 7), so switching to 12-hour time fades the old text out and the new one in.

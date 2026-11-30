@@ -40,11 +40,21 @@ Island {
     BatteryPanel {}
   }
 
-  Segment {
-    icon: Battery.icon
-    label: Battery.percent + "%"
-    color: Battery.color
-    showLabel: true
+  Row {
+    height: Theme.pillHeight
+    spacing: Theme.pillIconGap
+
+    Label {
+      anchors.verticalCenter: parent.verticalCenter
+      text: Battery.percent + "%"
+    }
+
+    BatteryGlyph {
+      anchors.verticalCenter: parent.verticalCenter
+      percent: Battery.percent
+      plugged: Battery.plugged
+      color: Battery.glyphColor
+    }
   }
 
   Reveal {

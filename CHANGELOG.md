@@ -4,6 +4,10 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ## [Unreleased]
 
+### Changed
+
+- the battery island draws its own battery in the style of the material icons, with the percentage on the left and a clear bolt while plugged in. it turns green while charging and red at 20% or below. pick a new wallpaper (or re-apply the current one) once so matugen writes the new green and red.
+
 ### Fixed
 
 - the shell no longer crashes when you take a screenshot, lock the screen or close the lid. it now draws on one thread, skips the lock snapshot before sleep, and waits for monitors to settle (at most 2 seconds) before opening the lock screen or a screenshot. the wallpaper picker stays mapped and preloads itself a few seconds after login, so it opens without a stall.

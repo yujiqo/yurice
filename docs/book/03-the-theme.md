@@ -51,7 +51,7 @@ yurice's tokens fall into groups, marked by the only comments in the codebase:
   readonly property real springDamping: 1.0
 ```
 
-[`theme/Theme.qml:91-166`](../../config/quickshell/theme/Theme.qml#L91-L166)
+[`theme/Theme.qml:93-177`](../../config/quickshell/theme/Theme.qml#L93-L177)
 
 The animation durations are tokens too, which is how motion stays consistent: every hover takes `animHover` milliseconds and every press takes `animPress`. Chapter 5 explains `animSlowdown` and the spring values.
 
@@ -88,11 +88,13 @@ quickshell reads files with `FileView`, and maps JSON keys onto properties with 
       property string onPrimary
       ...
       property string error
+      property string good
+      property string bad
     }
   }
 ```
 
-[`theme/Theme.qml:62-89`](../../config/quickshell/theme/Theme.qml#L62-L89)
+[`theme/Theme.qml:62-91`](../../config/quickshell/theme/Theme.qml#L62-L91)
 
 `watchChanges: true` plus `onFileChanged: reload()` means that when matugen rewrites the file, the adapter's properties update a moment later. They're ordinary properties, so every binding that reads them runs again.
 
@@ -141,7 +143,8 @@ Roles are still a bit abstract when you're drawing a wifi icon, so Theme adds on
   ...
   readonly property color volume: secondary
   readonly property color brightness: secondary
-  readonly property color good: primary
+  readonly property color good: palette.good || "#7bd88f"
+  readonly property color charging: good
   readonly property color warn: error
 ```
 
@@ -185,7 +188,7 @@ post_hook = "niri msg action load-config-file || true"
 
 kitty, niri, neovim and tmux each `include` the generated file from their main config. Chapter 22 shows where.
 
-The `[config.custom_colors]` table at the top of that file defines extra named colors (clock gold, music pink, wifi blue) that matugen blends toward the wallpaper's palette, so they shift to fit each wallpaper. They exist for terminals and editors, which need a recognizable red, green, yellow and blue no matter what the wallpaper looks like. kitty's 16 ANSI colors and neovim's base16 palette are built from them. The shell itself sticks to the Material roles from step 5.
+The `[config.custom_colors]` table at the top of that file defines extra named colors (clock gold, music pink, wifi blue) that matugen blends toward the wallpaper's palette, so they shift to fit each wallpaper. They exist for terminals and editors, which need a recognizable red, green, yellow and blue no matter what the wallpaper looks like. kitty's 16 ANSI colors and neovim's base16 palette are built from them. The shell itself mostly sticks to the Material roles from step 5. The exceptions are `good` and `bad`, which the quickshell template exports so the battery can turn green while charging and red when low, colors no Material role guarantees.
 
 ## Rules that follow
 

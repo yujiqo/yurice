@@ -39,7 +39,9 @@ Singleton {
     return Utility.pick(percent, [[95, "battery_android_full"], [85, "battery_android_5"], [70, "battery_android_4"], [50, "battery_android_3"], [30, "battery_android_2"], [10, "battery_android_1"]], "battery_android_alert");
   }
 
-  readonly property color color: plugged ? Theme.charging : Utility.pick(percent, [[20, Theme.good], [10, Theme.warn]], Theme.bad)
+  readonly property bool low: !plugged && percent <= Theme.batteryLow
+  readonly property color color: plugged ? Theme.charging : low ? Theme.bad : Theme.good
+  readonly property color glyphColor: plugged ? Theme.charging : low ? Theme.bad : Theme.text
 
   readonly property string status: {
     if (charging)
