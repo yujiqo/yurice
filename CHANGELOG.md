@@ -6,7 +6,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ### Fixed
 
-- the shell no longer crashes when you take a screenshot, lock the screen or close the lid. it now draws on one thread, skips the lock snapshot before sleep, and waits for monitors to settle (at most 2 seconds) before opening the lock screen or a screenshot.
+- the shell no longer crashes when you take a screenshot, lock the screen or close the lid. it now draws on one thread, skips the lock snapshot before sleep, and waits for monitors to settle (at most 2 seconds) before opening the lock screen or a screenshot. the wallpaper picker stays mapped and preloads itself a few seconds after login, so it opens without a stall.
 - the shell no longer crashes right after a hot reload. quickshell's built-in reload popup is turned off, and reload errors are in `qs log`.
 
 ## [1.0.0] - 2026-11-24

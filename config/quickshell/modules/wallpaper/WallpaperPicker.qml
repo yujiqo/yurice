@@ -17,10 +17,14 @@ PanelWindow {
   property int selected: 0
   property int preloadIndex: -1
   property string backdropPath: ""
+  property bool warmed: false
+  property bool warming: false
+  property int warmAttempts: 0
 
   readonly property real progress: progressSpring.value
   readonly property real zoom: 1 + (Theme.pickerScale - 1) * progress
   readonly property bool interactive: phase === "opening" || phase === "open"
+  readonly property bool shown: phase !== "closed" && phase !== "loading"
   readonly property real tileW: targetScreen?.width ?? 1920
   readonly property real tileH: targetScreen?.height ?? 1080
   readonly property real dpr: targetScreen?.devicePixelRatio ?? 1
@@ -29,7 +33,7 @@ PanelWindow {
   readonly property real cornerRadius: Theme.pickerRadius * (1 - zoom) / (1 - Theme.pickerScale) / zoom
 
   screen: targetScreen
-  visible: phase !== "closed" && phase !== "loading"
+  visible: true
   anchors {
     top: true
     bottom: true
@@ -39,8 +43,11 @@ PanelWindow {
   exclusionMode: ExclusionMode.Ignore
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.namespace: "yurice-wallpaper-picker"
-  WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+  WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   color: "transparent"
+  mask: Region {
+    item: root.shown ? content : null
+  }
 
   function col(i) {
     return i % cols;
@@ -68,9 +75,42 @@ PanelWindow {
     backdropPath = Wallpapers.current;
   }
 
+  function thumbsReady() {
+    if (backdropImage.status === Image.Loading || tiles.count !== items.length)
+      return false;
+    for (let i = 0; i < tiles.count; i++) {
+      if (!tiles.itemAt(i)?.thumbReady)
+        return false;
+    }
+    return true;
+  }
+
+  function warmUp() {
+    if (warmed || warming || phase !== "closed" || items.length === 0)
+      return;
+    if (!thumbsReady() && warmAttempts < 20) {
+      warmAttempts++;
+      warmRetry.restart();
+      return;
+    }
+    warming = true;
+    content.opacity = 1;
+    warmFrame.restart();
+  }
+
+  function stopWarming() {
+    warmRetry.stop();
+    warmFrame.stop();
+    if (!warming)
+      return;
+    warming = false;
+    content.opacity = 0;
+  }
+
   function open() {
     if (phase !== "closed")
       return;
+    stopWarming();
     syncItems();
     if (items.length === 0) {
       Wallpapers.pickerOpen = false;
@@ -262,8 +302,25 @@ PanelWindow {
     interval: 6000
     running: true
     onTriggered: {
-      if (root.phase === "closed")
-        root.syncItems();
+      if (root.phase !== "closed")
+        return;
+      root.syncItems();
+      Qt.callLater(root.warmUp);
+    }
+  }
+
+  Timer {
+    id: warmRetry
+    interval: 500
+    onTriggered: root.warmUp()
+  }
+
+  Timer {
+    id: warmFrame
+    interval: 250
+    onTriggered: {
+      root.stopWarming();
+      root.warmed = true;
     }
   }
 
@@ -292,6 +349,8 @@ PanelWindow {
     id: content
 
     anchors.fill: parent
+    anchors.leftMargin: root.warming ? root.width : 0
+    anchors.rightMargin: root.warming ? -root.width : 0
     opacity: 0
     focus: true
     Keys.onPressed: event => root.handleKey(event)
@@ -345,7 +404,8 @@ PanelWindow {
           readonly property bool isSelected: index === root.selected
           readonly property bool isAnchor: index === root.anchorIndex
           readonly property bool needsFull: root.phase !== "closed" && (isAnchor || index === root.preloadIndex)
-          readonly property bool ready: done(thumb) && (!isAnchor || done(full))
+          readonly property bool thumbReady: done(thumb)
+          readonly property bool ready: thumbReady && (!isAnchor || done(full))
           readonly property int distance: Math.abs(root.col(index) - root.col(root.anchorIndex)) + Math.abs(root.row(index) - root.row(root.anchorIndex))
           readonly property real revealAt: Math.min(distance * Theme.pickerStagger, 1 - Theme.pickerRevealWidth)
 
@@ -353,7 +413,7 @@ PanelWindow {
           y: root.row(index) * (root.tileH + root.gap)
           width: root.tileW
           height: root.tileH
-          opacity: isAnchor ? 1 : Math.max(0, Math.min(1, (root.progress - revealAt) / Theme.pickerRevealWidth))
+          opacity: isAnchor || root.warming ? 1 : Math.max(0, Math.min(1, (root.progress - revealAt) / Theme.pickerRevealWidth))
 
           onReadyChanged: Qt.callLater(root.tryStart, false)
 

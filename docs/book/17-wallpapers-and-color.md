@@ -89,13 +89,17 @@ Every tile is exactly the size of the screen. The grid is as square as possible,
   readonly property real zoom: 1 + (Theme.pickerScale - 1) * progress
 ```
 
-[`modules/wallpaper/WallpaperPicker.qml:20-21`](../../config/quickshell/modules/wallpaper/WallpaperPicker.qml#L20-L21)
+[`modules/wallpaper/WallpaperPicker.qml:24-25`](../../config/quickshell/modules/wallpaper/WallpaperPicker.qml#L24-L25)
 
 At `progress` 0 the zoom is 1, and the current wallpaper's tile fills the screen exactly, so it looks like your desktop. At 1 the zoom is `pickerScale`, 0.3, and you see the tiles around it. Opening the picker is just springing `progress` from 0 to 1: your wallpaper shrinks into its place in the grid and its neighbours come into view. The tiles' corner radius is scaled with the zoom so they look rounded at the far end and square when full screen.
 
 Moving with the arrows or `hjkl` moves the focus springs to another tile. `Enter` sets the new wallpaper and springs `progress` back to 0, so the picked tile grows until it fills the screen. `Esc` does the same toward the original tile. Since the picker's last frame is pixel for pixel the new wallpaper, closing it shows no seam.
 
 The picker waits for its thumbnails before it opens, with a short timeout as a safety net. Animating a zoom over tiles that are still blank would look broken. While it covers a screen, it sets `Wallpapers.coveredOutput`, and the real wallpaper under it swaps instantly instead of cross-fading, since nobody can see it.
+
+The picker window never unmaps. When it's closed, its content sits at opacity 0, its input mask is empty and it takes no keyboard focus, so it costs nothing and blocks nothing. Keeping it mapped means the surface, the shader pipelines and the tile textures survive between opens. Hiding the window threw all of that away, and since yurice draws on the main thread (chapter 2), uploading 40-odd textures again stalled the whole shell for about 150 ms on every open.
+
+The first open would still pay it, so the picker warms itself up. Six seconds after the shell starts, once the thumbnails are decoded, `warmUp` sets `warming` for 250 ms. While it's set, the content is at full opacity, and every tile is too, but the content is shifted one screen-width to the right, outside the window. Qt skips items at opacity 0 entirely, textures included, but it still draws items that are merely off-screen. So that one frame uploads every thumbnail and builds the blur and tile pipelines, without showing anything. It takes about 120 ms at a moment when nobody is using the shell, and the first real open then runs at normal frame times. If some thumbnail never loads, `warmUp` gives up waiting after 20 tries, 10 seconds, and warms what it has. Opening the picker during the warm-up cancels it.
 
 ## From wallpaper to colors
 
