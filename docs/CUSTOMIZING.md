@@ -105,6 +105,7 @@ This is the one file the shell writes to. You normally change it through the use
 | `hiddenIslands`       | `[]`                        | Bar islands to hide (see below)                        |
 | `weatherLocation`     | auto (by IP)                | `{ "name", "latitude", "longitude" }`                  |
 | `weatherFahrenheit`   | `false`                     | °F instead of °C                                       |
+| `syncTimeZone`        | `true`                      | Set the system time zone from the location             |
 | `outputs`             | none                        | Monitor layout from the display settings               |
 
 Paths may start with `~`. Caffeine (`Mod+Shift+B`) pauses all four idle timers.
@@ -141,7 +142,7 @@ Keys live in plain text files in `~/.config/yurice/`, outside `custom/`, the she
   - `posts:index`, for searching posts
   - `users:profile`, for reading your account's tag limit
 - **wallhaven:** optional. Without a key, every search is SFW only. With a key, the rest of wallhaven's content becomes available, but only in the first mode.
-- **weather:** uses [open-meteo](https://open-meteo.com) and needs no key. If you don't set a location, it guesses one from your IP through ipinfo.io.
+- **weather:** uses [open-meteo](https://open-meteo.com) and needs no key. If you don't set a location, it guesses one from your IP through ipinfo.io. The same location also sets the system time zone unless you turn off "Set time zone" in the user panel.
 
 ## Where things live
 

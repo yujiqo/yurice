@@ -15,6 +15,7 @@ Singleton {
   readonly property real longitude: manual ? manual.longitude : autoLongitude
   readonly property string targetCity: manual ? manual.name : autoCity
   property string city: ""
+  property string timeZone: ""
   property bool cityIsManual: false
   property real fade: 1
   property bool animateNext: false
@@ -143,6 +144,7 @@ Singleton {
           sunset: new Date(d.sunset[i])
         }));
     city = targetCity;
+    timeZone = data.timezone ?? "";
     cityIsManual = manual !== null;
     ready = true;
   }

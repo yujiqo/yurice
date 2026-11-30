@@ -75,6 +75,8 @@ in {
       services.gvfs.enable = lib.mkDefault true;
       services.udisks2.enable = lib.mkDefault true;
       security.polkit.enable = true;
+      security.polkit.extraConfig = builtins.readFile ../dist/polkit/50-yurice-timezone.rules;
+      services.automatic-timezoned.enable = lib.mkDefault false;
       environment.systemPackages = with pkgs; [
         ntfs3g
         exfatprogs

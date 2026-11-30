@@ -362,29 +362,7 @@ Column {
   }
 
   Group {
-    title: "Clock"
-
-    SettingSwitch {
-      icon: "schedule"
-      label: "24-hour time"
-      key: "clock24h"
-    }
-
-    SettingSwitch {
-      icon: "timer"
-      label: "Show seconds"
-      key: "clockSeconds"
-    }
-  }
-
-  Group {
-    title: "Weather"
-
-    SettingSwitch {
-      icon: "thermostat"
-      label: "Fahrenheit"
-      key: "weatherFahrenheit"
-    }
+    title: "Location"
 
     InfoRow {
       width: parent.width
@@ -485,6 +463,46 @@ Column {
           onClicked: Settings.set("weatherLocation", undefined)
         }
       }
+    }
+
+    SettingSwitch {
+      icon: "update"
+      label: "Set time zone"
+      key: "syncTimeZone"
+    }
+
+    InfoRow {
+      width: parent.width
+      visible: TimeZone.available
+      icon: "public"
+      label: "Time zone"
+      value: TimeZone.current
+    }
+  }
+
+  Group {
+    title: "Clock"
+
+    SettingSwitch {
+      icon: "schedule"
+      label: "24-hour time"
+      key: "clock24h"
+    }
+
+    SettingSwitch {
+      icon: "timer"
+      label: "Show seconds"
+      key: "clockSeconds"
+    }
+  }
+
+  Group {
+    title: "Weather"
+
+    SettingSwitch {
+      icon: "thermostat"
+      label: "Fahrenheit"
+      key: "weatherFahrenheit"
     }
   }
 

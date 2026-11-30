@@ -6,6 +6,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ### Changed
 
+- the user panel has a new location group. the city you pick there sets the weather and the system time zone, so the clock is right even when your ip points to another country. turn off "set time zone" to keep managing it yourself. on nixos, `automatic-timezoned` is now off by default because it would fight over the time zone.
 - the battery island draws its own battery in the style of the material icons, with the percentage on the left and a clear bolt while plugged in. it turns green while charging and red at 20% or below. pick a new wallpaper (or re-apply the current one) once so matugen writes the new green and red.
 
 ### Fixed

@@ -31,7 +31,7 @@ Requests go through a small helper around `XMLHttpRequest`, which QML provides t
   }
 ```
 
-[`services/Weather.qml:95-112`](../../config/quickshell/services/Weather.qml#L95-L112)
+[`services/Weather.qml:96-113`](../../config/quickshell/services/Weather.qml#L96-L113)
 
 Any failure, a bad status or broken JSON, becomes `done(null)`. The caller only has to handle "got data" and "didn't".
 
@@ -60,7 +60,7 @@ The fix is a counter:
   }
 ```
 
-[`services/Weather.qml:150-172`](../../config/quickshell/services/Weather.qml#L150-L172)
+[`services/Weather.qml:152-174`](../../config/quickshell/services/Weather.qml#L152-L174)
 
 Every request remembers the `generation` it started with. When the answer arrives, it checks that it's still the latest, and quietly drops itself if not. The same check is done when the forecast arrives, and city search uses its own `searchGeneration` the same way. You'll see this pattern again in every service in this chapter, under different names.
 
@@ -84,13 +84,19 @@ Two timers keep it fresh:
   }
 ```
 
-[`services/Weather.qml:249-261`](../../config/quickshell/services/Weather.qml#L249-L261)
+[`services/Weather.qml:251-263`](../../config/quickshell/services/Weather.qml#L251-L263)
 
 The forecast is fetched at startup and every 15 minutes. A failure starts the retry timer, so a laptop that wakes up offline gets the weather a minute after the network comes back, not 15 minutes later.
 
 When new data arrives while the old data is on screen, the service fades `fade` to 0, swaps the values, and fades back in. The island and panel bind their text's opacity to `Weather.fade`, so numbers never change mid-glance. The island itself springs into existence only once `Weather.ready` is true, so you never see a "0°" placeholder at startup.
 
 Weather codes from open-meteo are WMO numbers. `describe(code, isDay)` turns them into text and an icon, with night versions for clear and partly cloudy skies.
+
+### Time zone
+
+Open-meteo's forecast answers with the IANA time zone of the coordinates (`timezone`, because the request asks for `timezone=auto`). `apply` keeps it in `Weather.timeZone`, and [`services/TimeZone.qml`](../../config/quickshell/services/TimeZone.qml) makes it the system time zone with `timedatectl set-timezone` when the `syncTimeZone` setting is on. It reads the current zone with `timedatectl show -p Timezone --value`, only acts when the two differ, and after `timedatectl` exits it reads the zone back from the system instead of assuming it changed. When the zone changes it calls `Date.timeZoneUpdated()`, which tells the JavaScript engine to drop its cached offset, so the bar clock moves without a restart.
+
+Changing the time zone needs the `org.freedesktop.timedate1.set-timezone` polkit action, which asks for an admin password by default. The NixOS module and `install.sh` add [`dist/polkit/50-yurice-timezone.rules`](../../dist/polkit/50-yurice-timezone.rules), which allows it for active local users in `wheel` or `sudo`. Anything else that sets the time zone from the network, like `automatic-timezoned`, will fight with this, so the NixOS module turns that off by default.
 
 ## SearchFeed: the shared part
 

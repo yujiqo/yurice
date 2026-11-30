@@ -14,6 +14,7 @@ ShellRoot {
   Component.onCompleted: {
     Keyboard.watch();
     WallpaperPublish.schedule();
+    TimeZone.refresh();
   }
 
   Connections {

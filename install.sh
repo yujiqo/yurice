@@ -684,6 +684,9 @@ install_desktop() {
     warn "no polkit agent found; nautilus will not be able to mount drives that need a password"
   fi
 
+  say "letting the shell set the time zone"
+  write_system /etc/polkit-1/rules.d/50-yurice-timezone.rules 644 <"$repo/dist/polkit/50-yurice-timezone.rules"
+
   run gsettings set org.gnome.desktop.interface icon-theme Adwaita ||
     warn "could not set the icon theme; run it again from inside your session"
   run gsettings set org.gnome.desktop.wm.preferences button-layout ':' ||

@@ -38,7 +38,7 @@ for dir in components services theme modules shaders scripts tests; do
 done
 
 for cmd in bluetoothctl brightnessctl busctl cliphist curl dconf identify magick matugen niri qalc \
-  realesrgan-ncnn-vulkan systemctl systemd-inhibit wl-copy wl-paste wtype notify-send loginctl; do
+  realesrgan-ncnn-vulkan systemctl systemd-inhibit timedatectl wl-copy wl-paste wtype notify-send loginctl; do
   printf '#!/bin/sh\nexit 1\n' > "$work/bin/$cmd"
   chmod +x "$work/bin/$cmd"
 done

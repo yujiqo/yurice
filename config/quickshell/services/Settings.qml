@@ -29,6 +29,7 @@ Singleton {
 
   readonly property var weatherLocation: values.weatherLocation ?? null
   readonly property bool weatherFahrenheit: values.weatherFahrenheit ?? false
+  readonly property bool syncTimeZone: values.syncTimeZone ?? true
 
   function parse(text) {
     if (text.trim() === "")
