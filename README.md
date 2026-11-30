@@ -48,7 +48,7 @@ and the external things:
 
 - weather (no account or api key needed)
 - wallpapers: your library, wallhaven search, ai upscaling
-- danbooru art search
+- danbooru art search with tag suggestions
 - light/dark theme, manual or on a schedule.
 - your user profile: system info and settings
 

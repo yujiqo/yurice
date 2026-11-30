@@ -95,6 +95,63 @@ QtObject {
     t.eq(Danbooru.buildUrl("", 1), "https://danbooru.donmai.us/posts.json?limit=30&page=1&tags=rating%3Ag");
   }
 
+  function test_danbooru_typedWord(t) {
+    t.eq([Danbooru.typedWord(""), Danbooru.typedWord("sce"), Danbooru.typedWord("scenery bl"), Danbooru.typedWord("scenery "), Danbooru.typedWord("sky -clo"), Danbooru.typedWord("~mik")], ["", "sce", "bl", "", "clo", "mik"]);
+  }
+
+  function test_danbooru_completeWith(t) {
+    t.eq(Danbooru.completeWith("sce", "scenery"), "scenery ");
+    t.eq(Danbooru.completeWith("scenery  bl", "blue_sky"), "scenery  blue_sky ");
+    t.eq(Danbooru.completeWith("sky -clo", "cloud"), "sky -cloud ");
+    t.eq(Danbooru.completeWith("~mik", "hatsune_miku"), "~hatsune_miku ");
+    t.eq(Danbooru.completeWith("", "scenery"), "scenery ");
+  }
+
+  function test_danbooru_parseSuggestions(t) {
+    t.ok(Danbooru.safeOnly);
+    t.eq(Danbooru.parseSuggestions(JSON.stringify([
+      {
+        value: "hatsune_miku",
+        category: 4,
+        post_count: 150298
+      },
+      {
+        value: "blue_sky",
+        category: 0,
+        post_count: 1250000,
+        antecedent: "sky_blue"
+      },
+      {
+        value: "rating:explicit",
+        type: "static"
+      },
+      {
+        value: "order:score",
+        type: "static"
+      },
+      {
+        label: "broken"
+      }
+    ])), [
+      {
+        tag: "hatsune_miku",
+        icon: "person",
+        detail: "150k posts"
+      },
+      {
+        tag: "blue_sky",
+        icon: "sell",
+        detail: "1.3M posts · alias: sky_blue"
+      },
+      {
+        tag: "order:score",
+        icon: "tune",
+        detail: ""
+      }
+    ]);
+    t.eq(Danbooru.parseSuggestions("{}"), []);
+  }
+
   function test_danbooru_planPages(t) {
     const plan = Danbooru.planPages(6, {
       2: true,

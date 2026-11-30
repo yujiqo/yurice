@@ -46,6 +46,16 @@ Singleton {
   property int planToken: 0
   property var seenPages: ({})
   property bool searchSafe: true
+  property var suggestions: []
+  property int suggestToken: 0
+  readonly property int suggestLimit: 6
+  readonly property var categoryIcons: ({
+      "0": "sell",
+      "1": "brush",
+      "3": "copyright",
+      "4": "person",
+      "5": "info"
+    })
 
   function setCredentials(name, key) {
     keyFile.write(name.trim() !== "" && key.trim() !== "" ? `${name.trim()}\n${key.trim()}` : "");
@@ -152,6 +162,66 @@ Singleton {
     return tagLimit - text.split(/\s+/).filter(t => t !== "").length;
   }
 
+  function typedWord(text) {
+    if (text === "" || /\s$/.test(text))
+      return "";
+    return text.split(/\s+/).pop().replace(/^[-~]/, "");
+  }
+
+  function completeWith(text, tag) {
+    const cut = text.search(/\S+$/);
+    const head = cut < 0 ? text : text.slice(0, cut);
+    const negation = cut < 0 ? "" : text.slice(cut).match(/^[-~]/)?.[0] ?? "";
+    return `${head}${negation}${tag} `;
+  }
+
+  function formatCount(count) {
+    if (count >= 1000000)
+      return `${(count / 1000000).toFixed(1).replace(/\.0$/, "")}M`;
+    if (count >= 1000)
+      return `${Math.round(count / 1000)}k`;
+    return String(count);
+  }
+
+  function parseSuggestions(body) {
+    const list = JSON.parse(body);
+    if (!Array.isArray(list))
+      return [];
+    return list.filter(s => typeof s?.value === "string" && s.value !== "" && !(safeOnly && s.value.startsWith("rating:"))).map(s => ({
+          tag: s.value,
+          icon: categoryIcons[s.category] ?? "tune",
+          detail: [s.post_count > 0 ? `${formatCount(s.post_count)} posts` : "", s.antecedent ? `alias: ${s.antecedent}` : ""].filter(Boolean).join(" · ")
+        }));
+  }
+
+  function suggest(text) {
+    const word = typedWord(text);
+    const token = ++suggestToken;
+    if (word.length < 2 || WeebMode.hidesDanbooru || down) {
+      suggestions = [];
+      return;
+    }
+    suggestFetcher.createObject(root, {
+      token: token,
+      word: word
+    }).running = true;
+  }
+
+  function clearSuggestions() {
+    suggestToken++;
+    suggestions = [];
+  }
+
+  function suggested(token, body) {
+    if (token !== suggestToken)
+      return;
+    try {
+      suggestions = parseSuggestions(body);
+    } catch (e) {
+      suggestions = [];
+    }
+  }
+
   function limitFor(profile) {
     const level = profile?.level ?? 0;
     const tier = level >= 31 ? 2 : level >= 30 ? 1 : 0;
@@ -212,6 +282,7 @@ Singleton {
   function search(q) {
     if (WeebMode.hidesDanbooru)
       return;
+    clearSuggestions();
     feed.search(q);
     if (settings.query !== feed.query) {
       settings.query = feed.query;
@@ -372,6 +443,26 @@ Singleton {
         } catch (e) {}
         root.planned(counter.token, counter.query, count, counter.done);
         counter.destroy();
+      }
+    }
+  }
+
+  Component {
+    id: suggestFetcher
+
+    Process {
+      id: suggester
+
+      property int token
+      property string word
+
+      command: ["curl", "-sf", "-m", "10", "-A", root.userAgent, `${root.apiBase}/autocomplete.json?search%5Bquery%5D=${encodeURIComponent(word)}&search%5Btype%5D=tag_query&limit=${root.suggestLimit}`]
+      stdout: StdioCollector {
+        id: suggestedBody
+      }
+      onExited: {
+        root.suggested(suggester.token, suggestedBody.text);
+        suggester.destroy();
       }
     }
   }

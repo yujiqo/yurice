@@ -9,6 +9,8 @@ Column {
 
   property bool showFilters: false
   property bool editingKey: false
+  property int suggestIndex: -1
+  readonly property bool suggesting: Danbooru.suggestions.length > 0 && field.inputActiveFocus
   readonly property bool keepOpen: Danbooru.busy || editingKey
   readonly property bool searching: Danbooru.searching
   readonly property real gridMaxHeight: Theme.dropdownMaxHeight - Theme.panelPadding * 2 - controls.height - spacing * 2
@@ -18,9 +20,58 @@ Column {
   Component.onCompleted: {
     Danbooru.watching = true;
     field.text = Danbooru.query;
+    suggestDelay.stop();
     field.focusInput();
   }
-  Component.onDestruction: Danbooru.watching = false
+  Component.onDestruction: {
+    Danbooru.watching = false;
+    Danbooru.clearSuggestions();
+  }
+
+  function pickSuggestion(index) {
+    const suggestion = Danbooru.suggestions[index];
+    if (!suggestion)
+      return;
+    field.text = Danbooru.completeWith(field.text, suggestion.tag);
+    suggestDelay.stop();
+    Danbooru.clearSuggestions();
+    field.focusInput();
+  }
+
+  function suggestionKey(event) {
+    if (!suggesting)
+      return;
+    const last = Danbooru.suggestions.length - 1;
+    if (event.key === Qt.Key_Down) {
+      suggestIndex = Math.min(last, suggestIndex + 1);
+      event.accepted = true;
+    } else if (event.key === Qt.Key_Up && suggestIndex >= 0) {
+      suggestIndex--;
+      event.accepted = true;
+    } else if (event.key === Qt.Key_Tab && !(event.modifiers & Qt.ShiftModifier)) {
+      pickSuggestion(Math.max(0, suggestIndex));
+      event.accepted = true;
+    } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && suggestIndex >= 0) {
+      pickSuggestion(suggestIndex);
+      event.accepted = true;
+    } else if (event.key === Qt.Key_Escape) {
+      Danbooru.clearSuggestions();
+      event.accepted = true;
+    }
+  }
+
+  Connections {
+    target: Danbooru
+    function onSuggestionsChanged() {
+      root.suggestIndex = -1;
+    }
+  }
+
+  Timer {
+    id: suggestDelay
+    interval: Theme.typingSettle
+    onTriggered: Danbooru.suggest(field.text)
+  }
 
   Collapse {
     id: controls
@@ -49,7 +100,12 @@ Column {
             const left = Danbooru.tagsLeft(field.text);
             return left < 0 ? "too many tags" : left === 1 ? "1 tag left" : `${left} tags left`;
           }
-          onAccepted: text => Danbooru.search(text)
+          onTextChanged: suggestDelay.restart()
+          onKeyPressed: event => root.suggestionKey(event)
+          onAccepted: text => {
+            suggestDelay.stop();
+            Danbooru.search(text);
+          }
         }
 
         IconButton {
@@ -61,6 +117,34 @@ Column {
           iconColor: root.showFilters ? Theme.primary : Theme.textVariant
           color: root.showFilters ? Theme.secondaryContainer : "transparent"
           onClicked: root.showFilters = !root.showFilters
+        }
+      }
+
+      Collapse {
+        width: parent.width
+        leading: Theme.menuGap
+        shown: root.suggesting
+
+        Column {
+          width: parent.width
+          spacing: 2
+
+          Repeater {
+            model: Danbooru.suggestions
+
+            MenuItem {
+              required property var modelData
+              required property int index
+
+              width: parent.width
+              activeFocusOnTab: false
+              icon: modelData.icon
+              title: modelData.tag
+              subtitle: modelData.detail
+              active: index === root.suggestIndex
+              onClicked: root.pickSuggestion(index)
+            }
+          }
         }
       }
 

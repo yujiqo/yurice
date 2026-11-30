@@ -162,6 +162,7 @@ Singleton {
   readonly property int animPickerFade: 200
   readonly property int panelSettle: 450
   readonly property int barPeek: 2000
+  readonly property int typingSettle: 300
   readonly property real animSlowdown: 1.7
   readonly property real springStiffness: 800
   readonly property real springDamping: 1.0

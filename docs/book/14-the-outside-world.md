@@ -228,13 +228,40 @@ Danbooru's default sorting here is random, and "random" is harder than it sounds
   }
 ```
 
-[`services/Danbooru.qml:119-124`](../../config/quickshell/services/Danbooru.qml#L119-L124)
+[`services/Danbooru.qml:129-134`](../../config/quickshell/services/Danbooru.qml#L129-L134)
 
 Before the first page, the feed's `prepare` step asks `/counts/posts.json` how many posts match, works out how many pages that is (capped by your page limit), and shuffles the page numbers. Pages you've already seen for this query go to the back of the list, so searching the same tags again shows you new images first. `urlFor` then maps "page 3 of the feed" to whatever real page the plan says.
 
 ### Safe by default
 
 `safeOnly` adds `rating:g` (general) to every search. It's on by default, and the second mode can force it on regardless of the setting. The same tag is also counted when planning pages, so the counts match what you'll actually see.
+
+### Tag suggestions
+
+Danbooru only finds posts for exact tag names, so the search field suggests tags while you type. 300 ms after the last keystroke (`Theme.typingSettle`, the same delay the city search uses), `suggest` takes the word you're typing and asks `/autocomplete.json` for up to 6 matches with `search[type]=tag_query`. That type also completes metatags like `order:` and `rating:`. A leading `-` or `~` is stripped before asking and put back when you pick a tag:
+
+```qml
+  function typedWord(text) {
+    if (text === "" || /\s$/.test(text))
+      return "";
+    return text.split(/\s+/).pop().replace(/^[-~]/, "");
+  }
+
+  function completeWith(text, tag) {
+    const cut = text.search(/\S+$/);
+    const head = cut < 0 ? text : text.slice(0, cut);
+    const negation = cut < 0 ? "" : text.slice(cut).match(/^[-~]/)?.[0] ?? "";
+    return `${head}${negation}${tag} `;
+  }
+```
+
+[`services/Danbooru.qml:165-176`](../../config/quickshell/services/Danbooru.qml#L165-L176)
+
+Each request carries a token, like the weather city search, so a slow answer for "sc" can't replace the answer for "scen". `parseSuggestions` maps the tag category to an icon (general, artist, copyright, character, meta), shows the post count and the alias you typed if the match came through one (typing `cat_eyes` suggests `slit_pupils` with "alias: cat_eyes"), and drops `rating:` suggestions while `safeOnly` is on, since those would fight with the `rating:g` the service adds.
+
+Suggestions are fetched without your API key. Autocomplete works anonymously, and a key limited to the three permissions above gets 403 "Access denied" from `/autocomplete.json`. This is easy to miss when testing, because Cloudflare caches popular autocomplete answers publicly and serves them without checking the key, so some words work and others silently don't.
+
+The list only shows while the search field has focus. Down and Up move through it, Tab completes the highlighted tag (or the first one), Enter completes it when one is highlighted and searches otherwise, and Escape closes the list. The rows set `activeFocusOnTab: false` because Tab already belongs to completion.
 
 ### Is danbooru up?
 

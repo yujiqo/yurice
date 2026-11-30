@@ -396,7 +396,7 @@ Column {
 
       Timer {
         id: searchDelay
-        interval: 400
+        interval: Theme.typingSettle
         onTriggered: Weather.search(citySearch.text)
       }
 
