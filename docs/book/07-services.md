@@ -342,7 +342,7 @@ To react to another service's moment rather than its state, use `Connections`:
   Connections {
     target: Settings
     function onTimeFormatChanged() {
-      formatSwap.restart();
+      swap.restart();
     }
   }
 ```

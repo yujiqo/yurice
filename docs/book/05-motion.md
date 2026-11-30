@@ -177,7 +177,7 @@ Here's how the clock uses it:
   }
 ```
 
-[`modules/bar/TimeIsland.qml:47-57`](../../config/quickshell/modules/bar/TimeIsland.qml#L47-L57)
+[`modules/bar/TimeIsland.qml:47-58`](../../config/quickshell/modules/bar/TimeIsland.qml#L47-L58)
 
 [`components/Collapse.qml`](../../config/quickshell/components/Collapse.qml) is the same idea turned 90 degrees, for heights inside panels. It adds one touch: the content also slides 12 pixels down as it appears (`y: root.leading + (root.progress - 1) * 12`), so new rows drop into place instead of being uncovered.
 

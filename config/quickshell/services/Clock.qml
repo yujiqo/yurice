@@ -7,7 +7,7 @@ import qs.theme
 Singleton {
   id: root
 
-  readonly property alias date: clock.date
+  property date date: new Date()
   property string timeFormat: ""
   property string shortTimeFormat: ""
   property bool clock24h: true
@@ -22,12 +22,12 @@ Singleton {
   Connections {
     target: Settings
     function onTimeFormatChanged() {
-      formatSwap.restart();
+      swap.restart();
     }
   }
 
   SequentialAnimation {
-    id: formatSwap
+    id: swap
 
     NumberAnimation {
       target: root
@@ -37,7 +37,10 @@ Singleton {
       easing.type: Easing.InQuad
     }
     ScriptAction {
-      script: root.applyFormat()
+      script: {
+        root.applyFormat();
+        root.tick();
+      }
     }
     NumberAnimation {
       target: root
@@ -48,10 +51,19 @@ Singleton {
     }
   }
 
+  function refresh() {
+    swap.restart();
+  }
+
+  function tick() {
+    date = new Date();
+  }
+
   Component.onCompleted: applyFormat()
 
   SystemClock {
     id: clock
     precision: Settings.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes
+    onDateChanged: root.tick()
   }
 }

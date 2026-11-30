@@ -12,7 +12,10 @@ Singleton {
   readonly property string target: Weather.timeZone
   readonly property bool wanted: Settings.syncTimeZone && available && isValidName(target) && target !== current
 
-  onCurrentChanged: Date.timeZoneUpdated()
+  onCurrentChanged: {
+    Date.timeZoneUpdated();
+    Clock.refresh();
+  }
   onWantedChanged: apply()
 
   function isValidName(zone) {

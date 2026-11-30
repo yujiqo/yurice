@@ -50,6 +50,7 @@ Island {
 
     Text {
       text: Qt.formatDateTime(Clock.date, "ddd dd MMM")
+      opacity: Clock.fade
       color: Theme.clock
       font.family: Theme.labelFont
       font.pixelSize: Theme.labelSize
