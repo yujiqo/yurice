@@ -12,6 +12,7 @@ btop
 ripgrep
 fd
 fzf
+rsync
 imagemagick
 ghostscript
 unzip

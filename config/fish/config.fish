@@ -11,6 +11,9 @@ if status is-interactive
   alias cat="bat --theme base16-256 -S"
   alias top="btop"
   alias lgit="lazygit"
+
+  abbr -a rsync "rsync -ahzP --info=progress2"
+  abbr -a rsyncg "rsync -ahzP --info=progress2 --filter=':- .gitignore' --exclude=.git"
 end
 
 function files

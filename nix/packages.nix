@@ -39,6 +39,7 @@
       ripgrep
       fd
       fzf
+      rsync
       imagemagick
       ghostscript
       nerd-fonts.agave

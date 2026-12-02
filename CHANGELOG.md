@@ -6,6 +6,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ### Added
 
+- typing `rsync` and a space in fish expands it to `rsync -ahzP --info=progress2`, so you only add the source and target. it resumes partial transfers and shows one progress bar. `rsyncg` does the same but skips `.git` and anything in a `.gitignore`. rsync is now installed with the terminal packages.
 - the danbooru search suggests tags while you type, with post counts and aliases. use up/down to pick one and tab or enter to complete it, or click it.
 - hold alt with the volume or brightness keys to change them by 5%, or alt+shift for 1%. the brightness keys no longer go below 1%, so the screen can't turn off by accident.
 - the bar no longer stays out of reach over fullscreen windows. it comes back while a panel is open (so panel keybinds work), for 2 seconds after you change the volume or brightness, and while your pointer is on it.

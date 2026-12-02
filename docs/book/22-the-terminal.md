@@ -58,6 +58,19 @@ The 16 ANSI colors come from matugen's custom colors (chapter 3), blended toward
 
 [`config/fish/config.fish:6-13`](../../config/fish/config.fish#L6-L13)
 
+It also adds two abbreviations for rsync:
+
+```fish
+  abbr -a rsync "rsync -ahzP --info=progress2"
+  abbr -a rsyncg "rsync -ahzP --info=progress2 --filter=':- .gitignore' --exclude=.git"
+```
+
+[`config/fish/config.fish:15-16`](../../config/fish/config.fish#L15-L16)
+
+Typing `rsync` and a space expands it to a copy that keeps permissions and times (`-a`), compresses over the network (`-z`), resumes partial files (`-P`) and shows one overall progress bar with human-readable sizes (`-h`, `--info=progress2`). Then you add the source and target, like `user@host:~/videos/ .`. A trailing `/` on the source copies its contents instead of the folder itself.
+
+`rsyncg` does the same but skips the `.git` folder and anything listed in a `.gitignore`, which rsync reads from every folder on the source side, so it works for downloads from a server too. rsync's patterns are close to git's but not identical: a line starting with `!` clears the rules in rsync instead of un-ignoring a file, and `.git/info/exclude` and the global gitignore aren't read.
+
 `bat --theme base16-256` uses the terminal's own 16 colors instead of a built-in theme, so `cat` output follows the wallpaper through kitty. `files` opens Nautilus in the current folder detached from the terminal. The greeting is turned off.
 
 The last two lines load your custom file:
@@ -67,7 +80,7 @@ set -l custom ~/.config/yurice/custom/fish/config.fish
 test -f $custom; and source $custom
 ```
 
-[`config/fish/config.fish:60-61`](../../config/fish/config.fish#L60-L61)
+[`config/fish/config.fish:63-64`](../../config/fish/config.fish#L63-L64)
 
 That's the place for your own aliases, abbreviations and `PATH` entries.
 
