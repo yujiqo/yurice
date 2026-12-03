@@ -4,6 +4,8 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-03
+
 ### Added
 
 - typing `rsync` and a space in fish expands it to `rsync -ahzP --info=progress2`, so you only add the source and target. it resumes partial transfers and shows one progress bar. `rsyncg` does the same but skips `.git` and anything in a `.gitignore`. rsync is now installed with the terminal packages.
@@ -42,5 +44,6 @@ the first release. everything below is new.
 - installer for arch and debian 13 with uninstall, and nixos and home-manager modules.
 - docs: a book on how every part is built, plus customizing, keybinds, troubleshooting, philosophy and contributing guides.
 
-[Unreleased]: https://github.com/yujiqo/yurice/compare/v1.0.0...dev
+[Unreleased]: https://github.com/yujiqo/yurice/compare/v1.1.0...dev
+[1.1.0]: https://github.com/yujiqo/yurice/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/yujiqo/yurice/releases/tag/v1.0.0
