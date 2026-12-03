@@ -178,13 +178,13 @@ Versions follow semantic versioning, starting from 1.0.0. The patch number goes 
 
 Changing a default keybind, a look or an animation isn't breaking. Mention it in the release notes anyway.
 
-When `dev` has been stable for a while, first turn `## [Unreleased]` in the changelog into the new version on `dev`. Rename the heading to `## [1.1.0] - <date>`, add a fresh empty `## [Unreleased]` above it, and update the two compare links at the bottom of the file. Commit that as `chore: release 1.1.0`, then:
+When `dev` has been stable for a while, first turn `## [Unreleased]` in the changelog into the new version on `dev`. Rename the heading to `## [X.Y.Z] - <date>`, add a fresh empty `## [Unreleased]` above it, and update the two compare links at the bottom of the file. Commit that as `chore: release X.Y.Z`, then, with `X.Y.Z` replaced by the new version:
 
 ```sh
 git switch main
 git merge --ff-only dev
-git tag -a v1.1.0 -m v1.1.0
-git push origin main v1.1.0
+git tag -a vX.Y.Z -m vX.Y.Z
+git push origin main vX.Y.Z
 ```
 
 `main` only fast-forwards to `dev`, so the two never diverge. Pushing the tag starts [the release workflow](../.github/workflows/release.yml), which creates a GitHub release using that version's section of the changelog as its notes. If the changelog has no section for the tag, it falls back to the commit messages since the previous tag, grouped by type. The notes can be edited on GitHub afterwards. A tag with a hyphen, like `v2.0.0-rc.1`, is published as a pre-release.
