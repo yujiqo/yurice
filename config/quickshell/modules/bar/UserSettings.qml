@@ -181,25 +181,24 @@ Column {
     onToggled: Settings.set(row.key, !Settings[row.key])
   }
 
-  component AvatarChoice: Item {
+  component AvatarChoice: Rectangle {
     id: choice
 
     property string mode: ""
     property string label: ""
     property string path: ""
+    signal clicked
 
+    activeFocusOnTab: true
     width: 120
     height: 118
+    radius: Theme.menuItemRadius
+    color: choiceMouse.containsMouse ? Theme.surfaceContainerHigh : Qt.alpha(Theme.surfaceContainerHigh, 0)
+    onClicked: AvatarEditor.open(choice.mode)
 
-    Rectangle {
-      anchors.fill: parent
-      radius: Theme.menuItemRadius
-      color: choiceMouse.containsMouse ? Theme.surfaceContainerHigh : Qt.alpha(Theme.surfaceContainerHigh, 0)
-
-      Behavior on color {
-        ColorAnimation {
-          duration: Theme.animHover
-        }
+    Behavior on color {
+      ColorAnimation {
+        duration: Theme.animHover
       }
     }
 
@@ -254,8 +253,10 @@ Column {
       anchors.fill: parent
       hoverEnabled: true
       cursorShape: Qt.PointingHandCursor
-      onClicked: AvatarEditor.open(choice.mode)
+      onClicked: choice.clicked()
     }
+
+    FocusRing {}
   }
 
   Group {

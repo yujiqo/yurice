@@ -179,9 +179,15 @@ Column {
         }
 
         Rectangle {
+          id: folderTile
+
+          signal clicked
+
           anchors.fill: parent
           anchors.margins: 3
           visible: cell.fileIsDir
+          activeFocusOnTab: true
+          onClicked: AvatarEditor.navigate(cell.filePath)
           radius: Theme.menuItemRadius - 2
           color: folderMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
           scale: folderMouse.pressed ? 0.96 : 1
@@ -226,8 +232,10 @@ Column {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: AvatarEditor.navigate(cell.filePath)
+            onClicked: folderTile.clicked()
           }
+
+          FocusRing {}
         }
       }
     }
