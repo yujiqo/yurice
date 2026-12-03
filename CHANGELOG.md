@@ -20,6 +20,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 - the shell no longer crashes when you take a screenshot, lock the screen or close the lid. it now draws on one thread, skips the lock snapshot before sleep, and waits for monitors to settle (at most 2 seconds) before opening the lock screen or a screenshot. the wallpaper picker stays mapped and preloads itself a few seconds after login, so it opens without a stall.
 - you can change your profile picture with the keyboard. arrow keys or tab now stop on the two avatars in the user panel, and on folders in the image browser, and enter opens them.
+- the password field on the lock screen and greeter closes smoothly. the error and spinner below it no longer jump up at the end of the animation.
 - the shell no longer crashes right after a hot reload. quickshell's built-in reload popup is turned off, and reload errors are in `qs log`.
 
 ## [1.0.0] - 2026-11-24

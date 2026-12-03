@@ -206,53 +206,58 @@ Item {
         }
       }
 
-      Row {
-        anchors.horizontalCenter: parent.horizontalCenter
-        spacing: 6
+      Column {
+        width: parent.width
 
-        IconButton {
-          anchors.verticalCenter: parent.verticalCenter
-          visible: root.canSwitchUser
-          activeFocusOnTab: false
-          color: Theme.surface
-          icon: "chevron_left"
-          onClicked: root.userSwitchRequested(-1)
-        }
+        Row {
+          anchors.horizontalCenter: parent.horizontalCenter
+          spacing: 6
 
-        Rectangle {
-          width: userLabel.implicitWidth + 32
-          height: 40
-          radius: height / 2
-          color: Theme.surface
+          IconButton {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.canSwitchUser
+            activeFocusOnTab: false
+            color: Theme.surface
+            icon: "chevron_left"
+            onClicked: root.userSwitchRequested(-1)
+          }
 
-          Label {
-            id: userLabel
-            anchors.centerIn: parent
-            text: root.userName
-            pixelSize: Theme.menuTitleSize + 3
+          Rectangle {
+            width: userLabel.implicitWidth + 32
+            height: 40
+            radius: height / 2
+            color: Theme.surface
+
+            Label {
+              id: userLabel
+              anchors.centerIn: parent
+              text: root.userName
+              pixelSize: Theme.menuTitleSize + 3
+            }
+          }
+
+          IconButton {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.canSwitchUser
+            activeFocusOnTab: false
+            color: Theme.surface
+            icon: "chevron_right"
+            onClicked: root.userSwitchRequested(1)
           }
         }
 
-        IconButton {
-          anchors.verticalCenter: parent.verticalCenter
-          visible: root.canSwitchUser
-          activeFocusOnTab: false
-          color: Theme.surface
-          icon: "chevron_right"
-          onClicked: root.userSwitchRequested(1)
-        }
-      }
-
-      Collapse {
-        width: parent.width
-        shown: root.promptOpen && root.primary
-
-        PasswordField {
-          id: field
+        Collapse {
           width: parent.width
-          placeholder: root.placeholder
-          onAccepted: text => root.submitted(text)
-          onCanceled: root.promptDismissed()
+          leading: 14
+          shown: root.promptOpen && root.primary
+
+          PasswordField {
+            id: field
+            width: parent.width
+            placeholder: root.placeholder
+            onAccepted: text => root.submitted(text)
+            onCanceled: root.promptDismissed()
+          }
         }
       }
 
