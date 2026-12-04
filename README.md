@@ -43,6 +43,7 @@ the system part:
 - battery, power profiles and caffeine
 - date, time and calendar
 - media controls (shows up only when something is playing)
+- tray for apps that keep running in the background, like steam or telegram, with their menus
 
 and the external things:
 

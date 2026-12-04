@@ -110,7 +110,7 @@ This is the one file the shell writes to. You normally change it through the use
 
 Paths may start with `~`. Caffeine (`Mod+Shift+B`) pauses all four idle timers.
 
-Island ids for `hiddenIslands`: `media`, `theme`, `wallpapers`, `danbooru`, `weeb`, `weather`, `connectivity`, `levels`, `battery`, `time`.
+Island ids for `hiddenIslands`: `media`, `theme`, `wallpapers`, `danbooru`, `weeb`, `weather`, `tray`, `connectivity`, `levels`, `battery`, `time`.
 
 Display changes apply right away with a countdown, and go back to the old layout unless you press keep. When you keep a layout, the shell saves it to `outputs` and writes `custom/niri/outputs.kdl`, so niri uses it from the next login on. If you'd rather write output config by hand, put it in `custom/niri/config.kdl` and leave the display settings alone, otherwise the two will fight.
 

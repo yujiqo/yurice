@@ -111,6 +111,10 @@ Singleton {
   readonly property int wsDot: 12
   readonly property int wsDotActive: 28
   readonly property int wsGap: 6
+  readonly property int trayIconSize: 18
+  readonly property int trayIconGap: 4
+  readonly property int trayMenuIconSize: 26
+  readonly property int trayMenuItemHeight: 42
   readonly property real pickerScale: 0.3
   readonly property int pickerGap: 24
   readonly property int pickerRadius: 14

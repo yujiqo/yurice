@@ -240,6 +240,81 @@ The charge isn't a font icon. Material Symbols only has battery icons in a few s
 
 While plugged in, a filled `bolt` icon fades in over the middle of the body, drawn twice: a larger copy in `Theme.surface` underneath cuts an outline around the `Theme.text` bolt on top, so it reads over both the charge and the hole. The whole glyph is one color, like a font icon, taken from `Battery.glyphColor`: `Theme.charging` while plugged in, `Theme.bad` on battery at `Theme.batteryLow` (20) percent or less, and `Theme.text` otherwise. The percentage sits to the left of it. The battery panel's header keeps the Material icon and uses `Battery.color`, which picks between the same green and red but falls back to `Theme.good` instead of the text color.
 
+## Tray
+
+Apps that keep running without a window, like Steam, Telegram or blueman, publish a StatusNotifierItem over D-Bus. Quickshell's `Quickshell.Services.SystemTray` module registers itself as the watcher that collects them, and [`services/Tray.qml`](../../config/quickshell/services/Tray.qml) turns its model into a plain array:
+
+```qml
+  readonly property var items: (SystemTray.items.values ?? []).filter(item => item).sort((a, b) => Number(needsAttention(b)) - Number(needsAttention(a)))
+```
+
+[`services/Tray.qml:10`](../../config/quickshell/services/Tray.qml#L10)
+
+Every item is shown, including the ones an app marks as passive. Items that ask for attention go first. Because the sort reads each item's `status` inside the binding, the order updates when an app changes its status, not only when it registers or leaves. `Islands.shown("tray")` returns `Tray.available`, so the island only exists while the list isn't empty.
+
+Tray icons come in several shapes. Most are `image://icon/name` URLs that Quickshell resolves through the icon theme, or `image://qsimage/…` for apps that send raw pixels. Some apps add `?path=/some/dir` to point at icons that aren't in any theme, which the icon provider doesn't follow. `iconSources` returns a list of candidates instead of one URL:
+
+```qml
+  function iconSources(icon) {
+    if (!icon)
+      return [];
+    const split = icon.indexOf("?path=");
+    if (split >= 0) {
+      const directory = decodeURIComponent(icon.slice(split + 6));
+      const requested = icon.slice(0, split);
+      const iconName = requested.slice(requested.lastIndexOf("/") + 1);
+      return [Paths.fileUrl(`${directory}/${iconName}.png`), Paths.fileUrl(`${directory}/${iconName}.svg`), Quickshell.iconPath(iconName, true), icon].filter(source => source !== "");
+    }
+    if (icon.startsWith("/"))
+      return [Paths.fileUrl(icon)];
+    if (icon.includes("://"))
+      return [icon];
+    return [Quickshell.iconPath(icon, true)].filter(source => source !== "");
+  }
+```
+
+[`services/Tray.qml:23-38`](../../config/quickshell/services/Tray.qml#L23-L38)
+
+[`components/AppIcon.qml`](../../config/quickshell/components/AppIcon.qml) takes that list and tries each source in turn, moving on when the `Image` reports an error. If all of them fail it shows the first letter of the app's name.
+
+[`TrayIsland.qml`](../../config/quickshell/modules/bar/TrayIsland.qml) has two `Reveal`s that swap on hover: the compact one is an `apps` icon and the number of items, and the expanded one is a row of icons. Left click calls `activate()`, middle click `secondaryActivate()`, the wheel `scroll()`, and right click opens the island's panel with that item selected. Items that set `onlyMenu` open the menu on left click too.
+
+The menus are drawn by yurice instead of the app. [`TrayPanel.qml`](../../config/quickshell/modules/bar/TrayPanel.qml) feeds the selected item's `menu` to a `QsMenuOpener`, whose `children` are `QsMenuEntry` objects with text, an icon, a check state and possibly a submenu. Each entry becomes a `MenuItem`, so the menu gets the theme and the panel keyboard navigation from chapter 12 for free. Entering a submenu pushes the entry onto a stack:
+
+```qml
+  function enter(entry) {
+    if (entry.hasChildren) {
+      refocus = keyboardDriven();
+      stack = stack.concat([entry]);
+      return;
+    }
+    entry.triggered();
+    island.dismissed();
+  }
+```
+
+[`modules/bar/TrayPanel.qml:37-45`](../../config/quickshell/modules/bar/TrayPanel.qml#L37-L45)
+
+The back button and `Backspace` pop it again, and a `TabTransition` slides between levels. With no item selected, which is what `Mod+Shift+T` opens, the panel lists the apps instead, and picking one shows its menu.
+
+DBusMenu loads a menu's entries only while something holds it open, and an app may drop a submenu's entries once its parent is closed. So every level on the stack keeps its own opener alive through an `Instantiator`, and only the shown level feeds the list:
+
+```qml
+  Instantiator {
+    model: root.item?.menu ? [root.item.menu].concat(root.stack) : []
+
+    QsMenuOpener {
+      required property var modelData
+
+      menu: modelData
+    }
+  }
+```
+
+[`modules/bar/TrayPanel.qml:89-97`](../../config/quickshell/modules/bar/TrayPanel.qml#L89-L97)
+
+Only one program can be the StatusNotifier watcher. If another bar or tray daemon is running, it gets the items and this island stays empty.
+
 ## Time and calendar
 
 The clock island shows the time, and the date on hover (chapter 5's `Reveal` example). The time format comes from `Clock.timeFormat`, which is copied from `Settings` in the middle of a fade (chapter 7), so switching to 12-hour time fades the old text out and the new one in.

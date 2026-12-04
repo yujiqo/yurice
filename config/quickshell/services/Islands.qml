@@ -44,6 +44,12 @@ Singleton {
       panels: ["weather"]
     },
     {
+      id: "tray",
+      icon: "apps",
+      label: "Tray",
+      panels: ["tray"]
+    },
+    {
       id: "connectivity",
       icon: "wifi",
       label: "Wi-Fi and Bluetooth",
@@ -85,6 +91,8 @@ Singleton {
       return Media.active !== null;
     if (id === "battery")
       return Battery.available;
+    if (id === "tray")
+      return Tray.available;
     return true;
   }
 
