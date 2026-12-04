@@ -112,7 +112,8 @@ Item {
   }
 
   onPromptOpenChanged: {
-    field.text = "";
+    if (promptOpen)
+      field.text = "";
     if (promptOpen && primary)
       field.focusInput();
     else

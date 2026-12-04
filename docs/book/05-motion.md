@@ -137,7 +137,9 @@ Item {
   property real leading: Theme.pillIconGap
   default property alias content: holder.data
 
-  implicitWidth: (holder.childrenRect.width + leading) * spring.value
+  readonly property real stackGap: Utility.stackGap(root, false)
+
+  implicitWidth: (holder.childrenRect.width + leading + stackGap) * spring.value - stackGap
   implicitHeight: Theme.pillHeight
   clip: true
   visible: spring.value > 0.001
@@ -159,9 +161,13 @@ Item {
 }
 ```
 
+[`components/Reveal.qml:5-33`](../../config/quickshell/components/Reveal.qml#L5-L33)
+
 `default property alias content: holder.data` means whatever you nest inside a `Reveal { … }` actually goes into `holder`, so callers write natural QML. This is the standard QML way to make a container component.
 
 The width is the content's width times the spring. The children never squash, because they're clipped; what gets wider is the window onto them, so the content looks like it slides out from behind its neighbour. And `visible: spring.value > 0.001` makes a fully hidden reveal invisible, so it costs nothing to draw.
+
+`stackGap` is the part that keeps neighbours from jumping. Inside a `Row` with `spacing`, the row puts that gap next to every visible child, including a reveal that's 0 pixels wide. If the width only shrank to 0, the gap would vanish in one frame when `visible` turns false. So the reveal counts the gap as part of itself and shrinks to minus the gap: at the end, its width and the row's gap cancel out, and turning invisible changes nothing on screen. [`Utility.stackGap`](../../config/quickshell/components/Utility.qml) reads the spacing from a `Row` (for `Reveal`) or a `Column` (for `Collapse`) and returns 0 for anything else, so this works wherever the component is placed. `BarSlot` in chapter 10 does the same with the bar's gap.
 
 Here's how the clock uses it:
 
@@ -179,7 +185,7 @@ Here's how the clock uses it:
 
 [`modules/bar/TimeIsland.qml:47-58`](../../config/quickshell/modules/bar/TimeIsland.qml#L47-L58)
 
-[`components/Collapse.qml`](../../config/quickshell/components/Collapse.qml) is the same idea turned 90 degrees, for heights inside panels. It adds one touch: the content also slides 12 pixels down as it appears (`y: root.leading + (root.progress - 1) * 12`), so new rows drop into place instead of being uncovered.
+[`components/Collapse.qml`](../../config/quickshell/components/Collapse.qml) is the same idea turned 90 degrees, for heights inside panels. It adds one touch: the content also slides 12 pixels down as it appears (`y: root.leading + (root.progress - 1) * 12`), so new rows drop into place instead of being uncovered. It uses the same `stackGap` trick for the spacing of the `Column` it sits in, and `smoothResize: true` also animates changes to the height of the content while it's open, for forms whose fields come and go.
 
 ## Step 4: springs in ordinary components
 

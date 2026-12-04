@@ -17,6 +17,14 @@ ListView {
   spacing: Theme.menuGap
   boundsBehavior: Flickable.StopAtBounds
   interactive: contentHeight > height
+  function keepInBounds() {
+    const lowest = originY + Math.max(0, contentHeight - height);
+    if (contentY > lowest && !moving)
+      contentY = lowest;
+  }
+
+  onContentHeightChanged: keepInBounds()
+  onHeightChanged: keepInBounds()
   onCurrentIndexChanged: {
     if (followCurrent)
       positionViewAtIndex(currentIndex, ListView.Contain);

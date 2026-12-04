@@ -333,7 +333,7 @@ Rectangle {
     Loader {
       id: panelLoader
       width: parent.width
-      active: root.open || openSpring.value > 0.01
+      active: root.open || openSpring.value > 0
       sourceComponent: root.shownPanel
       focus: true
     }

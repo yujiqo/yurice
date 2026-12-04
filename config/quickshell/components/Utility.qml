@@ -26,6 +26,14 @@ Singleton {
     return fallback;
   }
 
+  function stackGap(item, vertical) {
+    const parent = item?.parent;
+    if (!parent || parent.spacing === undefined || parent.flow !== undefined || parent.columns !== undefined)
+      return 0;
+    const horizontalStack = parent.layoutDirection !== undefined;
+    return vertical === horizontalStack ? 0 : parent.spacing;
+  }
+
   function sameItems(a, b) {
     return a.length === b.length && a.every((item, i) => item === b[i]);
   }

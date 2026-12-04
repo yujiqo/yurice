@@ -9,7 +9,9 @@ Item {
   property real leading: Theme.pillIconGap
   default property alias content: holder.data
 
-  implicitWidth: (holder.childrenRect.width + leading) * spring.value
+  readonly property real stackGap: Utility.stackGap(root, false)
+
+  implicitWidth: (holder.childrenRect.width + leading + stackGap) * spring.value - stackGap
   implicitHeight: Theme.pillHeight
   clip: true
   visible: spring.value > 0.001

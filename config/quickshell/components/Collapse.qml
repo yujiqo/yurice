@@ -1,17 +1,30 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import qs.theme
 
 Item {
   id: root
 
   property bool shown: false
   property real leading: 0
+  property bool smoothResize: false
   default property alias content: holder.data
   readonly property real progress: spring.progress
+  property real contentHeight: holder.childrenRect.height
 
-  implicitHeight: (holder.childrenRect.height + leading) * spring.value
+  readonly property real stackGap: Utility.stackGap(root, true)
+
+  implicitHeight: (contentHeight + leading + stackGap) * spring.value - stackGap
   clip: true
   visible: spring.value > 0.001
+
+  Behavior on contentHeight {
+    enabled: root.smoothResize && root.visible
+    NumberAnimation {
+      duration: Theme.animMove
+      easing.type: Theme.easeOut
+    }
+  }
 
   Spring {
     id: spring

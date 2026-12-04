@@ -32,4 +32,20 @@ QtObject {
     t.ok(!Utility.sameItems([1, 2], [2, 1]));
     t.ok(!Utility.sameItems([1], [1, 1]));
   }
+
+  function test_stackGap(t) {
+    const column = Qt.createQmlObject("import QtQuick; Column { spacing: 14; Item {} }", this);
+    const row = Qt.createQmlObject("import QtQuick; Row { spacing: 6; Item {} }", this);
+    const flow = Qt.createQmlObject("import QtQuick; Flow { spacing: 6; Item {} }", this);
+    const plain = Qt.createQmlObject("import QtQuick; Item { Item {} }", this);
+    t.eq(Utility.stackGap(column.children[0], true), 14);
+    t.eq(Utility.stackGap(column.children[0], false), 0);
+    t.eq(Utility.stackGap(row.children[0], false), 6);
+    t.eq(Utility.stackGap(row.children[0], true), 0);
+    t.eq(Utility.stackGap(flow.children[0], false), 0);
+    t.eq(Utility.stackGap(plain.children[0], true), 0);
+    t.eq(Utility.stackGap(null, true), 0);
+    for (const item of [column, row, flow, plain])
+      item.destroy();
+  }
 }
