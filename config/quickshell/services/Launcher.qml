@@ -64,7 +64,7 @@ Singleton {
   }
 
   function toggle() {
-    if (isOpen)
+    if (mode === "launcher")
       close();
     else
       open("launcher");

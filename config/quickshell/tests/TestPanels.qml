@@ -33,4 +33,14 @@ QtObject {
     Launcher.toggle();
     t.eq([Launcher.mode, Launcher.calcQuery], ["", ""]);
   }
+
+  function test_launcherSwitchesModes(t) {
+    Launcher.close();
+    Launcher.toggle();
+    Launcher.toggleClipboard();
+    t.eq(Launcher.mode, "clipboard");
+    Launcher.toggle();
+    t.eq(Launcher.mode, "launcher");
+    Launcher.close();
+  }
 }

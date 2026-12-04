@@ -25,6 +25,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 ### Fixed
 
 - hovering the delete or info button in a menu row no longer drops the row highlight, and the buttons on a highlighted row get a matching hover color.
+- `Mod+Space` while clipboard history is open switches back to the launcher instead of closing it, the same way `Mod+Y` switches from the launcher to clipboard history.
 - things that slide open and closed in panels, on the lock screen and in menu rows no longer jump a few pixels at the very end. closing a panel no longer snaps at the end either, and the lock screen keeps the dots in the password field while it slides away instead of flashing the placeholder.
 
 ## [1.2.0] - 2026-12-04
