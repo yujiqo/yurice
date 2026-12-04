@@ -12,6 +12,12 @@ Singleton {
     };
   }
 
+  function timeFormat(clock24h, seconds) {
+    if (clock24h)
+      return seconds ? "HH:mm:ss" : "HH:mm";
+    return seconds ? "h:mm:ss AP" : "h:mm AP";
+  }
+
   function pick(value, steps, fallback) {
     for (const [threshold, result] of steps) {
       if (value >= threshold)

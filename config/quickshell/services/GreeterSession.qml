@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Services.Greetd
 import QtQuick
 import qs.theme
+import qs.components
 
 Singleton {
   id: root
@@ -39,6 +40,17 @@ Singleton {
   readonly property string userDir: `${Paths.shared}/users/${userName}`
   readonly property string wallpaper: userName === "" ? "" : `${userDir}/wallpaper.jpg`
   readonly property string avatar: userName === "" ? "" : `${userDir}/avatar.jpg`
+  readonly property var clockSettings: parseClock(clockFile.text())
+  readonly property string timeFormat: Utility.timeFormat(clockSettings.clock24h ?? true, clockSettings.clockSeconds ?? false)
+
+  function parseClock(text) {
+    try {
+      const parsed = JSON.parse(text);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
 
   onUserDirChanged: Theme.paletteFile = `${userDir}/colors.json`
   Component.onCompleted: {
@@ -185,6 +197,13 @@ Singleton {
   FileView {
     id: passwd
     path: Quickshell.env("YURICE_PASSWD") || "/etc/passwd"
+    blockLoading: true
+    printErrors: false
+  }
+
+  FileView {
+    id: clockFile
+    path: root.userName === "" ? "" : `${root.userDir}/clock.json`
     blockLoading: true
     printErrors: false
   }

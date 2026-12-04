@@ -37,6 +37,29 @@ Scope {
         busy: SessionLock.authenticating
         error: SessionLock.error
         firmwareAvailable: Session.firmwareAvailable
+        timeText: Qt.formatDateTime(Clock.date, Clock.timeFormat)
+        dateText: Qt.formatDateTime(Clock.date, "dddd, d MMMM")
+        batteryAvailable: Battery.available
+        batteryPercent: Battery.percent
+        batteryPlugged: Battery.plugged
+        batteryColor: Battery.glyphColor
+        capsLock: CapsLock.active
+        layoutName: Keyboard.layoutName
+        dateExtras: [
+          Icon {
+            visible: Weather.ready
+            text: Weather.current.icon
+            color: Theme.clock
+            size: Theme.menuIconSize
+          },
+          Label {
+            visible: Weather.ready
+            text: Math.round(Weather.temperature) + Weather.temperatureUnit
+            color: Theme.clock
+            pixelSize: Theme.lockDateSize
+          }
+        ]
+        extras: LockMedia {}
         onPromptRequested: SessionLock.openPrompt(surface.screen?.name)
         onPromptDismissed: SessionLock.closePrompt()
         onSubmitted: password => SessionLock.submit(password)

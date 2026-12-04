@@ -10,6 +10,13 @@ QtObject {
     });
   }
 
+  function test_timeFormat(t) {
+    t.eq(Utility.timeFormat(true, false), "HH:mm");
+    t.eq(Utility.timeFormat(true, true), "HH:mm:ss");
+    t.eq(Utility.timeFormat(false, false), "h:mm AP");
+    t.eq(Utility.timeFormat(false, true), "h:mm:ss AP");
+  }
+
   function test_pick(t) {
     const steps = [[80, "high"], [40, "mid"]];
     t.eq(Utility.pick(90, steps, "low"), "high");

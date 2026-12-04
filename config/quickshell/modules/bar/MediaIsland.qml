@@ -10,7 +10,6 @@ Island {
   readonly property var player: Media.active
   readonly property bool present: player !== null
   readonly property bool playing: player?.isPlaying ?? false
-  readonly property int barsWidth: 14
 
   panels: ({
       media: mediaPanel
@@ -18,7 +17,7 @@ Island {
   panelWidth: Theme.mediaPanelWidth
   clickable: true
   onClicked: request("media")
-  padding: (Theme.pillHeight - barsWidth) / 2
+  padding: (Theme.pillHeight - Theme.equalizerSize) / 2
   spacing: 0
   Component {
     id: mediaPanel
@@ -27,54 +26,12 @@ Island {
   }
 
   Item {
-    width: root.barsWidth
+    width: Theme.equalizerSize
     height: Theme.pillHeight
 
-    Row {
+    EqualizerBars {
       anchors.centerIn: parent
-      height: root.barsWidth
-      spacing: 2.5
-
-      Repeater {
-        model: 3
-
-        Rectangle {
-          id: bar
-          required property int index
-          readonly property int period: 280 + index * 110
-
-          anchors.verticalCenter: parent.verticalCenter
-          width: 3
-          height: 4
-          radius: 1.5
-          color: root.playing ? Theme.music : Theme.off
-
-          Behavior on color {
-            ColorAnimation {
-              duration: Theme.animColor
-            }
-          }
-
-          SequentialAnimation on height {
-            running: root.playing
-            loops: Animation.Infinite
-            onRunningChanged: {
-              if (!running)
-                bar.height = 4;
-            }
-            NumberAnimation {
-              to: root.barsWidth
-              duration: bar.period
-              easing.type: Easing.InOutSine
-            }
-            NumberAnimation {
-              to: 4
-              duration: bar.period
-              easing.type: Easing.InOutSine
-            }
-          }
-        }
-      }
+      playing: root.playing
     }
   }
 

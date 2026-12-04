@@ -1,5 +1,5 @@
 #!/bin/sh
-wall="$1"; avatar="$2"; colors="$3"; size="$4"; cache="$5"; dir="$6"
+wall="$1"; avatar="$2"; colors="$3"; size="$4"; cache="$5"; dir="$6"; clock="$7"
 mkdir -p "$(dirname "$cache")"
 if [ -f "$wall" ] && [ "$(cat "$cache.path" 2>/dev/null)" != "$wall" ]; then
   magick "$wall[0]" -resize "$size^" -strip -quality 95 "$cache.tmp.jpg" || exit 1
@@ -18,5 +18,6 @@ else
   rm -f "$dir/avatar.jpg"
 fi
 [ -f "$colors" ] && cp "$colors" "$dir/.colors.tmp" && mv "$dir/.colors.tmp" "$dir/colors.json"
-chmod 644 "$dir"/wallpaper.jpg "$dir"/avatar.jpg "$dir"/colors.json 2>/dev/null
+[ -n "$clock" ] && printf %s "$clock" > "$dir/.clock.tmp" && mv "$dir/.clock.tmp" "$dir/clock.json"
+chmod 644 "$dir"/wallpaper.jpg "$dir"/avatar.jpg "$dir"/colors.json "$dir"/clock.json 2>/dev/null
 exit 0

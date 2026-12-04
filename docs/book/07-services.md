@@ -105,7 +105,7 @@ and the service turns the text into a number with a binding:
 
 Battery reads its extra details (design capacity, cycle count, charge limit) the same way, from `/sys/class/power_supply/…`. These files may not exist on every laptop, so they use `printErrors: false`, and the properties fall back to `-1`. That's why the battery panel's "Cycles" row has `visible: Battery.cycles >= 0`.
 
-Not every sysfs file sends change notifications. The Caps Lock LED doesn't, so [`Keyboard.qml`](../../config/quickshell/services/Keyboard.qml) re-reads it on a 150 ms timer.
+Not every sysfs file sends change notifications. The Caps Lock LED doesn't, so [`CapsLock.qml`](../../config/quickshell/services/CapsLock.qml) re-reads it on a 150 ms timer.
 
 ### 3. Processes
 

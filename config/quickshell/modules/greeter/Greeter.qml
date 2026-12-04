@@ -8,6 +8,8 @@ import qs.services
 import qs.modules.lock
 
 Scope {
+  Component.onCompleted: CapsLock.watch()
+
   Variants {
     model: Quickshell.screens
 
@@ -44,6 +46,13 @@ Scope {
         error: GreeterSession.error
         firmwareAvailable: Session.firmwareAvailable
         canSwitchUser: GreeterSession.users.length > 1
+        timeText: Qt.formatDateTime(Clock.date, GreeterSession.timeFormat)
+        dateText: Qt.formatDateTime(Clock.date, "dddd, d MMMM")
+        batteryAvailable: Battery.available
+        batteryPercent: Battery.percent
+        batteryPlugged: Battery.plugged
+        batteryColor: Battery.glyphColor
+        capsLock: CapsLock.active
         onReady: GreeterSession.surfaceReady(window.modelData.name)
         onPromptRequested: GreeterSession.openPrompt(window.modelData.name)
         onPromptDismissed: GreeterSession.closePrompt()

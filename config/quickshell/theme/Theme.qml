@@ -138,6 +138,19 @@ Singleton {
   readonly property int closeGrace: 400
   readonly property int animSlide: 300
   readonly property int slideDistance: 40
+  readonly property int lockClockSize: 96
+  readonly property int lockDateSize: 22
+  readonly property int lockEdgeMargin: 24
+  readonly property int lockPillHeight: 44
+  readonly property real lockClockTop: 0.1
+  readonly property int lockHintHeight: 34
+  readonly property int lockMediaLabelWidth: 260
+  readonly property int equalizerSize: 14
+  readonly property real equalizerGap: 2.5
+  readonly property int equalizerBarWidth: 3
+  readonly property int equalizerRest: 4
+  readonly property int equalizerPeriod: 280
+  readonly property int equalizerPeriodStep: 110
 
   // --- Fonts ---
   readonly property string iconFont: "Material Symbols Sharp"

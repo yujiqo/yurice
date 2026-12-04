@@ -1,17 +1,16 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 import Quickshell
-import Quickshell.Io
 import QtQuick
 
 Singleton {
   id: root
 
-  property string capsPath: ""
-  property int caps: -1
+  property int lastCapsState: -1
+  readonly property string layoutName: Niri.layoutNames.length > 1 ? shortName(Niri.layoutNames[Niri.layoutIndex] ?? "") : ""
 
   function watch() {
-    finder.running = true;
+    CapsLock.watch();
   }
 
   function shortName(name) {
@@ -26,34 +25,12 @@ Singleton {
     }
   }
 
-  Process {
-    id: finder
-    command: ["sh", "-c", "ls -d /sys/class/leds/*::capslock 2>/dev/null | head -n 1"]
-    stdout: StdioCollector {
-      onStreamFinished: {
-        const dir = text.trim();
-        if (dir !== "")
-          root.capsPath = dir + "/brightness";
-      }
+  Connections {
+    target: CapsLock
+    function onStateChanged() {
+      if (root.lastCapsState !== -1)
+        Notifications.notifyLocal("caps", "keyboard_capslock", CapsLock.active ? "Caps Lock on" : "Caps Lock off");
+      root.lastCapsState = CapsLock.state;
     }
-  }
-
-  FileView {
-    id: capsFile
-    path: root.capsPath
-    printErrors: false
-    onLoaded: {
-      const next = parseInt(text().trim()) > 0 ? 1 : 0;
-      if (root.caps !== -1 && next !== root.caps)
-        Notifications.notifyLocal("caps", "keyboard_capslock", next ? "Caps Lock on" : "Caps Lock off");
-      root.caps = next;
-    }
-  }
-
-  Timer {
-    interval: 150
-    repeat: true
-    running: root.capsPath !== ""
-    onTriggered: capsFile.reload()
   }
 }

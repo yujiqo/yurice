@@ -13,6 +13,10 @@ Singleton {
   readonly property string avatar: WeebMode.avatar
   readonly property string cachedFor: cachePath.text().trim()
   readonly property string displayFile: Wallpapers.current !== "" && Wallpapers.current === cachedFor ? cacheFile : Wallpapers.current
+  readonly property string clockJson: JSON.stringify({
+    clock24h: Settings.clock24h,
+    clockSeconds: Settings.clockSeconds
+  })
   property bool pending: false
 
   function schedule() {
@@ -26,7 +30,7 @@ Singleton {
       return;
     }
     const size = Wallpapers.screenSize;
-    publisher.command = ["sh", Paths.scripts + "/publish-wallpaper.sh", Wallpapers.current, avatar, Theme.paletteFile, `${size.width}x${size.height}`, cacheFile, publishDir];
+    publisher.command = ["sh", Paths.scripts + "/publish-wallpaper.sh", Wallpapers.current, avatar, Theme.paletteFile, `${size.width}x${size.height}`, cacheFile, publishDir, clockJson];
     publisher.running = true;
   }
 
@@ -54,6 +58,7 @@ Singleton {
   }
 
   onAvatarChanged: schedule()
+  onClockJsonChanged: schedule()
 
   Timer {
     id: debounce

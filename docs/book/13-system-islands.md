@@ -164,7 +164,7 @@ Scrolling changes the month. Moving by a month slides the grid sideways, and mov
 
 ## Media
 
-The media island is three small bars that bounce while something plays, plus the artist and title on hover. It only appears when [`Media.active`](../../config/quickshell/services/Media.qml) has a player.
+The media island is three small bars that bounce while something plays ([`EqualizerBars`](../../config/quickshell/components/EqualizerBars.qml), also used on the lock screen), plus the artist and title on hover. It only appears when [`Media.active`](../../config/quickshell/services/Media.qml) has a player.
 
 The [media panel](../../config/quickshell/modules/bar/MediaPanel.qml) is the biggest in this chapter, mostly because of the record. It has two `Disc`s and swaps them when the track changes: the old one grows and fades out, and the new one, with the new cover already loaded, pops in after a short pause. The swap waits until the new art is ready or two seconds have passed, which is the same reasoning as the two covers inside `Disc` from chapter 4, one level up.
 

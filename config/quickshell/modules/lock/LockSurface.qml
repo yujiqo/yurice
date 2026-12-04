@@ -22,6 +22,16 @@ Item {
   property string armed: ""
   property string placeholder: "Password"
   property bool canSwitchUser: false
+  property string timeText: ""
+  property string dateText: ""
+  property bool batteryAvailable: false
+  property int batteryPercent: 0
+  property bool batteryPlugged: false
+  property color batteryColor: Theme.text
+  property bool capsLock: false
+  property string layoutName: ""
+  property alias dateExtras: dateSlot.data
+  property alias extras: extrasSlot.data
   readonly property real lockScale: 1 + Theme.lockZoom * (1 - reveal)
 
   readonly property var powerActions: {
@@ -185,6 +195,56 @@ Item {
       onClicked: root.promptRequested()
     }
 
+    Rectangle {
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.top: parent.top
+      anchors.topMargin: parent.height * Theme.lockClockTop
+      visible: root.timeText !== ""
+      width: Math.max(timeLabel.implicitWidth, dateRow.implicitWidth) + Theme.lockEdgeMargin * 2
+      height: clockColumn.implicitHeight + Theme.lockEdgeMargin
+      radius: Theme.panelRadius
+      color: Theme.surface
+
+      Behavior on width {
+        NumberAnimation {
+          duration: Theme.animMove
+          easing.type: Theme.easeOut
+        }
+      }
+
+      Column {
+        id: clockColumn
+        anchors.centerIn: parent
+
+        Label {
+          id: timeLabel
+          anchors.horizontalCenter: parent.horizontalCenter
+          text: root.timeText
+          pixelSize: Theme.lockClockSize
+        }
+
+        Row {
+          id: dateRow
+          anchors.horizontalCenter: parent.horizontalCenter
+          spacing: Theme.pillSegmentGap * 2
+
+          Label {
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.dateText
+            color: Theme.clock
+            pixelSize: Theme.lockDateSize
+          }
+
+          Row {
+            id: dateSlot
+            anchors.verticalCenter: parent.verticalCenter
+            visible: visibleChildren.length > 0
+            spacing: Theme.pillIconGap
+          }
+        }
+      }
+    }
+
     Column {
       anchors.centerIn: parent
       width: 340
@@ -264,7 +324,7 @@ Item {
       Item {
         anchors.horizontalCenter: parent.horizontalCenter
         width: parent.width
-        height: 34
+        height: Theme.lockHintHeight
         visible: root.primary
 
         Rectangle {
@@ -289,13 +349,126 @@ Item {
             pixelSize: Theme.menuTitleSize
           }
         }
+
+        Rectangle {
+          id: hint
+
+          readonly property bool shown: !root.busy && root.error === "" && root.promptOpen && (root.capsLock || root.layoutName !== "")
+
+          anchors.centerIn: parent
+          width: hintRow.implicitWidth + Theme.lockHintHeight / 2
+          height: parent.height
+          radius: height / 2
+          color: Theme.surface
+          clip: true
+          opacity: hintAppear.progress
+          scale: 0.9 + 0.1 * hintAppear.progress
+          visible: hintAppear.value > 0.001
+
+          Spring {
+            id: hintAppear
+            target: hint.shown ? 1 : 0
+            Component.onCompleted: snap()
+          }
+
+          Row {
+            id: hintRow
+            anchors.centerIn: parent
+
+            Reveal {
+              shown: root.layoutName !== ""
+              leading: 0
+
+              Row {
+                spacing: Theme.pillIconGap
+
+                Icon {
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: "keyboard"
+                  color: Theme.textVariant
+                  size: Theme.menuIconSize
+                }
+
+                Label {
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: root.layoutName
+                  smooth: true
+                  pixelSize: Theme.menuTitleSize
+                }
+              }
+            }
+
+            Reveal {
+              shown: root.capsLock
+              leading: root.layoutName !== "" ? Theme.pillSegmentGap * 1.5 : 0
+
+              Row {
+                spacing: Theme.pillIconGap
+
+                Icon {
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: "keyboard_capslock"
+                  color: Theme.warn
+                  size: Theme.menuIconSize
+                  fill: 1
+                }
+
+                Label {
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: "Caps Lock"
+                  color: Theme.warn
+                  pixelSize: Theme.menuTitleSize
+                }
+              }
+            }
+          }
+        }
       }
+    }
+
+    Rectangle {
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.margins: Theme.lockEdgeMargin
+      visible: root.batteryAvailable
+      width: batteryRow.implicitWidth + 28
+      height: Theme.lockPillHeight
+      radius: height / 2
+      color: Theme.surface
+
+      Row {
+        id: batteryRow
+        anchors.centerIn: parent
+        spacing: Theme.pillIconGap
+
+        Label {
+          anchors.verticalCenter: parent.verticalCenter
+          text: root.batteryPercent + "%"
+        }
+
+        BatteryGlyph {
+          anchors.verticalCenter: parent.verticalCenter
+          percent: root.batteryPercent
+          plugged: root.batteryPlugged
+          color: root.batteryColor
+        }
+      }
+    }
+
+    Item {
+      id: extrasSlot
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      anchors.margins: Theme.lockEdgeMargin
+      width: childrenRect.width
+      height: childrenRect.height
+      visible: root.primary
     }
 
     Row {
       anchors.right: parent.right
       anchors.bottom: parent.bottom
-      anchors.margins: 24
+      anchors.margins: Theme.lockEdgeMargin
       spacing: 8
 
       Repeater {
@@ -309,7 +482,7 @@ Item {
 
           anchors.verticalCenter: parent.verticalCenter
           width: buttonRow.implicitWidth + 24
-          height: 44
+          height: Theme.lockPillHeight
           radius: height / 2
           color: isArmed ? Theme.error : buttonMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surface
           scale: buttonMouse.pressed ? 0.95 : 1

@@ -154,7 +154,7 @@ Keys live in plain text files in `~/.config/yurice/`, outside `custom/`, the she
 | `~/.local/state/yurice/installed` | `install.sh`'s log, used by `--uninstall`                                          | **no**                           |
 | `~/.local/state/yurice/backup/`   | files `install.sh` replaced                                                        | after uninstall                  |
 | `~/.cache/yurice/`                | generated colors, thumbnails                                                       | yes, rebuilt                     |
-| `/var/lib/yurice/`                | the greeter's copy of each user's wallpaper, avatar and colors                     | rebuilt on login                 |
+| `/var/lib/yurice/`                | the greeter's copy of each user's wallpaper, avatar, colors and clock format       | rebuilt on login                 |
 
 `$YURICE_STATE_ROOT` overrides `/var/lib/yurice`.
 
@@ -171,4 +171,4 @@ The greeter runs its own small niri session, so your `custom/niri/` files don't 
   '';
   ```
 
-The greeter shows each user's last wallpaper and avatar. The shell publishes them to `/var/lib/yurice/users/<you>/` whenever they change.
+The greeter shows each user's last wallpaper and avatar, in their colors and with their 12 or 24 hour clock. The shell publishes them to `/var/lib/yurice/users/<you>/` whenever they change.

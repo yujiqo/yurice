@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs.components
 
 Singleton {
   id: root
@@ -22,8 +23,8 @@ Singleton {
 
   readonly property bool clock24h: values.clock24h ?? true
   readonly property bool clockSeconds: values.clockSeconds ?? false
-  readonly property string shortTimeFormat: clock24h ? "HH:mm" : "h:mm AP"
-  readonly property string timeFormat: clock24h ? (clockSeconds ? "HH:mm:ss" : "HH:mm") : (clockSeconds ? "h:mm:ss AP" : "h:mm AP")
+  readonly property string shortTimeFormat: Utility.timeFormat(clock24h, false)
+  readonly property string timeFormat: Utility.timeFormat(clock24h, clockSeconds)
 
   readonly property var hiddenIslands: Array.isArray(values.hiddenIslands) ? values.hiddenIslands : []
 
