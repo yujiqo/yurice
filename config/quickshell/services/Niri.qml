@@ -13,8 +13,13 @@ Singleton {
   property var windows: ({})
   property var layoutNames: []
   property int layoutIndex: 0
+  readonly property string currentLayout: layoutNames.length > 1 ? shortLayoutName(layoutNames[layoutIndex] ?? "") : ""
 
   signal layoutSwitched(int index)
+
+  function shortLayoutName(name) {
+    return name.slice(0, 2).toUpperCase();
+  }
 
   function action(body) {
     if (!ipc.connected)

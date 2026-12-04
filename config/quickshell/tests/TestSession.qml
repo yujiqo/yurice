@@ -19,9 +19,9 @@ QtObject {
   }
 
   function test_keyboardShortName(t) {
-    t.eq(Keyboard.shortName("English (US)"), "EN");
-    t.eq(Keyboard.shortName("Russian"), "RU");
-    t.eq(Keyboard.shortName("ge"), "GE");
+    t.eq(Niri.shortLayoutName("English (US)"), "EN");
+    t.eq(Niri.shortLayoutName("Russian"), "RU");
+    t.eq(Niri.shortLayoutName("ge"), "GE");
   }
 
   function test_launcherToggleClipboard(t) {

@@ -6,7 +6,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ### Added
 
-- the lock screen and the login screen show the time, the date and your battery, and warn you when caps lock is on while you type your password. the lock screen also shows the weather, your keyboard layout if you have more than one, and what's playing, with buttons to pause or skip.
+- the lock screen and the login screen show the time, the date and your battery. while you type your password, they show your keyboard layout if you have more than one, and warn you when caps lock is on. the lock screen also shows the weather and what's playing, with buttons to pause or skip.
 
 ## [1.2.0] - 2026-12-04
 

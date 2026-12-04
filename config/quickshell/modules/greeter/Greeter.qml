@@ -53,6 +53,7 @@ Scope {
         batteryPlugged: Battery.plugged
         batteryColor: Battery.glyphColor
         capsLock: CapsLock.active
+        layoutName: Niri.currentLayout
         onReady: GreeterSession.surfaceReady(window.modelData.name)
         onPromptRequested: GreeterSession.openPrompt(window.modelData.name)
         onPromptDismissed: GreeterSession.closePrompt()

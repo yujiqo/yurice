@@ -44,7 +44,7 @@ The listening part is a `Process` running `niri msg --json event-stream`, with a
   }
 ```
 
-[`services/Niri.qml:139-151`](../../config/quickshell/services/Niri.qml#L139-L151)
+[`services/Niri.qml:144-156`](../../config/quickshell/services/Niri.qml#L144-L156)
 
 `StdioCollector` (chapter 7) waits for a process to finish. `SplitParser` is for processes that don't: it hands you each line as it arrives.
 
@@ -97,7 +97,7 @@ Small updates like `WindowClosed` or `WorkspaceActiveWindowChanged` describe one
     }
 ```
 
-[`services/Niri.qml:75-137`](../../config/quickshell/services/Niri.qml#L75-L137)
+[`services/Niri.qml:80-142`](../../config/quickshell/services/Niri.qml#L80-L142)
 
 ### Why always a copy?
 
@@ -153,7 +153,7 @@ Raw state is rarely what a module wants. So the service answers the questions mo
   }
 ```
 
-[`services/Niri.qml:11-38`](../../config/quickshell/services/Niri.qml#L11-L38)
+[`services/Niri.qml:11-43`](../../config/quickshell/services/Niri.qml#L11-L43)
 
 `activeOutput` is "the monitor you're on". It's how panels opened by keyboard appear on the right screen (chapter 9). Before the first event arrives it falls back to the first screen, so it's never empty.
 
@@ -174,7 +174,7 @@ Clicking a workspace dot should switch to it. You could run `niri msg action foc
   }
 ```
 
-[`services/Niri.qml:64-69`](../../config/quickshell/services/Niri.qml#L64-L69)
+[`services/Niri.qml:69-74`](../../config/quickshell/services/Niri.qml#L69-L74)
 
 and writes actions as JSON lines:
 
@@ -189,7 +189,7 @@ and writes actions as JSON lines:
   }
 ```
 
-[`services/Niri.qml:19-26`](../../config/quickshell/services/Niri.qml#L19-L26)
+[`services/Niri.qml:24-31`](../../config/quickshell/services/Niri.qml#L24-L31)
 
 The JSON shape mirrors the `niri msg action` command: `focus-workspace` becomes `FocusWorkspace`, and its argument becomes a field. Modules don't build JSON themselves, they call named helpers:
 
@@ -250,12 +250,12 @@ and the keyboard service turns that signal into a toast:
     target: Niri
     function onLayoutSwitched(index) {
       const name = Niri.layoutNames[index] ?? "";
-      Notifications.notifyLocal("layout", "keyboard", name, "Layout " + root.shortName(name));
+      Notifications.notifyLocal("layout", "keyboard", name, "Layout " + Niri.shortLayoutName(name));
     }
   }
 ```
 
-[`services/Keyboard.qml:20-26`](../../config/quickshell/services/Keyboard.qml#L20-L26)
+[`services/Keyboard.qml:16-22`](../../config/quickshell/services/Keyboard.qml#L16-L22)
 
 Why a signal and not `onLayoutIndexChanged`? The first `KeyboardLayoutsChanged` at startup also sets `layoutIndex`, and you don't want a "Layout EN" toast every time the shell starts. The signal fires only on a real switch.
 

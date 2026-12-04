@@ -44,7 +44,7 @@ Scope {
         batteryPlugged: Battery.plugged
         batteryColor: Battery.glyphColor
         capsLock: CapsLock.active
-        layoutName: Keyboard.layoutName
+        layoutName: Niri.currentLayout
         dateExtras: [
           Icon {
             visible: Weather.ready

@@ -172,3 +172,5 @@ The greeter runs its own small niri session, so your `custom/niri/` files don't 
   ```
 
 The greeter shows each user's last wallpaper and avatar, in their colors and with their 12 or 24 hour clock. The shell publishes them to `/var/lib/yurice/users/<you>/` whenever they change.
+
+Keyboard layouts on the login screen come from the system keyboard settings, the ones `localectl status` shows (`services.xserver.xkb` on NixOS). With more than one layout, the password field shows the current one, and the switch key from your `grp:` option works there too. To give the greeter different layouts, add an `input { keyboard { xkb { ... } } }` block to the greeter config above.
