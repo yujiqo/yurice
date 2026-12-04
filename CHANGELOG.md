@@ -4,6 +4,10 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ## [Unreleased]
 
+### Fixed
+
+- unlocking no longer freezes the lock screen for a few seconds before the spinner shows up. this happened mostly right after waking the laptop. the password check now starts as soon as the screen locks, so pressing enter only sends the password.
+
 ## [1.1.0] - 2026-12-03
 
 ### Added

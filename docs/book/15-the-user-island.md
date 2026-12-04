@@ -115,7 +115,7 @@ The idle durations aren't used by the user island at all. They're read by four `
   }
 ```
 
-[`services/SessionLock.qml:333-340`](../../config/quickshell/services/SessionLock.qml#L333-L340)
+[`services/SessionLock.qml:352-359`](../../config/quickshell/services/SessionLock.qml#L352-L359)
 
 `IdleMonitor` is quickshell's wrapper around Wayland's idle notification protocol: the compositor tells it when you've been inactive for `timeout` seconds. There's one monitor per setting. While unlocked, one turns the screens off and one locks. While locked, one turns the screens off again and one suspends. Each is disabled when its setting is 0 or caffeine is on, which is all caffeine really is on the shell side. The monitors only depend on settings, so changing a duration takes effect immediately with no restart. Chapter 20 covers the lock itself.
 

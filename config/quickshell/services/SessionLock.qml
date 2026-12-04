@@ -72,7 +72,11 @@ Singleton {
     Session.run("suspend");
   }
 
-  onPhaseChanged: trySuspend()
+  onPhaseChanged: {
+    trySuspend();
+    if (phase === "locked")
+      Qt.callLater(prepareAuth);
+  }
   onSecuredChanged: trySuspend()
 
   function powerOffMonitors() {
@@ -165,6 +169,12 @@ Singleton {
     error = "";
   }
 
+  function prepareAuth() {
+    if (phase !== "locked" || pam.active)
+      return;
+    pam.start();
+  }
+
   function submit(password) {
     if (phase !== "locked" || authenticating)
       return;
@@ -172,7 +182,9 @@ Singleton {
     authenticating = true;
     pendingPassword = password;
     authTimeout.restart();
-    if (!pam.start())
+    if (pam.responseRequired)
+      pam.respond(password);
+    else if (!pam.active && !pam.start())
       failAuth("Can't check the password right now");
   }
 
@@ -181,6 +193,7 @@ Singleton {
     pendingPassword = "";
     authenticating = false;
     error = message;
+    Qt.callLater(prepareAuth);
   }
 
   function beginUnlock() {
@@ -196,6 +209,7 @@ Singleton {
   }
 
   function finishUnlock() {
+    pam.abort();
     marker.setText("");
     suspendPending = false;
     phase = "idle";
@@ -262,16 +276,21 @@ Singleton {
     id: pam
     config: "login"
     onPamMessage: {
-      if (responseRequired)
+      if (responseRequired && root.authenticating)
         respond(root.pendingPassword);
     }
     onCompleted: result => {
+      if (!root.authenticating)
+        return;
       if (result === PamResult.Success)
         root.beginUnlock();
       else
         root.failAuth("Wrong password");
     }
-    onError: root.failAuth("Can't check the password right now")
+    onError: {
+      if (root.authenticating)
+        root.failAuth("Can't check the password right now");
+    }
   }
 
   FileView {

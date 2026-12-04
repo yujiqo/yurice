@@ -124,22 +124,54 @@ Passwords go to PAM, the system's authentication library, through quickshell's `
     id: pam
     config: "login"
     onPamMessage: {
-      if (responseRequired)
+      if (responseRequired && root.authenticating)
         respond(root.pendingPassword);
     }
     onCompleted: result => {
+      if (!root.authenticating)
+        return;
       if (result === PamResult.Success)
         root.beginUnlock();
       else
         root.failAuth("Wrong password");
     }
-    onError: root.failAuth("Can't check the password right now")
+    onError: {
+      if (root.authenticating)
+        root.failAuth("Can't check the password right now");
+    }
   }
 ```
 
-[`services/SessionLock.qml:261-275`](../../config/quickshell/services/SessionLock.qml#L261-L275)
+[`services/SessionLock.qml:275-294`](../../config/quickshell/services/SessionLock.qml#L275-L294)
 
-It uses the system's `login` PAM config, the same rules as logging in on a console. `submit` stores the password, starts PAM, and answers PAM's prompt with it. The password is cleared from the service as soon as PAM is done, whether it succeeded or not. A 30 second timeout aborts a PAM conversation that never finishes.
+It uses the system's `login` PAM config, the same rules as logging in on a console. The password is cleared from the service as soon as PAM is done, whether it succeeded or not. A 30 second timeout aborts a PAM conversation that never finishes.
+
+The conversation starts as soon as the phase becomes `locked`, not when you press enter:
+
+```qml
+  function prepareAuth() {
+    if (phase !== "locked" || pam.active)
+      return;
+    pam.start();
+  }
+
+  function submit(password) {
+    if (phase !== "locked" || authenticating)
+      return;
+    error = "";
+    authenticating = true;
+    pendingPassword = password;
+    authTimeout.restart();
+    if (pam.responseRequired)
+      pam.respond(password);
+    else if (!pam.active && !pam.start())
+      failAuth("Can't check the password right now");
+  }
+```
+
+[`services/SessionLock.qml:172-189`](../../config/quickshell/services/SessionLock.qml#L172-L189)
+
+`pam.start()` looks up your user with `getpwuid_r` on the shell's main thread, then forks the subprocess that runs PAM. On NixOS that lookup goes through nsncd, the NSS cache daemon, and when nsncd is busy (right after resume, while the network comes back) glibc waits up to 5 seconds for it. Started from `submit`, that wait froze the whole shell before the spinner could draw. Started at lock time, it happens while nobody is looking, and PAM is already waiting at its password prompt by the time you type. `submit` answers that prompt directly, or stores the password for `onPamMessage` if PAM isn't there yet. Results that arrive while nobody has submitted are ignored, and `failAuth` starts the next conversation right away so the retry is fast too.
 
 Unlocking plays the reveal backwards, then sets `locked` to false, which ends the session lock.
 
@@ -154,7 +186,7 @@ When the laptop suspends, the lock has to be in place before the system sleeps, 
   }
 ```
 
-[`services/SessionLock.qml:285-288`](../../config/quickshell/services/SessionLock.qml#L285-L288)
+[`services/SessionLock.qml:304-307`](../../config/quickshell/services/SessionLock.qml#L304-L307)
 
 A delay inhibitor tells logind "wait for me before sleeping", for up to a few seconds. Another process watches for logind's `PrepareForSleep` signal with `busctl wait`. When it arrives, the service locks without the snapshot or the animation. Closing the lid is what usually sends it, and niri turns the laptop screen off at the same moment, so the service first holds `Displays.outputsSettling` for 400 ms. It creates the lock surfaces only after the laptop's output is gone, which avoids the `surface_enter` crash described above. If a lock you started by hand is still capturing, the capture is dropped and the same thing happens. Once the lock is confirmed, the binding above becomes false, the inhibitor process ends, and logind lets the system sleep. This is the "process as a state" pattern from chapter 7, the same as caffeine.
 
