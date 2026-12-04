@@ -15,6 +15,10 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 - "visible as …" in the bluetooth panel lets a phone find and pair with your computer while the panel is open.
 - the bluetooth panel explains when airplane mode or a hardware switch blocks the radio, and can unblock it. devices that fail to connect say so.
 
+### Changed
+
+- alt+tab no longer opens niri's window switcher. it didn't match the rest of the desktop. bind it yourself in `custom/niri/config.kdl` if you want something on it.
+
 ### Fixed
 
 - hovering the delete or info button in a menu row no longer drops the row highlight, and the buttons on a highlighted row get a matching hover color.

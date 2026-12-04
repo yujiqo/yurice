@@ -129,7 +129,7 @@ spawn-at-startup "qs"
 
 X11 apps run through [xwayland-satellite](https://github.com/Supreeeme/xwayland-satellite). `qs` starts the shell with `shell.qml` from `~/.config/quickshell`. Everything else the desktop needs (the cliphist watchers, the polkit agent) runs as systemd user services set up by the installer.
 
-[`modules/misc.kdl`](../../config/niri/modules/misc.kdl) skips niri's own hotkey overlay at startup (yurice has the cheatsheet), asks apps to drop their client-side title bars with `prefer-no-csd`, sets niri's built-in screenshot path to the same folder and name format as yurice's screenshots, and sets `animations { slowdown 1.7 }`, which must match `Theme.animSlowdown` (chapter 5).
+[`modules/misc.kdl`](../../config/niri/modules/misc.kdl) skips niri's own hotkey overlay at startup (yurice has the cheatsheet), asks apps to drop their client-side title bars with `prefer-no-csd`, sets niri's built-in screenshot path to the same folder and name format as yurice's screenshots, sets `animations { slowdown 1.7 }`, which must match `Theme.animSlowdown` (chapter 5), and turns off niri's Alt+Tab window switcher with `recent-windows { off }`.
 
 ## Your additions
 
