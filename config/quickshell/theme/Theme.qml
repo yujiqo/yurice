@@ -44,6 +44,7 @@ Singleton {
   // --- Material roles ---
   readonly property color primary: palette.primary || "#80d5cb"
   readonly property color textOnPrimary: palette.onPrimary || "#003733"
+  readonly property color hoverOnPrimary: Qt.alpha(textOnPrimary, 0.18)
   readonly property color primaryContainer: palette.primaryContainer || "#00504a"
   readonly property color textOnPrimaryContainer: palette.onPrimaryContainer || "#9cf2e7"
   readonly property color secondary: palette.secondary || "#b1ccc7"

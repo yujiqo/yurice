@@ -8,6 +8,10 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 - the lock screen and the login screen show the time, the date and your battery. while you type your password, they show your keyboard layout if you have more than one, and warn you when caps lock is on. the lock screen also shows the weather and what's playing, with buttons to pause or skip.
 
+### Fixed
+
+- hovering the delete or info button in a menu row no longer drops the row highlight, and the buttons on a highlighted row get a matching hover color.
+
 ## [1.2.0] - 2026-12-04
 
 ### Added

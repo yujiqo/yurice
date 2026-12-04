@@ -20,7 +20,7 @@ Rectangle {
   activeFocusOnTab: true
   implicitHeight: Theme.menuItemHeight
   radius: Theme.menuItemRadius
-  color: active ? accent : mouse.containsMouse ? Theme.surfaceContainerHigh : Qt.alpha(Theme.surfaceContainerHigh, 0)
+  color: active ? accent : hover.hovered ? Theme.surfaceContainerHigh : Qt.alpha(Theme.surfaceContainerHigh, 0)
 
   Behavior on color {
     ColorAnimation {
@@ -29,6 +29,10 @@ Rectangle {
   }
 
   FocusRing {}
+
+  HoverHandler {
+    id: hover
+  }
 
   MouseArea {
     id: mouse

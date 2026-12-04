@@ -7,13 +7,16 @@ Rectangle {
 
   property string icon: ""
   property color iconColor: Theme.textVariant
+  property bool onAccent: false
   signal clicked
 
   activeFocusOnTab: true
   implicitWidth: 32
   implicitHeight: 32
   radius: width / 2
-  color: mouse.containsMouse ? Theme.surfaceContainerHighest : Qt.alpha(Theme.surfaceContainerHighest, 0)
+  readonly property color hoverColor: onAccent ? Theme.hoverOnPrimary : Theme.surfaceContainerHighest
+
+  color: mouse.containsMouse ? hoverColor : Qt.alpha(hoverColor, 0)
 
   Behavior on color {
     ColorAnimation {
