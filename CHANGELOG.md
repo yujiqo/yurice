@@ -4,6 +4,10 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ## [Unreleased]
 
+### Added
+
+- hold mod and scroll to switch workspaces, or mod+shift and scroll to move between windows.
+
 ### Changed
 
 - the launcher opens with `mod+space` instead of `alt+space`. if you switch keyboard layouts with `grp:win_space_toggle`, pick another key, like `grp:rctrl_toggle` for right ctrl.

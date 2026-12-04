@@ -78,6 +78,9 @@ binds {
   Mod+V       { toggle-window-floating; }
   Mod+Shift+V { switch-focus-between-floating-and-tiling; }
 
+  Mod+Shift+WheelScrollDown { focus-column-right; }
+  Mod+Shift+WheelScrollUp   { focus-column-left; }
+
   // section: Monitors
   Mod+Shift+H { focus-monitor-left; }
   Mod+Shift+J { focus-monitor-down; }
@@ -98,6 +101,9 @@ binds {
 
   Mod+Shift+U { move-workspace-down; }
   Mod+Shift+I { move-workspace-up; }
+
+  Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+  Mod+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
 
   // section: Sizing
   Mod+R { switch-preset-column-width; }
