@@ -130,7 +130,7 @@ On startup, `checkPalette()` runs `test -f` on `colors.json` and generates it if
 
 ## Light and dark
 
-[`services/ThemeMode.qml`](../../config/quickshell/services/ThemeMode.qml) decides between light and dark. Manually, `Mod+Shift+Z` or a right click on the theme island flips it. Automatically, it follows a daily schedule, light from 08:00 to 16:00 by default, and the theme panel lets you move both ends:
+[`services/ThemeMode.qml`](../../config/quickshell/services/ThemeMode.qml) decides between light and dark. Manually, `Mod+Shift+S` or a right click on the theme island flips it. Automatically, it follows a daily schedule, light from 08:00 to 16:00 by default, and the theme panel lets you move both ends:
 
 ```qml
   readonly property string scheduled: isLightAt(Clock.date) ? "light" : "dark"

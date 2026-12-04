@@ -19,6 +19,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ### Changed
 
+- panel keybinds follow one pattern: a letter that names the panel, and shift for its sibling or its quick action. brightness is `Mod+B` (was `Mod+Shift+A`), battery `Mod+E` (was `Mod+B`), wallpapers `Mod+Shift+W` (was `Mod+G`), danbooru `Mod+Alt+W` (was `Mod+Shift+G`), the theme panel `Mod+S` and light/dark `Mod+Shift+S` (were `Mod+Z` and `Mod+Shift+Z`), the mode panel `Mod+Z` and switching modes `Mod+Shift+Z` (were `Mod+S` and `Mod+Shift+S`), the user panel `Mod+,` (was `Mod+.`), the calendar `Mod+.` (was `Mod+,`) and weather `Mod+Shift+.` (was `Mod+E`). new: `Mod+Shift+A` mutes the output and `Mod+Shift+P` plays or pauses media.
 - alt+tab no longer opens niri's window switcher. it didn't match the rest of the desktop. bind it yourself in `custom/niri/config.kdl` if you want something on it.
 - moving sideways looks the same everywhere. switching between wifi and bluetooth, between display tabs, into display settings or the avatar picker and back, between avatar folders and between calendar months all slide like the tabs in the wallpaper panel, instead of fading or jumping.
 

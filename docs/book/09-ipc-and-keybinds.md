@@ -81,7 +81,7 @@ Look at the media keys:
   XF86AudioRaiseVolume allow-when-locked=true hotkey-overlay-title="Volume up" { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
 ```
 
-[`config/niri/modules/binds.kdl:31`](../../config/niri/modules/binds.kdl#L31)
+[`config/niri/modules/binds.kdl:35`](../../config/niri/modules/binds.kdl#L35)
 
 The volume key calls PipeWire's `wpctl` directly, not the shell. That's deliberate. It works even if the shell has crashed or is restarting, and `allow-when-locked=true` lets it work on the lock screen. The shell still finds out. PipeWire tells the `Audio` service, and the volume island updates like it would after any other change. One source of truth again: nobody tells the shell "volume went up", it just sees it.
 

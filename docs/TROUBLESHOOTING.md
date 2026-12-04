@@ -87,7 +87,7 @@ If the island is missing completely, you're probably in the second mode, which h
 An island can be hidden for three reasons:
 
 - **You hid it** in the user panel's settings. It's in `hiddenIslands` in `settings.json`.
-- **The current mode hides it.** Check the mode panel (`Mod+S`).
+- **The current mode hides it.** Check the mode panel (`Mod+Z`).
 - **There's nothing to show.** The media island only appears while something is playing, the tray island only while an app is in the tray, and the battery island only on machines with a battery. If a tray app is running but the tray stays empty, another program (a second bar like waybar, or a standalone tray) is probably the StatusNotifier watcher. Only one can be, so stop it and restart the app.
 
 ## The greeter doesn't start

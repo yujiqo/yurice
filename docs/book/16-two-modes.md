@@ -2,7 +2,7 @@
 
 yurice is made for weebs first, which means anime wallpapers, an anime avatar and a danbooru island on the bar. That's not always what you want on screen, say in a meeting, on a shared screen, or at work. So the desktop has two modes, and the second one hides a set of things you choose. They're called "Weeb" and "Normie" by default, and you can rename them to anything up to 16 characters: personal and work, regular and focus, casual and pro.
 
-`Mod+Shift+S` or a right click on the mode island switches between them. `Mod+S` or a left click opens the mode panel.
+`Mod+Shift+Z` or a right click on the mode island switches between them. `Mod+Z` or a left click opens the mode panel.
 
 This chapter is short because the work was already done. The mode is one service, and everything else just reads it.
 

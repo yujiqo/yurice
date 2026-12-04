@@ -87,7 +87,7 @@ That path is different on every system (`/usr/bin/fish`, `/run/current-system/sw
 
 ## `settings.json`
 
-This is the one file the shell writes to. You normally change it through the user island (`Mod+.`), but you can also edit it by hand. The shell watches the file and picks up changes immediately. If the JSON is invalid, the shell logs a warning and uses the defaults.
+This is the one file the shell writes to. You normally change it through the user island (`Mod+,`), but you can also edit it by hand. The shell watches the file and picks up changes immediately. If the JSON is invalid, the shell logs a warning and uses the defaults.
 
 | Key                   | Default                     | Meaning                                                |
 | --------------------- | --------------------------- | ------------------------------------------------------ |
@@ -117,7 +117,7 @@ Display changes apply right away with a countdown, and go back to the old layout
 
 ## The two modes
 
-Mode settings live in the shell's state, not in `settings.json`, and you change them in the mode panel (`Mod+S`):
+Mode settings live in the shell's state, not in `settings.json`, and you change them in the mode panel (`Mod+Z`):
 
 - **Names.** The two modes are called "Weeb" and "Normie" until you rename them (16 characters max).
 - **What the second mode hides.** By default it hides all of these:
@@ -127,7 +127,7 @@ Mode settings live in the shell's state, not in `settings.json`, and you change 
   - the anime and adult filters in wallpaper search
   - any other bar islands you pick
 
-`Mod+Shift+S` flips between the modes.
+`Mod+Shift+Z` flips between the modes.
 
 ## API keys
 
