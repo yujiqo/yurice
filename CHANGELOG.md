@@ -4,6 +4,8 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-04
+
 ### Added
 
 - the lock screen and the login screen show the time, the date and your battery. while you type your password, they show your keyboard layout if you have more than one, and warn you when caps lock is on. the lock screen also shows the weather and what's playing, with buttons to pause or skip.
@@ -84,7 +86,8 @@ the first release. everything below is new.
 - installer for arch and debian 13 with uninstall, and nixos and home-manager modules.
 - docs: a book on how every part is built, plus customizing, keybinds, troubleshooting, philosophy and contributing guides.
 
-[Unreleased]: https://github.com/yujiqo/yurice/compare/v1.2.0...dev
+[Unreleased]: https://github.com/yujiqo/yurice/compare/v1.3.0...dev
+[1.3.0]: https://github.com/yujiqo/yurice/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/yujiqo/yurice/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/yujiqo/yurice/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/yujiqo/yurice/releases/tag/v1.0.0
