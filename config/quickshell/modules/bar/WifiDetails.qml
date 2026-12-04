@@ -15,11 +15,11 @@ Column {
 
   Collapse {
     width: parent.width
-    shown: root.info === null
+    shown: root.info === null && Network.detailsChecked && !Network.detailsLoading
 
     EmptyState {
       height: 38
-      text: Network.detailsLoading ? "Loading…" : "No details"
+      text: "No details"
       font.pixelSize: Theme.menuSubtitleSize
     }
   }

@@ -185,7 +185,7 @@ quickshell can connect to open networks and send a password with `connectWithPsk
   }
 ```
 
-[`services/Network.qml:226-236`](../../config/quickshell/services/Network.qml#L226-L236)
+[`services/Network.qml:227-237`](../../config/quickshell/services/Network.qml#L227-L237)
 
 `joinNetwork` runs [`scripts/wifi-join.sh`](../../config/quickshell/scripts/wifi-join.sh). The script adds a connection without its secret, then activates it with `nmcli connection up … passwd-file /dev/stdin`. If activation fails it deletes the half-made connection, and if it succeeds it deletes older connections for the same SSID. The password never appears on a command line, where any user could read it in `ps`. The service writes it on the script's stdin as soon as the process starts:
 
@@ -214,7 +214,7 @@ quickshell can connect to open networks and send a password with `connectWithPsk
   }
 ```
 
-[`services/Network.qml:287-308`](../../config/quickshell/services/Network.qml#L287-L308)
+[`services/Network.qml:290-311`](../../config/quickshell/services/Network.qml#L290-L311)
 
 `describeJoinError` turns `nmcli`'s stderr into a short message like "Wrong password or username", which the row shows under the form. The same script joins hidden networks from the "Join other network…" form at the bottom of the list ([`WifiHiddenForm.qml`](../../config/quickshell/modules/bar/WifiHiddenForm.qml)), with `802-11-wireless.hidden yes`.
 

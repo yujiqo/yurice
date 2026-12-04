@@ -35,6 +35,7 @@ Singleton {
   readonly property string joiningSsid: join.ssid
   readonly property var details: detailsState.value
   readonly property bool detailsLoading: detailsProc.running
+  readonly property bool detailsChecked: detailsState.checked
 
   signal joinFinished(string ssid, string error)
 
@@ -277,11 +278,13 @@ Singleton {
   onWifiSsidChanged: {
     if (detailsState.value)
       detailsState.value = null;
+    detailsState.checked = false;
   }
 
   QtObject {
     id: detailsState
     property var value: null
+    property bool checked: false
   }
 
   Process {
@@ -310,7 +313,10 @@ Singleton {
   Process {
     id: detailsProc
     stdout: StdioCollector {
-      onStreamFinished: detailsState.value = root.parseDetails(this.text)
+      onStreamFinished: {
+        detailsState.value = root.parseDetails(this.text);
+        detailsState.checked = true;
+      }
     }
   }
 
