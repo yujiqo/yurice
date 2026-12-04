@@ -164,7 +164,7 @@ Column {
         color: Theme.primary
         border.width: 2
         border.color: Theme.surface
-        scale: sizer.pressed || sizer.containsMouse ? 1.2 : 1
+        scale: sizer.pressed || sizer.containsMouse ? Theme.cropHandleGrow : 1
 
         Behavior on scale {
           NumberAnimation {

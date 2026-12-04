@@ -65,7 +65,7 @@ Item {
     Behavior on opacity {
       NumberAnimation {
         duration: Theme.animMove
-        easing.type: Easing.InOutQuad
+        easing.type: Theme.easeInOut
       }
     }
   }

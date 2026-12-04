@@ -486,7 +486,7 @@ Item {
           height: Theme.lockPillHeight
           radius: height / 2
           color: isArmed ? Theme.error : buttonMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surface
-          scale: buttonMouse.pressed ? 0.95 : 1
+          scale: buttonMouse.pressed ? Theme.pressScale : 1
 
           Behavior on color {
             ColorAnimation {

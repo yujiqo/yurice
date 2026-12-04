@@ -12,8 +12,10 @@ Island {
   property real wheelDelta: 0
 
   readonly property bool dockGlance: current === "dock" && (host?.glancing ?? false)
-  readonly property real dockContentWidth: Math.max(1, Dock.apps.length) * (Theme.dockCell + Theme.dockGap) - Theme.dockGap + (Dock.hasRunningAfterPinned ? Theme.dockGap + 1 : 0)
-  readonly property real dockWidth: Dock.apps.length === 0 ? Theme.panelWidth : Math.min(Theme.dockMaxWidth, dockContentWidth + Theme.panelPadding * 2)
+  property real dockSlotsWidth: Math.max(1, Dock.apps.length) * (Theme.dockCell + Theme.dockGap) + (Dock.hasRunningAfterPinned ? Theme.dockGap + 1 : 0)
+  property bool dockResizing: false
+  readonly property real dockContentWidth: Math.max(Theme.dockCell, dockSlotsWidth - Theme.dockGap)
+  readonly property real dockWidth: Dock.apps.length === 0 && !dockResizing ? Theme.panelWidth : Math.min(Theme.dockMaxWidth, dockContentWidth + Theme.panelPadding * 2)
 
   panels: ({
       launcher: launcherPanel,
@@ -25,6 +27,7 @@ Island {
     })
   panelWidth: shownPanel === dockPanel ? dockWidth : shownPanel === screenshotPanel ? 520 : shownPanel === powerPanel || shownPanel === hotkeysPanel ? 440 : Theme.launcherWidth
   Behavior on panelWidth {
+    enabled: !root.dockResizing
     NumberAnimation {
       duration: Theme.animMove
       easing.type: Theme.easeOut
@@ -182,8 +185,8 @@ Island {
           properties: "opacity,scale"
           from: 0
           to: 1
-          duration: Theme.animMove
-          easing.type: Easing.OutBack
+          duration: Theme.animFadeIn
+          easing.type: Theme.easeOut
         }
       }
       remove: Transition {
@@ -191,7 +194,7 @@ Island {
           properties: "opacity,scale"
           to: 0
           duration: Theme.animRemove
-          easing.type: Easing.InCubic
+          easing.type: Theme.easeIn
         }
       }
       displaced: Transition {

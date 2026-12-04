@@ -72,7 +72,7 @@ Column {
         from: 0.6
         to: 1
         duration: Theme.animMove
-        easing.type: Easing.OutBack
+        easing.type: Theme.easePop
       }
     }
 

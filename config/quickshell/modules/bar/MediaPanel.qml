@@ -221,14 +221,14 @@ Column {
         property: "scale"
         to: 1.2
         duration: Theme.animRemove * 2.5
-        easing.type: Easing.InCubic
+        easing.type: Theme.easeIn
       }
       NumberAnimation {
         target: outAnim.target
         property: "opacity"
         to: 0
         duration: Theme.animRemove * 2.5
-        easing.type: Easing.InCubic
+        easing.type: Theme.easeIn
       }
     }
 
@@ -246,7 +246,7 @@ Column {
           from: 0.8
           to: 1
           duration: Theme.animSlide * 2.5
-          easing.type: Easing.OutBack
+          easing.type: Theme.easePop
         }
         NumberAnimation {
           target: inAnim.target
@@ -254,7 +254,7 @@ Column {
           from: 0
           to: 1
           duration: Theme.animMove * 2
-          easing.type: Easing.OutQuad
+          easing.type: Theme.easeOut
         }
       }
     }
@@ -406,7 +406,7 @@ Column {
       height: 52
       radius: playMouse.pressed ? 16 : 26
       color: Theme.music
-      scale: playMouse.pressed ? 0.92 : 1
+      scale: playMouse.pressed ? Theme.pressScale : 1
       activeFocusOnTab: true
 
       function keyActivate() {

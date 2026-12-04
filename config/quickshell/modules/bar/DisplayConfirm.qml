@@ -36,12 +36,12 @@ PanelWindow {
     border.width: 1
     border.color: Theme.divider
     opacity: root.shown ? 1 : 0
-    scale: root.shown ? 1 : 0.92
+    scale: root.shown ? 1 : Theme.enterScale
 
     Behavior on opacity {
       NumberAnimation {
         duration: Theme.animMove
-        easing.type: Easing.InOutQuad
+        easing.type: Theme.easeInOut
       }
     }
 
@@ -104,7 +104,7 @@ PanelWindow {
 
           Behavior on width {
             NumberAnimation {
-              duration: 1000
+              duration: Theme.countdownTick
             }
           }
         }

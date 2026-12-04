@@ -7,62 +7,118 @@ Item {
 
   property string current: ""
   property var order: []
+  property var rank: key => root.order.indexOf(key)
+  property bool animate: true
+  property bool ready: true
+  property bool vertical: false
   property string shown: ""
   property real fade: 1
   property real slide: 0
   property int direction: 1
+  property bool waiting: false
+  readonly property bool running: leave.running || enter.running || waiting
+  readonly property real slideX: vertical ? 0 : slide
+  readonly property real slideY: vertical ? slide : 0
 
   visible: false
 
   Component.onCompleted: shown = current
 
-  onCurrentChanged: {
-    if (shown === "")
-      return;
-    direction = order.indexOf(current) >= order.indexOf(shown) ? 1 : -1;
-    anim.restart();
+  function snap() {
+    leave.stop();
+    enter.stop();
+    readyLimit.stop();
+    waiting = false;
+    shown = current;
+    fade = 1;
+    slide = 0;
   }
 
-  SequentialAnimation {
-    id: anim
+  function swap() {
+    shown = current;
+    slide = direction * Theme.slideDistance;
+    Qt.callLater(enterWhenReady);
+  }
 
-    ParallelAnimation {
-      NumberAnimation {
-        target: root
-        property: "fade"
-        to: 0
-        duration: Theme.animPress
-        easing.type: Easing.InQuad
-      }
-      NumberAnimation {
-        target: root
-        property: "slide"
-        to: -root.direction * Theme.slideDistance / 2
-        duration: Theme.animPress
-        easing.type: Easing.InQuad
-      }
+  function enterWhenReady() {
+    if (leave.running)
+      return;
+    if (ready) {
+      startEnter();
+    } else {
+      waiting = true;
+      readyLimit.restart();
     }
-    ScriptAction {
-      script: {
-        root.shown = root.current;
-        root.slide = root.direction * Theme.slideDistance;
-      }
+  }
+
+  function startEnter() {
+    waiting = false;
+    readyLimit.stop();
+    enter.restart();
+  }
+
+  onReadyChanged: {
+    if (ready && waiting)
+      startEnter();
+  }
+
+  onCurrentChanged: {
+    if (shown === "" || !animate) {
+      snap();
+      return;
     }
-    ParallelAnimation {
-      NumberAnimation {
-        target: root
-        property: "fade"
-        to: 1
-        duration: Theme.animMove
-        easing.type: Easing.OutQuad
-      }
-      NumberAnimation {
-        target: root
-        property: "slide"
-        to: 0
-        duration: Theme.animSlide
-        easing.type: Theme.easeOut
-      }
+    if (current === shown && !running)
+      return;
+    direction = rank(current) >= rank(shown) ? 1 : -1;
+    enter.stop();
+    readyLimit.stop();
+    waiting = false;
+    leave.restart();
+  }
+
+  Timer {
+    id: readyLimit
+    interval: Theme.transitionReadyLimit
+    onTriggered: root.startEnter()
+  }
+
+  ParallelAnimation {
+    id: leave
+
+    onFinished: root.swap()
+
+    NumberAnimation {
+      target: root
+      property: "fade"
+      to: 0
+      duration: Theme.animPress
+      easing.type: Theme.easeIn
+    }
+    NumberAnimation {
+      target: root
+      property: "slide"
+      to: -root.direction * Theme.slideDistance / 2
+      duration: Theme.animPress
+      easing.type: Theme.easeIn
+    }
+  }
+
+  ParallelAnimation {
+    id: enter
+
+    NumberAnimation {
+      target: root
+      property: "fade"
+      to: 1
+      duration: Theme.animMove
+      easing.type: Theme.easeOut
+    }
+    NumberAnimation {
+      target: root
+      property: "slide"
+      to: 0
+      duration: Theme.animSlide
+      easing.type: Theme.easeOut
     }
   }
 }

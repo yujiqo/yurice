@@ -30,10 +30,12 @@ Item {
     target = to;
   }
 
-  onTargetChanged: {
+  function start() {
     if (target !== value || velocity !== 0)
       frames.start();
   }
+
+  onTargetChanged: start()
 
   FrameAnimation {
     id: frames

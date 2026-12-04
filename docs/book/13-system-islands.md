@@ -28,8 +28,8 @@ Chapter 8 mentioned that the dots come from a `ListModel` that `sync()` keeps in
           properties: "opacity,scale"
           from: 0
           to: 1
-          duration: Theme.animMove
-          easing.type: Easing.OutBack
+          duration: Theme.animFadeIn
+          easing.type: Theme.easeOut
         }
       }
       remove: Transition {
@@ -37,14 +37,14 @@ Chapter 8 mentioned that the dots come from a `ListModel` that `sync()` keeps in
           properties: "opacity,scale"
           to: 0
           duration: Theme.animRemove
-          easing.type: Easing.InCubic
+          easing.type: Theme.easeIn
         }
       }
 ```
 
-[`modules/bar/Workspaces.qml:180-196`](../../config/quickshell/modules/bar/Workspaces.qml#L180-L196)
+[`modules/bar/Workspaces.qml:183-199`](../../config/quickshell/modules/bar/Workspaces.qml#L183-L199)
 
-A `ListView` can animate rows that are added, removed or moved, but only if it's told which ones. Replacing an array tells it nothing, so every dot would be destroyed and rebuilt. `sync()` compares by workspace id and calls `insert`, `move`, `set` and `remove` on the model, so niri creating a new empty workspace makes exactly one dot pop in.
+A `ListView` can animate rows that are added, removed or moved, but only if it's told which ones. Replacing an array tells it nothing, so every dot would be destroyed and rebuilt. `sync()` compares by workspace id and calls `insert`, `move`, `set` and `remove` on the model, so niri creating a new empty workspace makes exactly one dot grow in. Adding and removing are mirror images, the same curves and nearly the same durations as `LiveList`, so a dot leaves the way it arrived.
 
 The hover pill is shared. Instead of one `HoverHighlight` per dot, there's a single one that slides to whichever dot is hovered, which makes moving along the row feel continuous.
 
@@ -100,7 +100,7 @@ Hovering the workspaces opens the dock right away:
   }
 ```
 
-[`modules/bar/Workspaces.qml:35-38`](../../config/quickshell/modules/bar/Workspaces.qml#L35-L38)
+[`modules/bar/Workspaces.qml:38-41`](../../config/quickshell/modules/bar/Workspaces.qml#L38-L41)
 
 `glance` (chapter 10) opens it without keyboard focus, so whatever you were typing into keeps the keyboard. The workspaces island normally sets `hold`, because the launcher shouldn't close when the mouse wanders off. While the dock is only glanced at, `hold` is off, and the usual close timer from chapter 11 closes it when the mouse leaves. Scrolling still switches workspaces while it's open.
 
@@ -109,6 +109,30 @@ Hovering the workspaces opens the dock right away:
 The dock is as wide as its icons, up to `Theme.dockMaxWidth`, and never narrower than the workspace pill, because an island's open width is the larger of its pill and its panel.
 
 `Dock.apps` is rebuilt on every niri window event, which happens often while you resize windows. `DockPanel` doesn't hand that array to its `Repeater`. It sets `ids` on an [`IdListModel`](../../config/quickshell/components/IdListModel.qml), which keeps a `ListModel` of ids in step with the array using `insert`, `move` and `remove`, the same sync as the workspace dots. Each button looks its app up in `Dock.appsById`, so focus and hover survive a rebuild, and only real additions and removals create or destroy buttons. The settings page uses one for `Dock.pinned` too.
+
+The dock sets `holdLeaving` on its model, so an app that goes away isn't removed right away. Its row is marked `leaving`, and each slot runs one spring for both directions:
+
+```qml
+          Spring {
+            id: presence
+            target: slot.leaving ? 0 : 1
+            onRunningChanged: root.movingSlots += running ? 1 : -1
+            onSettled: {
+              if (slot.leaving)
+                appIds.release(slot.itemId);
+            }
+            Component.onCompleted: {
+              if (slot.entering)
+                start();
+              else
+                snap();
+            }
+          }
+```
+
+[`modules/bar/DockPanel.qml:128-142`](../../config/quickshell/modules/bar/DockPanel.qml#L128-L142)
+
+The slot's width is its full width times `presence`, and the icon fades and scales from `Theme.enterScale` with it. A new app grows in from zero width and a closed one shrinks back to zero before `release()` takes its row out, so adding and removing are the same motion played in opposite directions, and the neighbours glide aside instead of jumping. `IdListModel` marks rows inserted after its first sync as `entering`. Those grow in; slots that already exist when the dock opens snap to full width, so opening the dock doesn't animate every icon. The panel adds up the slot widths and hands the sum to the island as `dockSlotsWidth`, so the island's width follows the springs too. While any slot is moving, `dockResizing` turns off the island's usual width animation, which would otherwise lag behind the springs and squeeze the last icon onto a second row.
 
 Pinned apps are managed in the user panel's settings, under "Dock". Typing in "Add an app to the dock" searches with the launcher's `Launcher.apps()`, and each pinned app has buttons to move it up or down and to remove it.
 
@@ -386,16 +410,16 @@ The clock island shows the time, and the date on hover (chapter 5's `Reveal` exa
 The [calendar panel](../../config/quickshell/modules/bar/CalendarPanel.qml) builds its grid from three numbers:
 
 ```qml
-  readonly property int offset: (new Date(year, month, 1).getDay() + 6) % 7
-  readonly property int daysInMonth: new Date(year, month + 1, 0).getDate()
+  readonly property int offset: (new Date(shownYear, shownMonth, 1).getDay() + 6) % 7
+  readonly property int daysInMonth: new Date(shownYear, shownMonth + 1, 0).getDate()
   readonly property int cellCount: Math.ceil((offset + daysInMonth) / 7) * 7
 ```
 
-[`modules/bar/CalendarPanel.qml:13-15`](../../config/quickshell/modules/bar/CalendarPanel.qml#L13-L15)
+[`modules/bar/CalendarPanel.qml:16-18`](../../config/quickshell/modules/bar/CalendarPanel.qml#L16-L18)
 
 JavaScript's `getDay()` counts from Sunday, and `+ 6) % 7` turns it into Monday first. Day 0 of the next month is the last day of this one, which is a standard trick for getting the month's length. A `Repeater` then makes `cellCount` cells, and each cell works out its own date from its index, so days from the previous and next months fill the edges.
 
-Scrolling changes the month. Moving by a month slides the grid sideways, and moving by a year or more slides it vertically, so you can tell which kind of jump just happened.
+Scrolling changes the month. `year` and `month` are where you are going and `shownYear` and `shownMonth` are what the grid draws, kept apart by a `TabTransition` (chapter 5) keyed on `"year-month"`. The old month slides out before the new one slides in. Moving by a month slides sideways, and moving by a year or more sets `vertical` and slides up or down, so you can tell which kind of jump just happened.
 
 ## Media
 

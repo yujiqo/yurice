@@ -13,7 +13,7 @@ MenuList {
     }
     NumberAnimation {
       property: "scale"
-      from: 0.95
+      from: Theme.enterScale
       to: 1
       duration: Theme.animFadeIn
       easing.type: Theme.easeOut
@@ -24,13 +24,13 @@ MenuList {
       property: "opacity"
       to: 0
       duration: Theme.animRemove
-      easing.type: Easing.InCubic
+      easing.type: Theme.easeIn
     }
     NumberAnimation {
       property: "scale"
-      to: 0.95
+      to: Theme.enterScale
       duration: Theme.animRemove
-      easing.type: Easing.InCubic
+      easing.type: Theme.easeIn
     }
   }
   displaced: Transition {

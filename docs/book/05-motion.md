@@ -79,10 +79,12 @@ Item {
     target = to;
   }
 
-  onTargetChanged: {
+  function start() {
     if (target !== value || velocity !== 0)
       frames.start();
   }
+
+  onTargetChanged: start()
 
   FrameAnimation {
     id: frames
@@ -115,13 +117,13 @@ Item {
 
 Each problem from step 1 has its fix.
 
-It only runs while moving. `onTargetChanged` starts the frame loop, and once both distance and speed drop below `epsilon` it stops, lands exactly on the target and fires `settled`. A settled spring costs nothing.
+It only runs while moving. `onTargetChanged` starts the frame loop through `start()`, and once both distance and speed drop below `epsilon` it stops, lands exactly on the target and fires `settled`. A settled spring costs nothing.
 
 It's stable. The frame time is capped at 50 ms and then split into 1 ms sub-steps (`while (dt > 0)`), so a slow frame does more small steps instead of one huge one, and even a stiff spring can't explode. Each sub-step is semi-implicit Euler: velocity first, then position using the new velocity. It's simple, and stable for springs.
 
 It respects niri's speed. `dt` is divided by `slowdown`. niri's config has `animations { slowdown 1.7 }`, and `Theme.animSlowdown` is the same 1.7. Change both together and the shell and the compositor keep moving at the same pace.
 
-There are two escape hatches. `snap()` jumps straight to the current target. Most users call it from `Component.onCompleted`, so things start in the right place instead of animating in when the shell loads. `jump(to)` sets value and target at once with no animation, and the slider uses it while you drag (step 4).
+There are two escape hatches. `snap()` jumps straight to the current target. Most users call it from `Component.onCompleted`, so things start in the right place instead of animating in when the shell loads. Things that should animate in when they are created call `start()` there instead. `jump(to)` sets value and target at once with no animation, and the slider uses it while you drag (step 4).
 
 `progress` is `value` clamped to 0–1. Many springs here go from 0 to 1, and `progress` is the safe one to drive opacity with, since opacity must never go negative even if the spring overshoots slightly.
 
@@ -185,7 +187,7 @@ Here's how the clock uses it:
 
 [`modules/bar/TimeIsland.qml:47-58`](../../config/quickshell/modules/bar/TimeIsland.qml#L47-L58)
 
-[`components/Collapse.qml`](../../config/quickshell/components/Collapse.qml) is the same idea turned 90 degrees, for heights inside panels. It adds one touch: the content also slides 12 pixels down as it appears (`y: root.leading + (root.progress - 1) * 12`), so new rows drop into place instead of being uncovered. It uses the same `stackGap` trick for the spacing of the `Column` it sits in, and `smoothResize: true` also animates changes to the height of the content while it's open, for forms whose fields come and go.
+[`components/Collapse.qml`](../../config/quickshell/components/Collapse.qml) is the same idea turned 90 degrees, for heights inside panels. It adds one touch: the content also slides `Theme.collapseDrop` (12) pixels down as it appears (`y: root.leading + (root.progress - 1) * Theme.collapseDrop`), so new rows drop into place instead of being uncovered. It uses the same `stackGap` trick for the spacing of the `Column` it sits in, and `smoothResize: true` also animates changes to the height of the content while it's open, for forms whose fields come and go. With `animateIn: true` a new `Collapse` opens from closed instead of starting open, which is how a row added to a list can arrive the same way a removed one leaves.
 
 ## Step 4: springs in ordinary components
 
@@ -220,39 +222,36 @@ Notice the shape that keeps repeating: a boolean becomes a 0→1 spring, and eve
 
 ## Step 5: TabTransition, when a spring isn't right
 
-Not everything should be a spring. Switching tabs inside a panel is a sequence: the old content fades out and slides away, the content is swapped, then the new content slides in. The slide direction depends on whether the new tab is to the left or the right.
+Not everything should be a spring. Switching between views is a sequence: the old content fades out and slides away, the content is swapped, then the new content slides in. The slide direction depends on whether the new view is to the left or the right.
 
 [`components/TabTransition.qml`](../../config/quickshell/components/TabTransition.qml) is an invisible object that produces three numbers, `shown`, `fade` and `slide`, for the panel to bind to:
 
 ```qml
   onCurrentChanged: {
-    if (shown === "")
+    if (shown === "" || !animate) {
+      snap();
       return;
-    direction = order.indexOf(current) >= order.indexOf(shown) ? 1 : -1;
-    anim.restart();
-  }
-
-  SequentialAnimation {
-    id: anim
-
-    ParallelAnimation {
-      NumberAnimation { target: root; property: "fade"; to: 0; duration: Theme.animPress; easing.type: Easing.InQuad }
-      NumberAnimation { target: root; property: "slide"; to: -root.direction * Theme.slideDistance / 2; ... }
     }
-    ScriptAction {
-      script: {
-        root.shown = root.current;
-        root.slide = root.direction * Theme.slideDistance;
-      }
-    }
-    ParallelAnimation {
-      NumberAnimation { target: root; property: "fade"; to: 1; duration: Theme.animMove; easing.type: Easing.OutQuad }
-      NumberAnimation { target: root; property: "slide"; to: 0; duration: Theme.animSlide; easing.type: Theme.easeOut }
-    }
+    if (current === shown && !running)
+      return;
+    direction = rank(current) >= rank(shown) ? 1 : -1;
+    enter.stop();
+    readyLimit.stop();
+    waiting = false;
+    leave.restart();
   }
 ```
 
-[`components/TabTransition.qml:19-67`](../../config/quickshell/components/TabTransition.qml#L19-L67), slightly compacted
+[`components/TabTransition.qml:65-77`](../../config/quickshell/components/TabTransition.qml#L65-L77)
+
+`leave` fades to 0 and slides half of `Theme.slideDistance` away over `Theme.animPress`. When it finishes, `swap()` sets `shown` to the new key and jumps `slide` to the far side, and `enter` brings both back over `Theme.animMove` and `Theme.animSlide`. Changing `current` again halfway restarts from wherever the numbers are, so fast clicking never jumps.
+
+A few properties cover the cases that aren't plain tabs:
+
+- `rank` turns a key into a position. It defaults to the index in `order`. The avatar browser ranks folders by depth, so opening a folder slides left and going up slides right, and the calendar ranks months as `year * 12 + month`.
+- `animate: false` makes every change snap. The island uses it so a panel that opens from closed appears without a slide.
+- `ready` holds the new content back until it can be drawn. The avatar browser binds it to its folder model being loaded, so the grid doesn't slide in empty. `Theme.transitionReadyLimit` caps the wait.
+- `vertical` moves the slide to `slideY`. The calendar sets it for jumps of a year or more, so months move sideways and years move up and down.
 
 The panel stays in charge of what is shown. The transition only tells it when to swap, and how far to offset and fade. Here's the wallpaper panel switching between its library and search tabs:
 
@@ -277,14 +276,22 @@ The panel stays in charge of what is shown. The transition only tells it when to
 
 [`modules/bar/WallpaperPanel.qml`](../../config/quickshell/modules/bar/WallpaperPanel.qml)
 
-Every tabbed panel uses this one component, so they all switch the same way. That was the point of the "unify tab transition animation" commit.
+Everything that moves sideways between views uses this one component: the tabs in the wallpaper, weeb and tray panels, the output tabs in display settings, switching between Wi-Fi and Bluetooth in the connectivity island, the user panel's sub-views, the avatar browser's folders and the calendar's months. So they all move the same way.
 
 ## Choosing the tool
 
-| Situation                                         | Use                                                                             |
-| ------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Something moves, grows, or can be interrupted     | `Spring`, or `Reveal` / `Collapse`                                              |
-| A short color or opacity change on hover or press | `Behavior` + `NumberAnimation` / `ColorAnimation` with a `Theme.anim*` duration |
-| A fixed multi-step sequence                       | `SequentialAnimation`, as in `TabTransition`                                    |
+The direction of the motion follows the layout. Things that are side by side, like tabs, sibling panels and steps you drill into and back out of, slide sideways. Things that open inside a column, like a network's details or a form under a button, fold open vertically.
+
+| Situation                                                          | Use                                                                                 |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Switching between tabs, sibling panels, or into and out of a view  | `TabTransition`                                                                     |
+| Something appears inside a column                                  | `Collapse`                                                                          |
+| Something appears inside a row or pill                             | `Reveal`                                                                            |
+| Rows added to or removed from a list                               | `LiveList`, or a `Spring` per item as in the dock (chapter 13)                      |
+| Something moves, grows, or can be interrupted                      | `Spring`                                                                            |
+| A short color or opacity change on hover or press                  | `Behavior` + `NumberAnimation` / `ColorAnimation` with a `Theme.anim*` duration     |
+| Press and hover feedback                                           | `scale` with `Theme.pressScale`, `Theme.pressScaleLarge` or `Theme.hoverScale`      |
+
+Curves come from the theme too: `Theme.easeOut` for things arriving, `Theme.easeIn` for things leaving, `Theme.easeInOut` for loops and crossfades, and `Theme.easePop` for the few small things that should overshoot, like the hover highlight. Nothing outside `Theme.qml` names an `Easing` value.
 
 We now have text, icons, images and motion. The last foundation is the set of bigger building blocks every panel is made of.

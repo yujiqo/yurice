@@ -9,10 +9,10 @@ Item {
 
   property bool settingsOpen: false
   readonly property bool keepOpen: AvatarEditor.active || Displays.editing || Displays.confirming
-  readonly property bool mainShown: !AvatarEditor.active && !Displays.editing
+  readonly property string view: AvatarEditor.active ? "avatar" : Displays.editing ? "displays" : "main"
   readonly property real maxHeight: Theme.userPanelMaxHeight - Theme.pillHeight - Theme.panelPadding * 2
 
-  implicitHeight: AvatarEditor.active ? picker.implicitHeight : Displays.editing ? displays.implicitHeight : flick.height
+  implicitHeight: transition.shown === "avatar" ? picker.implicitHeight : transition.shown === "displays" ? displays.implicitHeight : flick.height
 
   Component.onCompleted: {
     SystemInfo.refresh();
@@ -24,33 +24,29 @@ Item {
     Displays.detach();
   }
 
+  TabTransition {
+    id: transition
+    current: root.view
+    order: ["main", "displays", "avatar"]
+  }
+
   DisplaysView {
     id: displays
     width: parent.width
-    opacity: Displays.editing ? 1 : 0
-    visible: opacity > 0
-    enabled: Displays.editing
-
-    Behavior on opacity {
-      NumberAnimation {
-        duration: Theme.animMove
-        easing.type: Easing.InOutQuad
-      }
+    visible: transition.shown === "displays"
+    opacity: transition.fade
+    transform: Translate {
+      x: transition.slide
     }
   }
 
   AvatarPicker {
     id: picker
     width: parent.width
-    opacity: AvatarEditor.active ? 1 : 0
-    visible: opacity > 0
-    enabled: AvatarEditor.active
-
-    Behavior on opacity {
-      NumberAnimation {
-        duration: Theme.animMove
-        easing.type: Easing.InOutQuad
-      }
+    visible: transition.shown === "avatar"
+    opacity: transition.fade
+    transform: Translate {
+      x: transition.slide
     }
   }
 
@@ -61,15 +57,10 @@ Item {
     contentHeight: content.implicitHeight
     clip: true
     boundsBehavior: Flickable.StopAtBounds
-    opacity: root.mainShown ? 1 : 0
-    visible: opacity > 0
-    enabled: root.mainShown
-
-    Behavior on opacity {
-      NumberAnimation {
-        duration: Theme.animMove
-        easing.type: Easing.InOutQuad
-      }
+    visible: transition.shown === "main"
+    opacity: transition.fade
+    transform: Translate {
+      x: transition.slide
     }
 
     Column {

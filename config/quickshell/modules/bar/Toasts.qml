@@ -26,7 +26,7 @@ ListView {
       from: 0.9
       to: 1
       duration: Theme.animMove
-      easing.type: Easing.OutBack
+      easing.type: Theme.easePop
     }
   }
 
@@ -108,7 +108,7 @@ ListView {
       color: hover.hovered ? Theme.surfaceHover : Theme.surface
       border.width: toast.critical ? 1 : 0
       border.color: Theme.error
-      scale: mouse.pressed ? 0.97 : 1
+      scale: mouse.pressed ? Theme.pressScaleLarge : 1
 
       Behavior on color {
         ColorAnimation {

@@ -26,7 +26,7 @@ Inside the window, Qt sends each key press to the item with active focus. If tha
     Keys.onEscapePressed: root.dismissed()
 ```
 
-[`components/Island.qml:318-331`](../../config/quickshell/components/Island.qml#L318-L331)
+[`components/Island.qml:262-275`](../../config/quickshell/components/Island.qml#L262-L275)
 
 When the island opens, it gives `panelArea` focus:
 
@@ -37,7 +37,7 @@ When the island opens, it gives `panelArea` focus:
   }
 ```
 
-[`components/Island.qml:268-271`](../../config/quickshell/components/Island.qml#L268-L271)
+[`components/Island.qml:212-215`](../../config/quickshell/components/Island.qml#L212-L215)
 
 `panelArea` isn't one of the focusable controls, so nothing has a focus ring yet. That's why mouse users never see one (chapter 4). The ring only appears once you press a navigation key and focus moves onto an actual control.
 
@@ -80,7 +80,7 @@ When the island opens, it gives `panelArea` focus:
   }
 ```
 
-[`components/Island.qml:154-194`](../../config/quickshell/components/Island.qml#L154-L194)
+[`components/Island.qml:150-190`](../../config/quickshell/components/Island.qml#L150-L190)
 
 Keys with `Ctrl`, `Alt` or `Super` are left alone, so niri's shortcuts and panels' own shortcuts (like `Ctrl+D` in the cheatsheet) still work. A horizontal key on something with `keyAdjust`, such as a slider, adjusts it instead of moving away. Everything else becomes a direction.
 
@@ -101,7 +101,7 @@ Every navigation step starts by collecting what can be focused:
   }
 ```
 
-[`components/Island.qml:47-56`](../../config/quickshell/components/Island.qml#L47-L56)
+[`components/Island.qml:43-52`](../../config/quickshell/components/Island.qml#L43-L52)
 
 It walks the panel's item tree and keeps every visible, enabled item that set `activeFocusOnTab: true`. Hidden branches are skipped whole. That matters because panels hide things all the time: a collapsed section, an inactive tab fading out, a control at opacity 0. An item you can't see is never a target.
 
@@ -120,7 +120,7 @@ The list is built fresh on every key press. Nothing is registered or kept in syn
   }
 ```
 
-[`components/Island.qml:132-139`](../../config/quickshell/components/Island.qml#L132-L139)
+[`components/Island.qml:128-135`](../../config/quickshell/components/Island.qml#L128-L135)
 
 It wraps around at both ends. If nothing is focused yet, the first press lands on the first control.
 
@@ -148,7 +148,7 @@ It wraps around at both ends. If nothing is focused yet, the first press lands o
     }
 ```
 
-[`components/Island.qml:103-119`](../../config/quickshell/components/Island.qml#L103-L119)
+[`components/Island.qml:99-115`](../../config/quickshell/components/Island.qml#L99-L115)
 
 For each candidate, it takes the vector from the focused control's center to the candidate's center. `along` is how far it is in the direction you pressed, and anything not at least 2 pixels ahead is ignored. `across` is how far it is off to the side. The score adds them, with sideways distance counting three times as much, and the lowest score wins.
 
@@ -173,7 +173,7 @@ Long panels scroll, and moving focus onto a control half outside the view isn't 
   }
 ```
 
-[`components/Island.qml:79-88`](../../config/quickshell/components/Island.qml#L79-L88)
+[`components/Island.qml:75-84`](../../config/quickshell/components/Island.qml#L75-L84)
 
 `scrollerOf` walks up from the item until it finds something with `contentY`, which is any `Flickable` or `ListView`. The scroller moves just enough to show the item, and no further.
 
@@ -187,7 +187,7 @@ There's one more case. In a long list, the next row down may not exist yet, beca
     }
 ```
 
-[`components/Island.qml:124-128`](../../config/quickshell/components/Island.qml#L124-L128)
+[`components/Island.qml:120-124`](../../config/quickshell/components/Island.qml#L120-L124)
 
 `canScroll` is false on the retry, so it can't loop.
 
@@ -208,7 +208,7 @@ There's one more case. In a long list, the next row down may not exist yet, beca
   }
 ```
 
-[`components/Island.qml:141-152`](../../config/quickshell/components/Island.qml#L141-L152)
+[`components/Island.qml:137-148`](../../config/quickshell/components/Island.qml#L137-L148)
 
 This is the other half of the contract from chapter 6. Most buttons only have a `clicked` signal, and `Enter` emits it exactly as a mouse click would, so the panel's `onClicked` handler runs either way. Components where a click means something more specific define `keyActivate`: the switch toggles, a choice group selects the focused option.
 

@@ -10,33 +10,24 @@ Column {
   property int year: Clock.date.getFullYear()
   property int month: Clock.date.getMonth()
 
-  readonly property int offset: (new Date(year, month, 1).getDay() + 6) % 7
-  readonly property int daysInMonth: new Date(year, month + 1, 0).getDate()
+  readonly property var shownParts: transition.shown !== "" ? transition.shown.split("-").map(Number) : [year, month]
+  readonly property int shownYear: shownParts[0]
+  readonly property int shownMonth: shownParts[1]
+  readonly property int offset: (new Date(shownYear, shownMonth, 1).getDay() + 6) % 7
+  readonly property int daysInMonth: new Date(shownYear, shownMonth + 1, 0).getDate()
   readonly property int cellCount: Math.ceil((offset + daysInMonth) / 7) * 7
   readonly property real cellWidth: width / 7
   readonly property bool showingToday: year === Clock.date.getFullYear() && month === Clock.date.getMonth()
 
   property real wheelDelta: 0
-  property real slideX: 0
-  property real slideY: 0
-  property real fade: 1
 
   function goTo(y, m) {
     const delta = (y - year) * 12 + (m - month);
     if (delta === 0)
       return;
+    transition.vertical = Math.abs(delta) >= 12;
     year = y;
     month = m;
-    changeAnim.stop();
-    if (Math.abs(delta) >= 12) {
-      slideX = 0;
-      slideY = Math.sign(delta) * Theme.slideDistance * 0.7;
-    } else {
-      slideX = Math.sign(delta) * Theme.slideDistance;
-      slideY = 0;
-    }
-    fade = 0;
-    changeAnim.start();
   }
 
   function shift(months) {
@@ -48,29 +39,12 @@ Column {
     goTo(Clock.date.getFullYear(), Clock.date.getMonth());
   }
 
-  ParallelAnimation {
-    id: changeAnim
-
-    NumberAnimation {
-      target: root
-      property: "slideX"
-      to: 0
-      duration: Theme.animSlide
-      easing.type: Theme.easeOut
-    }
-    NumberAnimation {
-      target: root
-      property: "slideY"
-      to: 0
-      duration: Theme.animSlide
-      easing.type: Theme.easeOut
-    }
-    NumberAnimation {
-      target: root
-      property: "fade"
-      to: 1
-      duration: Theme.animMove
-      easing.type: Easing.OutQuad
+  TabTransition {
+    id: transition
+    current: root.year + "-" + root.month
+    rank: key => {
+      const parts = key.split("-").map(Number);
+      return parts[0] * 12 + parts[1];
     }
   }
 
@@ -142,7 +116,7 @@ Column {
         id: monthMetrics
         font.family: Theme.labelFont
         font.pixelSize: Theme.menuHeaderSize
-        text: Qt.locale().standaloneMonthName(root.month) + " " + root.year
+        text: Qt.locale().standaloneMonthName(root.shownMonth) + " " + root.shownYear
       }
 
       TextMetrics {
@@ -163,7 +137,7 @@ Column {
         Behavior on progress {
           NumberAnimation {
             duration: Theme.animMove
-            easing.type: Easing.OutBack
+            easing.type: Theme.easePop
             easing.overshoot: 1.2
           }
         }
@@ -171,10 +145,10 @@ Column {
         Text {
           anchors.horizontalCenter: parent.horizontalCenter
           y: (parent.height - height) / 2 - morph.progress * parent.height * 0.6
-          opacity: (1 - Math.min(1, morph.progress * 1.5)) * root.fade
+          opacity: (1 - Math.min(1, morph.progress * 1.5)) * transition.fade
           transform: Translate {
-            x: root.slideX * 0.5
-            y: root.slideY * 0.5
+            x: transition.slideX * 0.5
+            y: transition.slideY * 0.5
           }
           scale: 1 - morph.progress * 0.15
           text: monthMetrics.text
@@ -238,10 +212,10 @@ Column {
 
   Grid {
     columns: 7
-    opacity: root.fade
+    opacity: transition.fade
     transform: Translate {
-      x: root.slideX
-      y: root.slideY
+      x: transition.slideX
+      y: transition.slideY
     }
 
     Repeater {
@@ -251,8 +225,8 @@ Column {
         id: cell
 
         required property int index
-        readonly property date day: new Date(root.year, root.month, 1 - root.offset + index)
-        readonly property bool inMonth: day.getMonth() === root.month
+        readonly property date day: new Date(root.shownYear, root.shownMonth, 1 - root.offset + index)
+        readonly property bool inMonth: day.getMonth() === root.shownMonth
         readonly property bool isToday: day.getFullYear() === Clock.date.getFullYear() && day.getMonth() === Clock.date.getMonth() && day.getDate() === Clock.date.getDate()
         readonly property bool weekend: index % 7 >= 5
 

@@ -34,8 +34,7 @@ Island {
       brightness: brightnessPanel,
       volume: volumePanel
     })
-  panel: panels[shown] ?? null
-  panelIndex: Math.max(0, panelNames.indexOf(shown))
+  panelKey: shown
   spacing: 0
 
   onHoveredChanged: {

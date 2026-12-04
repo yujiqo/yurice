@@ -228,7 +228,7 @@ and scrolling over the island moves one workspace per wheel notch, with the same
     }
 ```
 
-[`modules/bar/Workspaces.qml:263-273`](../../config/quickshell/modules/bar/Workspaces.qml#L263-L273)
+[`modules/bar/Workspaces.qml:266-276`](../../config/quickshell/modules/bar/Workspaces.qml#L266-L276)
 
 The dots themselves are kept in a `ListModel` that `sync()` updates whenever `Niri.workspaces` changes, instead of a plain `Repeater` over the array. Replacing the whole array would recreate every dot. Syncing a model adds and removes only the dots that changed, so new workspaces can animate in. Chapter 13 covers that island in full.
 

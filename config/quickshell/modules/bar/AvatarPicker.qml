@@ -56,37 +56,33 @@ Column {
     }
   }
 
+  TabTransition {
+    id: transition
+    current: root.cropping ? "crop" : "browse"
+    order: ["browse", "crop"]
+  }
+
   Item {
     width: parent.width
-    height: root.cropping ? cropper.implicitHeight : browser.implicitHeight
+    height: transition.shown === "crop" ? cropper.implicitHeight : browser.implicitHeight
 
     AvatarBrowser {
       id: browser
       width: parent.width
-      opacity: root.cropping ? 0 : 1
-      visible: opacity > 0
-      enabled: !root.cropping
-
-      Behavior on opacity {
-        NumberAnimation {
-          duration: Theme.animMove
-          easing.type: Easing.InOutQuad
-        }
+      visible: transition.shown === "browse"
+      opacity: transition.fade
+      transform: Translate {
+        x: transition.slide
       }
     }
 
     AvatarCropper {
       id: cropper
       width: parent.width
-      opacity: root.cropping ? 1 : 0
-      visible: opacity > 0
-      enabled: root.cropping
-
-      Behavior on opacity {
-        NumberAnimation {
-          duration: Theme.animMove
-          easing.type: Easing.InOutQuad
-        }
+      visible: transition.shown === "crop"
+      opacity: transition.fade
+      transform: Translate {
+        x: transition.slide
       }
     }
   }

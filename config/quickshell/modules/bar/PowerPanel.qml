@@ -110,7 +110,7 @@ Item {
         height: parent.height
         radius: Theme.menuItemRadius
         color: isArmed ? Theme.error : isSelected ? Theme.primary : Theme.surfaceContainer
-        scale: mouse.pressed ? 0.95 : 1
+        scale: mouse.pressed ? Theme.pressScale : 1
 
         Behavior on color {
           ColorAnimation {

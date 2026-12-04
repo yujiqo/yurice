@@ -152,7 +152,7 @@ Column {
       Behavior on valueOpacity {
         NumberAnimation {
           duration: Theme.animMove
-          easing.type: Easing.InOutQuad
+          easing.type: Theme.easeInOut
         }
       }
     }
@@ -210,7 +210,7 @@ Column {
       height: 68
       path: choice.path
       iconSize: 36
-      scale: choiceMouse.pressed ? 0.94 : choiceMouse.containsMouse ? 1.04 : 1
+      scale: choiceMouse.pressed ? Theme.pressScale : choiceMouse.containsMouse ? Theme.hoverScale : 1
 
       Behavior on scale {
         NumberAnimation {
@@ -362,15 +362,6 @@ Column {
           easing.type: Theme.easeOut
         }
       }
-      add: Transition {
-        NumberAnimation {
-          properties: "opacity,scale"
-          from: 0
-          to: 1
-          duration: Theme.animMove
-          easing.type: Theme.easeOut
-        }
-      }
       displaced: Transition {
         NumberAnimation {
           properties: "y"
@@ -383,11 +374,13 @@ Column {
         id: pinnedSlot
 
         required property string itemId
+        required property bool entering
         required property int index
         readonly property var app: Dock.appsById[itemId] ?? null
         property bool removing: false
 
         width: ListView.view.width
+        animateIn: entering
         shown: app !== null && !removing
         onVisibleChanged: {
           if (!visible && removing)

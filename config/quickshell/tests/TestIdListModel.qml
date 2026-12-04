@@ -6,6 +6,9 @@ QtObject {
   id: root
 
   property IdListModel list: IdListModel {}
+  property IdListModel held: IdListModel {
+    holdLeaving: true
+  }
   property var events: []
 
   readonly property Connections watcher: Connections {
@@ -51,5 +54,40 @@ QtObject {
     list.ids = ["a", "b"];
     t.eq(events, []);
     list.ids = [];
+  }
+
+  function heldRows() {
+    const result = [];
+    for (let i = 0; i < held.model.count; i++) {
+      const row = held.model.get(i);
+      result.push(row.itemId + (row.leaving ? "-" : ""));
+    }
+    return result;
+  }
+
+  function test_holdLeavingKeepsRowsUntilReleased(t) {
+    held.ids = ["a", "b", "c"];
+    held.ids = ["a", "c"];
+    t.eq(heldRows(), ["a", "b-", "c"], "removed row stays, marked leaving");
+    held.ids = ["a", "c", "d"];
+    t.eq(heldRows(), ["a", "b-", "c", "d"], "new rows are placed around leaving ones");
+    held.release("b");
+    t.eq(heldRows(), ["a", "c", "d"]);
+    held.release("a");
+    t.eq(heldRows(), ["a", "c", "d"], "release ignores rows that aren't leaving");
+    held.ids = [];
+    held.ids = ["c"];
+    t.eq(heldRows(), ["a-", "c", "d-"], "a row that comes back stops leaving");
+    held.release("a");
+    held.release("d");
+    held.ids = [];
+    held.release("c");
+  }
+
+  function test_enteringMarksRowsAddedLater(t) {
+    const fresh = Qt.createQmlObject('import qs.components; IdListModel { ids: ["a"] }', root);
+    fresh.ids = ["a", "b"];
+    t.eq([fresh.model.get(0).entering, fresh.model.get(1).entering], [false, true], "only rows after the first sync enter");
+    fresh.destroy();
   }
 }

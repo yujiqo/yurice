@@ -199,6 +199,16 @@ Singleton {
   readonly property real pickerBlurScale: 0.25
   readonly property int pickerBlurLevels: 7
   readonly property real pickerDim: 0.45
+  readonly property int transitionReadyLimit: 600
   readonly property int easeOut: Easing.OutCubic
+  readonly property int easeIn: Easing.InCubic
   readonly property int easeInOut: Easing.InOutCubic
+  readonly property int easePop: Easing.OutBack
+  readonly property real pressScale: 0.95
+  readonly property real pressScaleLarge: 0.98
+  readonly property real hoverScale: 1.03
+  readonly property real enterScale: 0.95
+  readonly property int collapseDrop: 12
+  readonly property real cropHandleGrow: 1.2
+  readonly property int countdownTick: 1000
 }

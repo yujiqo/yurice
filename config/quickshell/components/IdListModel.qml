@@ -5,6 +5,8 @@ QtObject {
   id: root
 
   property var ids: []
+  property bool holdLeaving: false
+  property bool synced: false
   readonly property ListModel model: ListModel {}
 
   function indexOf(id) {
@@ -15,20 +17,40 @@ QtObject {
     return -1;
   }
 
+  function release(id) {
+    const i = indexOf(id);
+    if (i !== -1 && model.get(i).leaving)
+      model.remove(i);
+  }
+
   function sync() {
     for (let i = model.count - 1; i >= 0; i--) {
-      if (!ids.includes(model.get(i).itemId))
+      const row = model.get(i);
+      if (ids.includes(row.itemId)) {
+        if (row.leaving)
+          model.setProperty(i, "leaving", false);
+      } else if (!holdLeaving) {
         model.remove(i);
+      } else if (!row.leaving) {
+        model.setProperty(i, "leaving", true);
+      }
     }
-    ids.forEach((id, i) => {
+    let position = 0;
+    ids.forEach(id => {
+      while (position < model.count && model.get(position).leaving)
+        position++;
       const j = indexOf(id);
       if (j === -1)
-        model.insert(i, {
-          itemId: id
+        model.insert(position, {
+          itemId: id,
+          leaving: false,
+          entering: synced
         });
-      else if (j !== i)
-        model.move(j, i, 1);
+      else if (j !== position)
+        model.move(j, position, 1);
+      position++;
     });
+    synced = true;
   }
 
   onIdsChanged: sync()

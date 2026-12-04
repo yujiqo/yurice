@@ -13,13 +13,14 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 - the info button on the connected wifi network shows its ip address, gateway, dns, band, speed and security, with a switch for connecting automatically.
 - bluetooth pairing works with phones, keyboards and older devices. the panel shows the code to compare or type, or asks for a pin, instead of only pairing headphones and mice.
 - a tray island for apps that keep running in the background, like steam, telegram or discord. it shows how many there are and spreads out into their icons when you hover it. click an icon to open the app, middle-click for its secondary action, right-click for its menu, which opens in the bar like the other panels and works with the keyboard. `Mod+Shift+T` opens it. the island only shows up while some app is in the tray.
-- a dock under the workspaces. hover the workspace dots and your pinned apps drop down below them, followed by any other app that has a window open. click to focus an app (click again to go through its windows) or start it, middle-click for a new window. `Mod+Shift+D` opens it for the keyboard: hjkl or arrows to move, enter to focus an app (enter again to go through its windows), esc to close, `n` for a new window, `p` to pin or unpin. add, reorder and remove pinned apps under "dock" in the user settings.
+- a dock under the workspaces. hover the workspace dots and your pinned apps drop down below them, followed by any other app that has a window open. click to focus an app (click again to go through its windows) or start it, middle-click for a new window. `Mod+Shift+D` opens it for the keyboard: hjkl or arrows to move, enter to focus an app (enter again to go through its windows), esc to close, `n` for a new window, `p` to pin or unpin. add, reorder and remove pinned apps under "dock" in the user settings. apps that open or close grow into and shrink out of the dock the same way, and pinning or unpinning in the settings folds the row in or out the same way.
 - "visible as …" in the bluetooth panel lets a phone find and pair with your computer while the panel is open.
 - the bluetooth panel explains when airplane mode or a hardware switch blocks the radio, and can unblock it. devices that fail to connect say so.
 
 ### Changed
 
 - alt+tab no longer opens niri's window switcher. it didn't match the rest of the desktop. bind it yourself in `custom/niri/config.kdl` if you want something on it.
+- moving sideways looks the same everywhere. switching between wifi and bluetooth, between display tabs, into display settings or the avatar picker and back, between avatar folders and between calendar months all slide like the tabs in the wallpaper panel, instead of fading or jumping.
 
 ### Fixed
 

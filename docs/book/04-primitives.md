@@ -101,7 +101,7 @@ Rectangle {
   Behavior on scale {
     NumberAnimation {
       duration: Theme.animMove
-      easing.type: Easing.OutBack
+      easing.type: Theme.easePop
     }
   }
 }

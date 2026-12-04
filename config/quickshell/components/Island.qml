@@ -21,14 +21,10 @@ Rectangle {
   property bool open: panelNames.includes(current)
   property bool hold: false
   property real panelWidth: Theme.panelWidth
-  property Component panel: panels[current] ?? null
-  property Component shownPanel: null
-  property Component pendingPanel: null
-  property int panelIndex: Math.max(0, panelNames.indexOf(current))
-  property int shownIndex: 0
-  property real switchFade: 1
-  property real switchSlide: 0
-  property int switchDir: 1
+  property string panelKey: current
+  property Component panel: panels[panelKey] ?? null
+  property string lastPanelKey: ""
+  readonly property Component shownPanel: panels[switcher.shown] ?? null
   readonly property real progress: openSpring.progress
   readonly property bool holding: hold || (panelLoader.item?.keepOpen ?? false) || (open && Panels.isOpen)
   readonly property real compactWidth: row.implicitWidth + padding * 2
@@ -199,70 +195,18 @@ Rectangle {
   color: Theme.surface
   clip: true
   transformOrigin: Item.Top
-  scale: mouse.pressed || held ? (open ? 0.98 : 0.95) : 1
+  scale: mouse.pressed || held ? (open ? Theme.pressScaleLarge : Theme.pressScale) : 1
 
   onPanelChanged: {
-    if (!panel)
-      return;
-    if (shownPanel && shownPanel !== panel && open && progress > 0.5) {
-      pendingPanel = panel;
-      Qt.callLater(startSwitch);
-    } else {
-      switchAnim.stop();
-      switchFade = 1;
-      switchSlide = 0;
-      shownPanel = panel;
-      shownIndex = panelIndex;
-    }
+    if (panel)
+      lastPanelKey = panelKey;
   }
 
-  function startSwitch() {
-    switchDir = panelIndex >= shownIndex ? 1 : -1;
-    switchAnim.restart();
-  }
-
-  SequentialAnimation {
-    id: switchAnim
-
-    ParallelAnimation {
-      NumberAnimation {
-        target: root
-        property: "switchFade"
-        to: 0
-        duration: Theme.animPress
-        easing.type: Easing.InQuad
-      }
-      NumberAnimation {
-        target: root
-        property: "switchSlide"
-        to: -root.switchDir * Theme.slideDistance / 2
-        duration: Theme.animPress
-        easing.type: Easing.InQuad
-      }
-    }
-    ScriptAction {
-      script: {
-        root.shownPanel = root.pendingPanel;
-        root.shownIndex = root.panelIndex;
-        root.switchSlide = root.switchDir * Theme.slideDistance;
-      }
-    }
-    ParallelAnimation {
-      NumberAnimation {
-        target: root
-        property: "switchFade"
-        to: 1
-        duration: Theme.animMove
-        easing.type: Easing.OutQuad
-      }
-      NumberAnimation {
-        target: root
-        property: "switchSlide"
-        to: 0
-        duration: Theme.animSlide
-        easing.type: Theme.easeOut
-      }
-    }
+  TabTransition {
+    id: switcher
+    current: root.lastPanelKey
+    order: root.panelNames
+    animate: root.open && root.progress > 0.5
   }
 
   onOpenChanged: {
@@ -322,10 +266,10 @@ Rectangle {
     y: Theme.pillHeight
     width: root.openWidth - Theme.panelPadding * 2
     height: panelLoader.height
-    opacity: Math.max(0, root.progress * 2 - 1) * root.switchFade
+    opacity: Math.max(0, root.progress * 2 - 1) * switcher.fade
     focus: true
     transform: Translate {
-      x: root.switchSlide
+      x: switcher.slide
     }
     Keys.onPressed: event => event.accepted = root.handleNavKey(event)
     Keys.onEscapePressed: root.dismissed()

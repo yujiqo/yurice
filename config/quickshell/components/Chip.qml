@@ -21,7 +21,7 @@ Rectangle {
   color: flat ? "transparent" : selected ? Theme.primary : mouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
   border.width: flat || selected ? 0 : 1
   border.color: Theme.divider
-  scale: mouse.pressed ? 0.95 : 1
+  scale: mouse.pressed ? Theme.pressScale : 1
 
   Behavior on color {
     ColorAnimation {

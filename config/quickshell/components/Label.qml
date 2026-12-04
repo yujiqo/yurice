@@ -33,7 +33,7 @@ Item {
     from: 0
     to: 1
     duration: Theme.animMove
-    easing.type: Easing.OutQuad
+    easing.type: Theme.easeOut
   }
 
   FontMetrics {

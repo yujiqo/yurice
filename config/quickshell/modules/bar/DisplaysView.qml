@@ -7,7 +7,7 @@ import qs.services
 Column {
   id: root
 
-  readonly property var output: Displays.outputs.find(o => o.name === Displays.selected) ?? null
+  readonly property var output: Displays.outputs.find(o => o.name === transition.shown) ?? null
   readonly property var current: output ? Displays.draft[output.name] ?? null : null
   readonly property var resolutions: {
     if (!output)
@@ -137,8 +137,18 @@ Column {
     onSelected: id => Displays.selected = id
   }
 
+  TabTransition {
+    id: transition
+    current: Displays.selected
+    order: Displays.outputs.map(o => o.name)
+  }
+
   Card {
     visible: root.output !== null && root.current !== null
+    opacity: transition.fade
+    transform: Translate {
+      x: transition.slide
+    }
     padding: 8
     spacing: 8
 

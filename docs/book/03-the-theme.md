@@ -53,7 +53,7 @@ yurice's tokens fall into groups, marked by the only comments in the codebase:
 
 [`theme/Theme.qml:94-192`](../../config/quickshell/theme/Theme.qml#L94-L192)
 
-The animation durations are tokens too, which is how motion stays consistent: every hover takes `animHover` milliseconds and every press takes `animPress`. Chapter 5 explains `animSlowdown` and the spring values.
+The animation durations are tokens too, which is how motion stays consistent: every hover takes `animHover` milliseconds and every press takes `animPress`. Curves and scales are tokens as well: `easeOut`, `easeIn`, `easeInOut` and `easePop` are the only easing curves in the shell, a pressed button shrinks to `pressScale` (or `pressScaleLarge` for whole islands and toasts), a hovered tile grows to `hoverScale`, and things that appear start at `enterScale`. Chapter 5 explains `animSlowdown`, the spring values, and which animation to use where.
 
 ## Step 2: colors come from a file
 

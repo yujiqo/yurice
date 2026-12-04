@@ -48,87 +48,12 @@ Column {
     }
   }
 
-  property string shownFolder: AvatarEditor.folder
-  property int direction: 1
-  property real slide: 0
-  property real fade: 1
-  property bool waitingForFolder: false
-
-  Connections {
-    target: AvatarEditor
-    function onFolderChanged() {
-      const next = AvatarEditor.folder;
-      const current = root.shownFolder;
-      root.direction = current.startsWith(next) && current !== next ? -1 : 1;
-      leaveAnim.restart();
-    }
-  }
-
-  function enter() {
-    waitingForFolder = false;
-    enterFallback.stop();
-    enterAnim.restart();
-  }
-
-  function swapFolder() {
-    const changed = shownFolder !== AvatarEditor.folder;
-    shownFolder = AvatarEditor.folder;
-    grid.positionViewAtBeginning();
-    slide = direction * Theme.slideDistance;
-    if (changed && files.status !== FolderListModel.Ready) {
-      waitingForFolder = true;
-      enterFallback.restart();
-    } else {
-      Qt.callLater(enter);
-    }
-  }
-
-  ParallelAnimation {
-    id: leaveAnim
-
-    onStarted: enterAnim.stop()
-
-    NumberAnimation {
-      target: root
-      property: "fade"
-      to: 0
-      duration: Theme.animPress
-      easing.type: Easing.InQuad
-    }
-    NumberAnimation {
-      target: root
-      property: "slide"
-      to: -root.direction * Theme.slideDistance / 2
-      duration: Theme.animPress
-      easing.type: Easing.InQuad
-    }
-
-    onFinished: root.swapFolder()
-  }
-
-  ParallelAnimation {
-    id: enterAnim
-
-    NumberAnimation {
-      target: root
-      property: "fade"
-      to: 1
-      duration: Theme.animMove
-      easing.type: Easing.OutQuad
-    }
-    NumberAnimation {
-      target: root
-      property: "slide"
-      to: 0
-      duration: Theme.animSlide
-      easing.type: Theme.easeOut
-    }
-  }
-
-  Timer {
-    id: enterFallback
-    interval: 600
-    onTriggered: root.enter()
+  TabTransition {
+    id: transition
+    current: AvatarEditor.folder
+    rank: folder => folder.split("/").filter(part => part !== "").length
+    ready: files.status === FolderListModel.Ready
+    onShownChanged: grid.positionViewAtBeginning()
   }
 
   Item {
@@ -143,22 +68,18 @@ Column {
       cellHeight: cellWidth
       clip: true
       boundsBehavior: Flickable.StopAtBounds
-      opacity: root.fade
+      opacity: transition.fade
       transform: Translate {
-        x: root.slide
+        x: transition.slide
       }
       model: FolderListModel {
         id: files
-        folder: Paths.fileUrl(root.shownFolder)
+        folder: Paths.fileUrl(transition.shown)
         nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.gif", "*.bmp"]
         caseSensitive: false
         showDirsFirst: true
         showDotAndDotDot: false
         sortField: FolderListModel.Name
-        onStatusChanged: {
-          if (status === FolderListModel.Ready && root.waitingForFolder)
-            root.enter();
-        }
       }
 
       delegate: Item {
@@ -190,7 +111,7 @@ Column {
           onClicked: AvatarEditor.navigate(cell.filePath)
           radius: Theme.menuItemRadius - 2
           color: folderMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
-          scale: folderMouse.pressed ? 0.96 : 1
+          scale: folderMouse.pressed ? Theme.pressScale : 1
 
           Behavior on color {
             ColorAnimation {
@@ -243,7 +164,7 @@ Column {
     Text {
       anchors.centerIn: parent
       visible: files.status === FolderListModel.Ready && files.count === 0
-      opacity: root.fade
+      opacity: transition.fade
       text: "No images or folders here"
       color: Theme.textVariant
       font.family: Theme.labelFont

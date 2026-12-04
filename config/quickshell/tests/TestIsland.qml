@@ -63,13 +63,14 @@ Item {
     host.dropdown = "";
   }
 
-  function test_multiPanelIndex(t) {
+  function test_multiPanelKey(t) {
     host.dropdown = "bluetooth";
     t.ok(multi.open);
     t.ok(multi.panel === second);
-    t.eq(multi.panelIndex, 1);
+    t.eq(multi.lastPanelKey, "bluetooth");
     host.dropdown = "wifi";
-    t.eq(multi.panelIndex, 0);
+    t.ok(multi.panel === first);
+    t.eq(multi.lastPanelKey, "wifi");
     host.dropdown = "";
   }
 

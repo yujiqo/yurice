@@ -46,12 +46,12 @@ Item {
           NumberAnimation {
             to: root.size
             duration: bar.period
-            easing.type: Easing.InOutSine
+            easing.type: Theme.easeInOut
           }
           NumberAnimation {
             to: Theme.equalizerRest
             duration: bar.period
-            easing.type: Easing.InOutSine
+            easing.type: Theme.easeInOut
           }
         }
       }

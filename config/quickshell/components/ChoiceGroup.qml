@@ -49,7 +49,7 @@ Item {
         topRightRadius: last ? outer : inner
         bottomRightRadius: last ? outer : inner
         color: active ? Theme.primary : buttonMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
-        scale: buttonMouse.pressed ? 0.95 : 1
+        scale: buttonMouse.pressed ? Theme.pressScale : 1
 
         Behavior on width {
           NumberAnimation {

@@ -33,7 +33,7 @@ Item {
       target: root
     }
 
-    scale: mouse.pressed ? 0.96 : mouse.containsMouse ? 1.03 : 1
+    scale: mouse.pressed ? Theme.pressScale : mouse.containsMouse ? Theme.hoverScale : 1
     z: mouse.containsMouse ? 1 : 0
 
     Behavior on scale {
@@ -131,7 +131,7 @@ Item {
     Behavior on scale {
       NumberAnimation {
         duration: Theme.animMove
-        easing.type: Easing.OutBack
+        easing.type: Theme.easePop
       }
     }
 
