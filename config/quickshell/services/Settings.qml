@@ -27,6 +27,7 @@ Singleton {
   readonly property string timeFormat: Utility.timeFormat(clock24h, clockSeconds)
 
   readonly property var hiddenIslands: Array.isArray(values.hiddenIslands) ? values.hiddenIslands : []
+  readonly property var dockApps: Array.isArray(values.dockApps) ? values.dockApps.filter(id => typeof id === "string" && id !== "") : []
 
   readonly property var weatherLocation: values.weatherLocation ?? null
   readonly property bool weatherFahrenheit: values.weatherFahrenheit ?? false

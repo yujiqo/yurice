@@ -21,13 +21,21 @@ PanelWindow {
 
 ```qml
   function request(name) {
+    glanced = "";
     dropdown = dropdown === name ? "" : name;
+  }
+
+  function glance(name) {
+    glanced = name;
+    dropdown = name;
   }
 ```
 
-[`modules/bar/Bar.qml:81-83`](../../config/quickshell/modules/bar/Bar.qml#L81-L83)
+[`modules/bar/Bar.qml:84-92`](../../config/quickshell/modules/bar/Bar.qml#L84-L92)
 
 Clicking an island asks for its panel, and clicking it again closes it. Since there's only one `dropdown` per bar, opening one panel closes any other on the same screen for free.
+
+`glance` opens a panel without taking the keyboard. Only the dock uses it, when you hover the workspaces. `glancing` is true while `dropdown` is still the glanced panel, and the layer shell asks for keyboard focus only when it's false. A click or a keybind clears `glanced`, so the same panel opened on purpose does get the keyboard.
 
 ## A tall, mostly empty window
 
@@ -48,7 +56,7 @@ Here's the window's shape:
   color: "transparent"
 ```
 
-[`modules/bar/Bar.qml:130-141`](../../config/quickshell/modules/bar/Bar.qml#L130-L141)
+[`modules/bar/Bar.qml:139-150`](../../config/quickshell/modules/bar/Bar.qml#L139-L150)
 
 The bar itself is 30 pixels high plus a 10 pixel margin, and that's all `exclusiveZone` reserves, so tiled windows start just below it. The window is much taller, though: room for the bar, a panel up to 520 pixels high (`dropdownMaxHeight`), and 420 pixels of toasts below it, all inside a transparent surface.
 
@@ -77,7 +85,7 @@ A transparent window still catches clicks, though. Without help, the empty area 
   }
 ```
 
-[`modules/bar/Bar.qml:143-158`](../../config/quickshell/modules/bar/Bar.qml#L143-L158)
+[`modules/bar/Bar.qml:152-167`](../../config/quickshell/modules/bar/Bar.qml#L152-L167)
 
 A `Region` tells the compositor which parts of the window accept input. Everything else passes straight through to whatever is underneath. The region here is the union of the three groups of islands and the visible toasts, or nothing while the bar is hidden (see "Getting out of the way" below). Since the regions follow items, and an island grows into its panel, an open panel is clickable automatically and the mask shrinks again when it closes.
 
@@ -116,11 +124,11 @@ The bar has three groups of islands. The workspaces sit in the center, anchored 
     ...
 ```
 
-[`modules/bar/Bar.qml:185-211`](../../config/quickshell/modules/bar/Bar.qml#L185-L211)
+[`modules/bar/Bar.qml:194-220`](../../config/quickshell/modules/bar/Bar.qml#L194-L220)
 
 Every island gets `host: root`. That's how an island reaches the bar's `dropdown` and `request`, and it's the only thing an island knows about the bar.
 
-The center island is a little unusual. [`Workspaces.qml`](../../config/quickshell/modules/bar/Workspaces.qml) shows the workspace dots, and it also owns the panels that don't belong to any other island: the launcher, the clipboard, the power menu, the cheatsheet and the screenshot panel. They all drop down from the middle of the screen.
+The center island is a little unusual. [`Workspaces.qml`](../../config/quickshell/modules/bar/Workspaces.qml) shows the workspace dots, and it also owns the panels that don't belong to any other island: the launcher, the clipboard, the power menu, the cheatsheet, the screenshot panel and the dock. They all drop down from the middle of the screen.
 
 ## Islands that come and go
 
@@ -183,7 +191,7 @@ The bar only ever reads `Islands.hidden`, the list of ids that fail that check. 
   }
 ```
 
-[`modules/bar/Bar.qml:114-120`](../../config/quickshell/modules/bar/Bar.qml#L114-L120)
+[`modules/bar/Bar.qml:123-129`](../../config/quickshell/modules/bar/Bar.qml#L123-L129)
 
 ### BarSlot
 
@@ -239,7 +247,7 @@ When a window covers the whole screen, the bar hides. Chapter 5 showed the sprin
   }
 ```
 
-[`modules/bar/Bar.qml:25-28`](../../config/quickshell/modules/bar/Bar.qml#L25-L28)
+[`modules/bar/Bar.qml:27-30`](../../config/quickshell/modules/bar/Bar.qml#L27-L30)
 
 Note what doesn't change: the exclusive zone. Tiled windows keep their space at the top, so the screen doesn't reflow every time a window goes full size and back. The bar only hides from windows that already cover that space, like fullscreen video.
 
@@ -256,7 +264,7 @@ Hidden doesn't mean gone. The bar comes back over a fullscreen window while a pa
   }
 ```
 
-[`modules/bar/Bar.qml:20-38`](../../config/quickshell/modules/bar/Bar.qml#L20-L38)
+[`modules/bar/Bar.qml:22-40`](../../config/quickshell/modules/bar/Bar.qml#L22-L40)
 
 `peek` is a `Timer`, and `Connections` on `Audio` and `Brightness` call `peekHere()` when their values change, so the media keys and the panel sliders both bring the bar up. Only the bar on the focused monitor peeks. Leaving the bar with the pointer restarts the timer, so it doesn't vanish the moment you move away.
 

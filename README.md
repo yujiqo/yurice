@@ -44,6 +44,7 @@ the system part:
 - date, time and calendar
 - media controls (shows up only when something is playing)
 - tray for apps that keep running in the background, like steam or telegram, with their menus
+- a dock under the workspaces: hover them (or `Mod+Shift+D`) for your pinned and running apps. pin apps in the user settings
 
 and the external things:
 

@@ -51,7 +51,7 @@ yurice's tokens fall into groups, marked by the only comments in the codebase:
   readonly property real springDamping: 1.0
 ```
 
-[`theme/Theme.qml:93-186`](../../config/quickshell/theme/Theme.qml#L93-L186)
+[`theme/Theme.qml:94-192`](../../config/quickshell/theme/Theme.qml#L94-L192)
 
 The animation durations are tokens too, which is how motion stays consistent: every hover takes `animHover` milliseconds and every press takes `animPress`. Chapter 5 explains `animSlowdown` and the spring values.
 

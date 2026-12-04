@@ -96,6 +96,10 @@ The page has sections for the profile picture, displays, which islands are on th
 
 The folder is created if needed, and the setting is only saved if it exists and is writable afterwards. The path is stored with `~` (from `Paths.display`), so `settings.json` stays portable between machines with different usernames. Clearing the field removes the key, which brings back the default.
 
+### Dock
+
+The Dock group lists the pinned apps with buttons to move each one up or down and to remove it, and a search box that adds apps. It works like the location search below, except the results come from `Launcher.apps()` instead of a web API, and picking one appends its desktop entry id to `dockApps`. The rows are a `ListView` over an `IdListModel` (chapter 13), so moving an app is a real `move` on the model, and the `move` and `displaced` transitions slide the two rows past each other instead of redrawing the list. Removing doesn't use a `remove` transition. The list is exactly as tall as its rows, and `ListView` skips transitions for rows outside its area, which a removed last row immediately is. Instead each row is a `Collapse`: the remove button sets `removing`, the row folds shut, and only when it's hidden does it call `Dock.unpin`. Chapter 13 covers the dock itself.
+
 ### Location
 
 The Location group sets where you are for both the weather and the clock. The location row is a search box. Typing calls `Weather.search`, which asks open-meteo's geocoding API for up to six places, and picking one stores `{ name, latitude, longitude }` as `weatherLocation`. "Use automatic location" removes it again, and the weather service goes back to ipinfo (chapter 14). The system time zone follows the location too (chapter 14), unless `syncTimeZone` is `false` in `settings.json`.

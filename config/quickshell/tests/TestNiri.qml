@@ -136,13 +136,16 @@ QtObject {
     reset();
     Niri.handleEvent({
       WindowsChanged: {
-        windows: [{
+        windows: [
+          {
             id: 10,
             is_floating: false
-          }, {
+          },
+          {
             id: 11,
             is_floating: true
-          }]
+          }
+        ]
       }
     });
     t.eq(Object.keys(Niri.windows).sort(), ["10", "11"]);
@@ -162,11 +165,15 @@ QtObject {
     t.eq(Object.keys(Niri.windows).sort(), ["10", "12"]);
     Niri.handleEvent({
       WindowLayoutsChanged: {
-        changes: [[10, {
+        changes: [[10,
+            {
               tile_size: [100, 50]
-            }], [99, {
+            }
+          ], [99,
+            {
               tile_size: [1, 1]
-            }]]
+            }
+          ]]
       }
     });
     t.eq(Niri.windows[10].layout.tile_size, [100, 50]);
@@ -207,6 +214,55 @@ QtObject {
       }
     };
     t.ok(!Niri.outputCovered("A", 1920, 1080), "floating windows never cover");
+    reset();
+  }
+
+  function test_windowFocusAndUrgency(t) {
+    reset();
+    Niri.handleEvent({
+      WindowsChanged: {
+        windows: [
+          {
+            id: 1,
+            app_id: "kitty",
+            is_focused: true,
+            is_urgent: false
+          },
+          {
+            id: 2,
+            app_id: "firefox",
+            is_focused: false,
+            is_urgent: false
+          }
+        ]
+      }
+    });
+    Niri.handleEvent({
+      WindowFocusChanged: {
+        id: 2
+      }
+    });
+    t.eq([Niri.windows[1].is_focused, Niri.windows[2].is_focused], [false, true]);
+    Niri.handleEvent({
+      WindowFocusChanged: {
+        id: null
+      }
+    });
+    t.eq([Niri.windows[1].is_focused, Niri.windows[2].is_focused], [false, false]);
+    Niri.handleEvent({
+      WindowUrgencyChanged: {
+        id: 1,
+        urgent: true
+      }
+    });
+    t.ok(Niri.windows[1].is_urgent);
+    Niri.handleEvent({
+      WindowUrgencyChanged: {
+        id: 99,
+        urgent: true
+      }
+    });
+    t.eq(Niri.windows[99], undefined, "unknown windows are ignored");
     reset();
   }
 }

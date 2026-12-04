@@ -116,12 +116,13 @@ Follow `Mod+A` all the way:
      readonly property string keyboardPanel: Panels.output === modelData.name ? Panels.name : ""
    ```
 
-   [`modules/bar/Bar.qml:17`](../../config/quickshell/modules/bar/Bar.qml#L17)
+   [`modules/bar/Bar.qml:19`](../../config/quickshell/modules/bar/Bar.qml#L19)
 
 5. When it changes, that bar opens the matching dropdown:
 
    ```qml
      onKeyboardPanelChanged: {
+       glanced = "";
        if (keyboardPanel !== "")
          dropdown = keyboardPanel;
        else if (Panels.names.includes(dropdown))
@@ -129,7 +130,7 @@ Follow `Mod+A` all the way:
      }
    ```
 
-   [`modules/bar/Bar.qml:67-72`](../../config/quickshell/modules/bar/Bar.qml#L67-L72)
+   [`modules/bar/Bar.qml:69-75`](../../config/quickshell/modules/bar/Bar.qml#L69-L75)
 
 6. The volume island sees `dropdown === "volume"` and grows into its panel (chapter 11).
 
@@ -140,7 +141,7 @@ It also works the other way. If you close the panel with `Esc` or a click, the b
       Panels.close();
 ```
 
-[`modules/bar/Bar.qml:102-103`](../../config/quickshell/modules/bar/Bar.qml#L102-L103)
+[`modules/bar/Bar.qml:112-113`](../../config/quickshell/modules/bar/Bar.qml#L112-L113)
 
 There are two pieces of state here, the global `Panels.name` and each bar's own `dropdown`. They're needed because a click on an island is local to one bar, while a keybind is global. The two `on…Changed` handlers keep them in step. The launcher and power menu use the same pattern with `Launcher.output` and `Session.output`.
 

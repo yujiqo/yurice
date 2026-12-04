@@ -42,11 +42,75 @@ Chapter 8 mentioned that the dots come from a `ListModel` that `sync()` keeps in
       }
 ```
 
-[`modules/bar/Workspaces.qml:162-178`](../../config/quickshell/modules/bar/Workspaces.qml#L162-L178)
+[`modules/bar/Workspaces.qml:180-196`](../../config/quickshell/modules/bar/Workspaces.qml#L180-L196)
 
 A `ListView` can animate rows that are added, removed or moved, but only if it's told which ones. Replacing an array tells it nothing, so every dot would be destroyed and rebuilt. `sync()` compares by workspace id and calls `insert`, `move`, `set` and `remove` on the model, so niri creating a new empty workspace makes exactly one dot pop in.
 
 The hover pill is shared. Instead of one `HoverHighlight` per dot, there's a single one that slides to whichever dot is hovered, which makes moving along the row feel continuous.
+
+## Dock
+
+The dock is a panel of the workspaces island, so it grows out of the bottom of the dots like the launcher does, and the dots stay where they were. It shows your pinned apps first, in the order from `dockApps` in `settings.json`, then everything else that has a window open, after a thin divider.
+
+[`services/Dock.qml`](../../config/quickshell/services/Dock.qml) builds that list from two sources. `Settings.dockApps` holds desktop entry ids, and `Niri.windows` holds every window with its `app_id`. A window is matched to a desktop entry by id first, and then by Quickshell's `heuristicLookup`, which tries looser matches when the two ids differ:
+
+```qml
+  function entryFor(id) {
+    if (!id)
+      return null;
+    return DesktopEntries.byId(id) ?? DesktopEntries.heuristicLookup(id) ?? null;
+  }
+```
+
+[`services/Dock.qml:25-29`](../../config/quickshell/services/Dock.qml#L25-L29)
+
+`group(pinnedIds, windows, lookup)` does the merging. It takes the lookup as an argument so `tests/TestDock.qml` can feed it fake entries. Windows of an app whose entry can't be found are still grouped by their `app_id`, so they show up with a letter instead of an icon rather than not at all.
+
+Clicking an app focuses its next window, so clicking again cycles through them. An app with no windows is launched:
+
+```qml
+  function currentWindow(windows, lastFocused) {
+    const focused = windows.find(w => w.is_focused);
+    if (focused)
+      return focused.id;
+    return windows.some(w => w.id === lastFocused) ? lastFocused : null;
+  }
+
+  function activate(app) {
+    const target = nextWindow(app.windows, currentWindow(app.windows, lastFocused));
+    if (target) {
+      lastFocused = target.id;
+      Niri.focusWindow(target.id);
+    } else {
+      launch(app);
+    }
+  }
+```
+
+[`services/Dock.qml:91-106`](../../config/quickshell/services/Dock.qml#L91-L106)
+
+This needs to know which window has focus, so `Niri` handles `WindowFocusChanged` and `WindowUrgencyChanged` and keeps `is_focused` and `is_urgent` up to date on each window. While the dock holds the keyboard, niri may not report any window as focused, so `lastFocused` remembers the window the dock picked last and cycling still moves forward. The dots under an icon come from the same data: one per window up to three, wider for the focused app, and the urgent color when a window asks for attention. Middle click opens a new window.
+
+Hovering the workspaces opens the dock right away:
+
+```qml
+  onHoveredChanged: {
+    if (hovered && host && host.dropdown === "" && Dock.apps.length > 0)
+      host.glance("dock");
+  }
+```
+
+[`modules/bar/Workspaces.qml:35-38`](../../config/quickshell/modules/bar/Workspaces.qml#L35-L38)
+
+`glance` (chapter 10) opens it without keyboard focus, so whatever you were typing into keeps the keyboard. The workspaces island normally sets `hold`, because the launcher shouldn't close when the mouse wanders off. While the dock is only glanced at, `hold` is off, and the usual close timer from chapter 11 closes it when the mouse leaves. Scrolling still switches workspaces while it's open.
+
+`Mod+Shift+D` opens the same panel through `Panels`, this time with the keyboard. [`DockPanel.qml`](../../config/quickshell/modules/bar/DockPanel.qml) then focuses the focused app's button. hjkl and the arrows move between buttons through the island's usual navigation. `Enter` focuses the app's next window and leaves the dock open, so pressing it again cycles like clicking does. `Esc` closes the dock. `Enter` on an app with no windows launches it and closes the dock, and so does `n`, which always opens a new window. `p` pins or unpins. The line under the icons names the app under the mouse or the focus. It's a `Label` with `smooth` on, so a new name fades in while the width springs to fit, and when nothing is hovered or focused the last name fades out instead of disappearing.
+
+The dock is as wide as its icons, up to `Theme.dockMaxWidth`, and never narrower than the workspace pill, because an island's open width is the larger of its pill and its panel.
+
+`Dock.apps` is rebuilt on every niri window event, which happens often while you resize windows. `DockPanel` doesn't hand that array to its `Repeater`. It sets `ids` on an [`IdListModel`](../../config/quickshell/components/IdListModel.qml), which keeps a `ListModel` of ids in step with the array using `insert`, `move` and `remove`, the same sync as the workspace dots. Each button looks its app up in `Dock.appsById`, so focus and hover survive a rebuild, and only real additions and removals create or destroy buttons. The settings page uses one for `Dock.pinned` too.
+
+Pinned apps are managed in the user panel's settings, under "Dock". Typing in "Add an app to the dock" searches with the launcher's `Launcher.apps()`, and each pinned app has buttons to move it up or down and to remove it.
 
 ## Connectivity
 

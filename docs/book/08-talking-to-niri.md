@@ -44,7 +44,7 @@ The listening part is a `Process` running `niri msg --json event-stream`, with a
   }
 ```
 
-[`services/Niri.qml:144-156`](../../config/quickshell/services/Niri.qml#L144-L156)
+[`services/Niri.qml:171-183`](../../config/quickshell/services/Niri.qml#L171-L183)
 
 `StdioCollector` (chapter 7) waits for a process to finish. `SplitParser` is for processes that don't: it hands you each line as it arrives.
 
@@ -97,7 +97,7 @@ Small updates like `WindowClosed` or `WorkspaceActiveWindowChanged` describe one
     }
 ```
 
-[`services/Niri.qml:80-142`](../../config/quickshell/services/Niri.qml#L80-L142)
+[`services/Niri.qml:88-169`](../../config/quickshell/services/Niri.qml#L88-L169)
 
 ### Why always a copy?
 
@@ -174,7 +174,7 @@ Clicking a workspace dot should switch to it. You could run `niri msg action foc
   }
 ```
 
-[`services/Niri.qml:69-74`](../../config/quickshell/services/Niri.qml#L69-L74)
+[`services/Niri.qml:77-82`](../../config/quickshell/services/Niri.qml#L77-L82)
 
 and writes actions as JSON lines:
 
@@ -228,7 +228,7 @@ and scrolling over the island moves one workspace per wheel notch, with the same
     }
 ```
 
-[`modules/bar/Workspaces.qml:245-255`](../../config/quickshell/modules/bar/Workspaces.qml#L245-L255)
+[`modules/bar/Workspaces.qml:263-273`](../../config/quickshell/modules/bar/Workspaces.qml#L263-L273)
 
 The dots themselves are kept in a `ListModel` that `sync()` updates whenever `Niri.workspaces` changes, instead of a plain `Repeater` over the array. Replacing the whole array would recreate every dot. Syncing a model adds and removes only the dots that changed, so new workspaces can animate in. Chapter 13 covers that island in full.
 

@@ -11,21 +11,39 @@ Island {
   property Item hoveredDot: null
   property real wheelDelta: 0
 
+  readonly property bool dockGlance: current === "dock" && (host?.glancing ?? false)
+  readonly property real dockContentWidth: Math.max(1, Dock.apps.length) * (Theme.dockCell + Theme.dockGap) - Theme.dockGap + (Dock.hasRunningAfterPinned ? Theme.dockGap + 1 : 0)
+  readonly property real dockWidth: Dock.apps.length === 0 ? Theme.panelWidth : Math.min(Theme.dockMaxWidth, dockContentWidth + Theme.panelPadding * 2)
+
   panels: ({
       launcher: launcherPanel,
       clipboard: clipboardPanel,
       power: powerPanel,
       hotkeys: hotkeysPanel,
-      screenshot: screenshotPanel
+      screenshot: screenshotPanel,
+      dock: dockPanel
     })
-  panelWidth: shownPanel === screenshotPanel ? 520 : shownPanel === powerPanel || shownPanel === hotkeysPanel ? 440 : Theme.launcherWidth
+  panelWidth: shownPanel === dockPanel ? dockWidth : shownPanel === screenshotPanel ? 520 : shownPanel === powerPanel || shownPanel === hotkeysPanel ? 440 : Theme.launcherWidth
   Behavior on panelWidth {
     NumberAnimation {
       duration: Theme.animMove
       easing.type: Theme.easeOut
     }
   }
-  hold: true
+  hold: !dockGlance
+
+  onHoveredChanged: {
+    if (hovered && host && host.dropdown === "" && Dock.apps.length > 0)
+      host.glance("dock");
+  }
+
+  Component {
+    id: dockPanel
+
+    DockPanel {
+      island: root
+    }
+  }
 
   Component {
     id: launcherPanel
@@ -240,7 +258,7 @@ Island {
   }
 
   WheelHandler {
-    enabled: !root.open
+    enabled: !root.open || root.current === "dock"
     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
     onWheel: event => {
       root.wheelDelta += event.angleDelta.y;

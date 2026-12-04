@@ -11,6 +11,8 @@ PanelWindow {
 
   required property ShellScreen modelData
   property string dropdown: ""
+  property string glanced: ""
+  readonly property bool glancing: glanced !== "" && glanced === dropdown
   readonly property bool launcherHere: Launcher.isOpen && Launcher.output === modelData.name
   readonly property bool launcherShown: isLauncher(dropdown)
   readonly property bool powerHere: Session.isOpen && Session.output === modelData.name
@@ -65,6 +67,7 @@ PanelWindow {
   }
 
   onKeyboardPanelChanged: {
+    glanced = "";
     if (keyboardPanel !== "")
       dropdown = keyboardPanel;
     else if (Panels.names.includes(dropdown))
@@ -79,7 +82,13 @@ PanelWindow {
   }
 
   function request(name) {
+    glanced = "";
     dropdown = dropdown === name ? "" : name;
+  }
+
+  function glance(name) {
+    glanced = name;
+    dropdown = name;
   }
 
   function isLauncher(name) {
@@ -137,7 +146,7 @@ PanelWindow {
   exclusionMode: ExclusionMode.Normal
   exclusiveZone: Theme.barMarginTop + Theme.barHeight
   WlrLayershell.layer: covered ? WlrLayer.Overlay : WlrLayer.Top
-  WlrLayershell.keyboardFocus: dropdown !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  WlrLayershell.keyboardFocus: dropdown !== "" && !glancing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   color: "transparent"
 
   mask: Region {

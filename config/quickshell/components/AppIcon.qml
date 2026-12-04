@@ -14,7 +14,9 @@ Item {
   implicitWidth: size
   implicitHeight: size
 
-  onSourcesChanged: attempt = 0
+  readonly property string sourceKey: sources.join("\n")
+
+  onSourceKeyChanged: attempt = 0
 
   Image {
     anchors.fill: parent

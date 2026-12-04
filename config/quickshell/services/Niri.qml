@@ -52,6 +52,14 @@ Singleton {
     });
   }
 
+  function focusWindow(id) {
+    action({
+      FocusWindow: {
+        id: id
+      }
+    });
+  }
+
   function focusWorkspace(output, idx) {
     const ws = outputWorkspaces(output).find(w => w.idx === idx);
     if (ws)
@@ -121,6 +129,25 @@ Singleton {
       const next = Object.assign({}, windows);
       delete next[event.WindowClosed.id];
       windows = next;
+    } else if (event.WindowFocusChanged) {
+      const focusedId = event.WindowFocusChanged.id;
+      const next = {};
+      for (const [id, w] of Object.entries(windows))
+        next[id] = w.is_focused === (w.id === focusedId) ? w : Object.assign({}, w, {
+          is_focused: w.id === focusedId
+        });
+      windows = next;
+    } else if (event.WindowUrgencyChanged) {
+      const {
+        id,
+        urgent
+      } = event.WindowUrgencyChanged;
+      if (windows[id])
+        windows = Object.assign({}, windows, {
+          [id]: Object.assign({}, windows[id], {
+            is_urgent: urgent
+          })
+        });
     } else if (event.WindowLayoutsChanged) {
       const next = Object.assign({}, windows);
       for (const [id, layout] of event.WindowLayoutsChanged.changes) {

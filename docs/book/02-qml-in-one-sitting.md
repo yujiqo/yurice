@@ -44,7 +44,7 @@ yurice uses this everywhere. Here's how the bar knows whether a full-size window
 readonly property bool covered: Niri.outputCovered(modelData.name, modelData.width, modelData.height)
 ```
 
-[`modules/bar/Bar.qml:19`](../../config/quickshell/modules/bar/Bar.qml#L19)
+[`modules/bar/Bar.qml:19`](../../config/quickshell/modules/bar/Bar.qml#L21)
 
 Nobody ever sets `covered`. When niri reports a window change, `Niri`'s data changes, the binding runs again, and `covered` flips.
 
@@ -214,12 +214,12 @@ anchors {
   right: true
 }
 exclusiveZone: Theme.barMarginTop + Theme.barHeight
-WlrLayershell.keyboardFocus: dropdown !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+WlrLayershell.keyboardFocus: dropdown !== "" && !glancing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 ```
 
-[`modules/bar/Bar.qml:130-140`](../../config/quickshell/modules/bar/Bar.qml#L130-L140)
+[`modules/bar/Bar.qml:139-149`](../../config/quickshell/modules/bar/Bar.qml#L139-L149)
 
-The last line matters for chapter 12. The bar takes keyboard focus only while a panel is open, so your typing never disappears into an invisible bar.
+The last line matters for chapter 12. The bar takes keyboard focus only while a panel is open, so your typing never disappears into an invisible bar. `glancing` is the one exception: the dock that opens when you hover the workspaces (chapter 13) leaves the keyboard with your window.
 
 ## Reading `shell.qml`
 

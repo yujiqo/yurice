@@ -212,7 +212,7 @@ The bar uses one to hide. When a window covers the whole screen, the bar slides 
   }
 ```
 
-[`modules/bar/Bar.qml:23-42`](../../config/quickshell/modules/bar/Bar.qml#L23-L42)
+[`modules/bar/Bar.qml:25-45`](../../config/quickshell/modules/bar/Bar.qml#L25-L45)
 
 Two lines of logic. `shown` is false when the binding from chapter 2 flips `covered` (chapter 10 covers the exceptions), the spring turns it into motion, and the offset follows.
 
