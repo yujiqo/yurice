@@ -16,10 +16,12 @@ Island {
 
   readonly property var networkSegments: {
     const result = [];
+    const problem = Network.portal ? "Sign in" : Network.limited ? "No internet" : "";
+    const ethernetProblem = problem !== "" && !Network.wifi;
     if (Network.ethernet)
-      result.push(Utility.seg("settings_ethernet", "Wired", Theme.ethernet));
+      result.push(ethernetProblem ? Utility.seg(Network.portal ? "captive_portal" : "settings_ethernet", `Wired · ${problem}`, Theme.warn) : Utility.seg("settings_ethernet", "Wired", Theme.ethernet));
     if (Network.wifi)
-      result.push(Utility.seg(Network.signalIcon(Network.wifiSignal), Network.wifiSsid, Theme.wifi));
+      result.push(problem !== "" ? Utility.seg(Network.portal ? "captive_portal" : "signal_wifi_bad", `${Network.wifiSsid} · ${problem}`, Theme.warn) : Utility.seg(Network.signalIcon(Network.wifiSignal), Network.wifiSsid, Theme.wifi));
     if (result.length === 0)
       result.push(Utility.seg("wifi_off", "Offline", Theme.off));
     return result;
@@ -27,6 +29,8 @@ Island {
 
   readonly property var bluetoothSegment: {
     const adapter = Bluetooth.defaultAdapter;
+    if (adapter?.state === BluetoothAdapterState.Blocked)
+      return Utility.seg("bluetooth_disabled", "Blocked", Theme.off);
     if (!adapter || !adapter.enabled)
       return Utility.seg("bluetooth_disabled", "Off", Theme.off);
     const connected = Bluetooth.devices.values.filter(d => d.connected);

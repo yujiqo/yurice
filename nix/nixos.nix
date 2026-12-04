@@ -71,6 +71,10 @@ in {
       services.power-profiles-daemon.enable = lib.mkDefault true;
       hardware.bluetooth.enable = lib.mkDefault true;
       networking.networkmanager.enable = lib.mkDefault true;
+      networking.networkmanager.settings.connectivity = {
+        uri = lib.mkDefault "http://nmcheck.gnome.org/check_network_status.txt";
+        interval = lib.mkDefault 300;
+      };
       programs.dconf.enable = true;
       services.gvfs.enable = lib.mkDefault true;
       services.udisks2.enable = lib.mkDefault true;

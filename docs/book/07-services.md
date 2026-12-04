@@ -47,7 +47,7 @@ quickshell ships modules that already talk to the common desktop daemons:
 | `Quickshell.Services.UPower`   | UPower (battery, power)  | `Battery`                                   |
 | `Quickshell.Services.Pipewire` | PipeWire (audio)         | `Audio`                                     |
 | `Quickshell.Services.Mpris`    | media players over D-Bus | `Media`                                     |
-| `Quickshell.Networking`        | NetworkManager           | `Network`                                   |
+| `Quickshell.Networking`        | NetworkManager           | `Network`, with `nmcli` for the rest        |
 | `Quickshell.Bluetooth`         | BlueZ                    | the connectivity island and panel, directly |
 
 When one of these exists, use it. It's event-driven, so it costs nothing while nothing changes, and it's already typed. Here's the whole audio service:
@@ -215,6 +215,10 @@ Caffeine keeps the laptop awake by holding a `systemd-inhibit` lock. The lock la
 [`services/Caffeine.qml:44-55`](../../config/quickshell/services/Caffeine.qml#L44-L55)
 
 Toggle `active`, and the binding starts or kills the process. No start and stop code needed.
+
+#### Secrets go on stdin
+
+Anything in `command` shows up in `ps` for every user on the machine, so passwords never go there. `Network` starts `scripts/wifi-join.sh` with `stdinEnabled: true` and writes the password in `onStarted`. The script reads one line and passes it on to `nmcli` through `passwd-file /dev/stdin`. Chapter 13 has the code.
 
 ### 4. Streams
 

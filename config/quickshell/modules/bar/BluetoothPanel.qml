@@ -26,7 +26,10 @@ Column {
   }
 
   onAllDevicesChanged: refreshSoon.start()
-  Component.onCompleted: refreshDevices()
+  Component.onCompleted: {
+    refreshDevices();
+    Rfkill.refresh();
+  }
 
   Timer {
     id: refreshSoon
@@ -102,55 +105,95 @@ Column {
     if (!started)
       return;
     setDiscovering(false);
+    if (adapter?.discoverable)
+      adapter.discoverable = false;
     BluetoothAgent.release();
   }
 
-  Binding {
-    target: BluetoothAgent
-    property: "accept"
-    value: root.allDevices.some(d => d.pairing)
-  }
   onPoweredChanged: {
     if (started)
       setDiscovering(powered);
+  }
+
+  readonly property bool blocked: adapter?.state === BluetoothAdapterState.Blocked || Rfkill.bluetoothSoftBlocked || Rfkill.bluetoothHardBlocked
+  readonly property var pairingDevice: allDevices.find(d => d.pairing) ?? allDevices.find(d => d.address === pendingAddress) ?? null
+  readonly property bool keepOpen: BluetoothAgent.request !== null
+
+  onAdapterChanged: Rfkill.refresh()
+
+  Connections {
+    target: root.adapter
+    function onStateChanged() {
+      Rfkill.refresh();
+    }
+  }
+
+  Connections {
+    target: BluetoothAgent
+    function onRequestChanged() {
+      const request = BluetoothAgent.request;
+      if (request?.kind === "service" && root.pendingAddress !== "")
+        BluetoothAgent.accept();
+    }
+  }
+
+  function setVisible(on) {
+    if (!adapter)
+      return;
+    if (on)
+      adapter.pairable = true;
+    adapter.discoverable = on;
   }
 
   component DeviceItem: MenuItem {
     id: item
 
     required property var modelData
-    readonly property var device: modelData
-    readonly property bool busy: device.pairing || device.state === BluetoothDeviceState.Connecting || device.state === BluetoothDeviceState.Disconnecting
+    readonly property var device: modelData ?? null
+    readonly property int deviceState: device?.state ?? BluetoothDeviceState.Disconnected
+    readonly property bool connected: device?.connected ?? false
+    readonly property bool pairing: device?.pairing ?? false
+    readonly property bool known: (device?.paired ?? false) || (device?.bonded ?? false)
+    readonly property bool busy: pairing || deviceState === BluetoothDeviceState.Connecting || deviceState === BluetoothDeviceState.Disconnecting
     property bool failed: false
+    property bool connectFailed: false
+    property bool wasConnecting: false
 
-    width: parent ? parent.width : 0
-    icon: root.iconFor(device)
-    title: device.name || device.deviceName || device.address
-    active: device.connected
+    width: ListView.view ? ListView.view.width : 0
+    icon: device ? root.iconFor(device) : "bluetooth"
+    title: device ? (device.name || device.deviceName || device.address) : ""
+    active: connected
     subtitle: {
-      if (device.pairing)
+      if (!device)
+        return "";
+      if (pairing)
         return "Pairing…";
-      if (device.state === BluetoothDeviceState.Connecting)
+      if (deviceState === BluetoothDeviceState.Connecting)
         return "Connecting…";
-      if (device.state === BluetoothDeviceState.Disconnecting)
+      if (deviceState === BluetoothDeviceState.Disconnecting)
         return "Disconnecting…";
       if (failed)
-        return "Pairing failed";
-      if (device.connected)
+        return "Pairing failed, try again";
+      if (connectFailed)
+        return "Couldn't connect, is it on and nearby?";
+      if (connected)
         return device.batteryAvailable ? `Connected · ${Math.round(device.battery * 100)}%` : "Connected";
-      if (device.paired || device.bonded)
+      if (known)
         return "Paired";
       return "Tap to pair";
     }
 
     onClicked: {
+      if (!device)
+        return;
       failed = false;
-      if (device.pairing) {
+      connectFailed = false;
+      if (pairing) {
         root.pendingAddress = "";
         device.cancelPair();
-      } else if (device.connected) {
+      } else if (connected) {
         device.disconnect();
-      } else if (device.paired || device.bonded) {
+      } else if (known) {
         device.connect();
       } else {
         root.pendingAddress = device.address;
@@ -161,23 +204,45 @@ Column {
     Connections {
       target: item.device
       function onPairingChanged() {
-        if (!item.device.pairing && !item.device.paired && root.pendingAddress === item.device.address) {
+        if (!item.pairing && !item.device.paired && root.pendingAddress === item.device.address)
           item.failed = true;
+      }
+      function onStateChanged() {
+        const state = item.deviceState;
+        if (state === BluetoothDeviceState.Connecting) {
+          item.wasConnecting = true;
+          item.connectFailed = false;
+        } else {
+          if (item.wasConnecting && state === BluetoothDeviceState.Disconnected && !item.pairing)
+            item.connectFailed = true;
+          item.wasConnecting = false;
         }
       }
     }
 
-    Spinner {
+    Reveal {
       anchors.verticalCenter: parent.verticalCenter
-      visible: item.busy
-      tint: item.device.connected ? Theme.textOnPrimary : Theme.primary
+      leading: 0
+      implicitHeight: 32
+      shown: item.busy
+
+      Spinner {
+        tint: item.connected ? Theme.textOnPrimary : Theme.primary
+      }
     }
 
-    IconButton {
-      visible: (item.device.paired || item.device.bonded) && !item.busy
-      icon: "delete"
-      iconColor: item.device.connected ? Theme.textOnPrimary : Theme.textVariant
-      onClicked: item.device.forget()
+    Reveal {
+      anchors.verticalCenter: parent.verticalCenter
+      leading: 0
+      implicitHeight: 32
+      shown: item.known && !item.busy
+
+      IconButton {
+        icon: "delete"
+        iconColor: item.connected ? Theme.textOnPrimary : Theme.textVariant
+        onAccent: item.connected
+        onClicked: item.device?.forget()
+      }
     }
   }
 
@@ -207,66 +272,131 @@ Column {
       anchors.right: parent.right
       anchors.rightMargin: 8
       anchors.verticalCenter: parent.verticalCenter
-      visible: root.adapter !== null
+      visible: root.adapter !== null && !root.blocked
       checked: root.powered
       onToggled: root.adapter.enabled = !root.adapter.enabled
     }
   }
 
-  EmptyState {
-    visible: !root.powered
-    text: root.adapter ? "Bluetooth is off" : "No Bluetooth adapter"
-  }
-
-  Flickable {
-    id: scroller
+  Collapse {
     width: parent.width
-    height: Math.min(contentHeight, Theme.menuListMaxHeight)
-    visible: root.powered
-    clip: true
-    contentHeight: sections.implicitHeight
-    boundsBehavior: Flickable.StopAtBounds
-    interactive: contentHeight > height
+    shown: BluetoothAgent.request !== null
+    smoothResize: true
 
-    Column {
-      id: sections
-      width: parent.width
-      spacing: Theme.menuGap
-
-      SectionTitle {
-        visible: root.known.length > 0
-        title: "My devices"
-      }
-
-      Repeater {
-        model: ScriptModel {
-          values: root.known
-        }
-
-        DeviceItem {}
-      }
-
-      SectionTitle {
-        title: "Available devices"
-      }
-
-      Repeater {
-        model: ScriptModel {
-          values: root.available
-        }
-
-        DeviceItem {}
-      }
-
-      EmptyState {
-        visible: root.available.length === 0
-        text: "Searching…"
-        font.pixelSize: Theme.menuSubtitleSize
+    BluetoothPairingCard {
+      deviceName: root.pairingDevice ? (root.pairingDevice.name || root.pairingDevice.deviceName || root.pairingDevice.address) : ""
+      onCancelPairing: {
+        root.pairingDevice?.cancelPair();
+        root.pendingAddress = "";
       }
     }
   }
 
-  Scrollbar {
-    flickable: scroller
+  Collapse {
+    width: parent.width
+    shown: !root.powered
+
+    EmptyState {
+      text: {
+        if (Rfkill.bluetoothHardBlocked)
+          return "Bluetooth is off with the hardware switch";
+        if (root.blocked)
+          return "Bluetooth is blocked, airplane mode may be on";
+        return root.adapter ? "Bluetooth is off" : "No Bluetooth adapter";
+      }
+    }
+  }
+
+  Collapse {
+    width: parent.width
+    shown: Rfkill.bluetoothSoftBlocked && !Rfkill.bluetoothHardBlocked
+
+    MenuItem {
+      width: parent.width
+      icon: "airplanemode_inactive"
+      title: "Unblock Bluetooth"
+      subtitle: "Turns off the radio block for Bluetooth"
+      onClicked: Rfkill.unblock("bluetooth")
+    }
+  }
+
+  Collapse {
+    width: parent.width
+    shown: root.powered
+
+    Item {
+      width: parent.width
+      height: scroller.height
+
+      Flickable {
+        id: scroller
+        width: parent.width
+        height: Math.min(contentHeight, Theme.menuListMaxHeight)
+        clip: true
+        contentHeight: sections.implicitHeight
+        boundsBehavior: Flickable.StopAtBounds
+        interactive: contentHeight > height
+
+        Column {
+          id: sections
+          width: parent.width
+          spacing: Theme.menuGap
+
+          Collapse {
+            width: parent.width
+            shown: root.known.length > 0
+
+            SectionTitle {
+              title: "My devices"
+            }
+          }
+
+          LiveList {
+            height: contentHeight
+            visible: contentHeight > 0
+            interactive: false
+            model: ScriptModel {
+              values: root.known
+            }
+            delegate: DeviceItem {}
+          }
+
+          SectionTitle {
+            title: "Available devices"
+          }
+
+          LiveList {
+            height: contentHeight
+            visible: contentHeight > 0
+            interactive: false
+            model: ScriptModel {
+              values: root.available
+            }
+            delegate: DeviceItem {}
+          }
+
+          Collapse {
+            width: parent.width
+            shown: root.available.length === 0
+
+            EmptyState {
+              text: "Searching…"
+              font.pixelSize: Theme.menuSubtitleSize
+            }
+          }
+
+          SwitchRow {
+            icon: "visibility"
+            label: `Visible as ${root.adapter?.name ?? "this computer"}`
+            checked: root.adapter?.discoverable ?? false
+            onToggled: root.setVisible(!root.adapter.discoverable)
+          }
+        }
+      }
+
+      Scrollbar {
+        flickable: scroller
+      }
+    }
   }
 }

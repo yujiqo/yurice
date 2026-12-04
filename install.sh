@@ -716,6 +716,13 @@ install_desktop() {
   if [ "$distro" = debian ] && grep -E '^[[:space:]]*iface[[:space:]]' /etc/network/interfaces 2>/dev/null | grep -qvE 'iface[[:space:]]+lo[[:space:]]'; then
     warn "interfaces set up in /etc/network/interfaces are left to ifupdown and will not show in the wifi panel; remove them there to let NetworkManager manage them"
   fi
+
+  nm_daemon=$(command -v NetworkManager || echo /usr/sbin/NetworkManager)
+  if [ -x "$nm_daemon" ] && ! "$nm_daemon" --print-config 2>/dev/null | grep -qE "^[[:space:]]*uri="; then
+    say "turning on the captive portal check"
+    write_system /etc/NetworkManager/conf.d/90-yurice-connectivity.conf 644 <"$repo/dist/networkmanager/90-yurice-connectivity.conf"
+    run sudo nmcli general reload conf || true
+  fi
 }
 
 install_terminal() {

@@ -33,7 +33,7 @@ main() {
 }
 ```
 
-[`install.sh:864-890`](../../install.sh#L864-L890)
+[`install.sh:871-897`](../../install.sh#L871-L897)
 
 ### Components
 
@@ -191,7 +191,7 @@ The greeter is a copy, not a link, so after `git pull` you re-run `./install.sh 
     esac
 ```
 
-[`install.sh:837-851`](../../install.sh#L837-L851)
+[`install.sh:844-858`](../../install.sh#L844-L858)
 
 Links are removed only if they're still links, and the newest backup of each is moved back. Your old greetd config and your old display manager come back. Packages stay installed, since other programs may need them, and the backups folder is kept in case you want something from it. Your `custom/` folder, state and wallpapers aren't in the manifest, so they're never touched.
 

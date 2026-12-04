@@ -7,6 +7,13 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 ### Added
 
 - the lock screen and the login screen show the time, the date and your battery. while you type your password, they show your keyboard layout if you have more than one, and warn you when caps lock is on. the lock screen also shows the weather and what's playing, with buttons to pause or skip.
+- the wifi panel joins enterprise networks like eduroam (username and password, PEAP or TTLS, with an optional certificate and domain), WEP networks and hidden networks ("join other network…"). passwords are checked before they're sent, and a failed join tells you why.
+- hotel and café wifi that needs a sign-in page is detected. the bar says "sign in", you get a notification, and the wifi panel has a button that opens the page. this uses networkmanager's connectivity check, which the installer and the nixos module now turn on unless your distro already did. see troubleshooting to turn it off.
+- the bar says "no internet" when you're connected but nothing gets through.
+- the info button on the connected wifi network shows its ip address, gateway, dns, band, speed and security, with a switch for connecting automatically.
+- bluetooth pairing works with phones, keyboards and older devices. the panel shows the code to compare or type, or asks for a pin, instead of only pairing headphones and mice.
+- "visible as …" in the bluetooth panel lets a phone find and pair with your computer while the panel is open.
+- the bluetooth panel explains when airplane mode or a hardware switch blocks the radio, and can unblock it. devices that fail to connect say so.
 
 ### Fixed
 

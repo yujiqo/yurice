@@ -119,6 +119,48 @@ systemctl --user status polkit-gnome-authentication-agent-1   # NixOS
 - **Arch / Debian:** if `install.sh` warned that no polkit agent was found, install `polkit-gnome` (Arch) or `mate-polkit` (Debian) and run `./install.sh` again.
 - **NixOS:** gvfs and udisks2 come from `programs.yurice.enable` and the agent from `programs.yurice.desktop.enable`, so make sure you didn't turn them off in your host config.
 
+## Wi-Fi sign-in page never shows up
+
+Hotel, café and airport networks that need a sign-in page are found by NetworkManager's connectivity check. When it sees one, the Wi-Fi segment reads "Sign in" and the Wi-Fi panel has a row that opens the page. If that never happens, check whether the check is on:
+
+```sh
+nmcli networking connectivity check   # prints portal, limited, full, none or unknown
+NetworkManager --print-config | grep -A2 '\[connectivity\]'
+```
+
+An empty `uri` means the check is off. `install.sh` adds `/etc/NetworkManager/conf.d/90-yurice-connectivity.conf` when your distribution hasn't set one, and the NixOS module sets `networking.networkmanager.settings.connectivity.uri`. Without the check you can still sign in by opening any `http://` page (not `https://`) in your browser.
+
+The check fetches a small file from `nmcheck.gnome.org` every 5 minutes. To turn it off, set `enabled=false` under `[connectivity]` in a file in `/etc/NetworkManager/conf.d/`, or on NixOS:
+
+```nix
+networking.networkmanager.settings.connectivity.enabled = false;
+```
+
+## Can't join an enterprise or eduroam network
+
+Enterprise networks ask for a username and password. Most use PEAP with MSCHAPv2, which is the default. If yours uses TTLS, pick TTLS and the method your IT page lists (usually PAP). For eduroam, the username is your full address, like `name@university.edu`, and the IT page usually names a server domain and sometimes a CA certificate. Put them under Advanced. Without either, you have to turn on "Skip certificate check". Then a fake access point with the same name could collect your password, so prefer the domain.
+
+If joining fails, the row shows a short reason. The full error is in the journal:
+
+```sh
+journalctl -b -u NetworkManager | tail -n 50
+```
+
+Joining adds a NetworkManager connection, which needs the `org.freedesktop.NetworkManager.settings.modify.system` permission. `nmcli general permissions` shows whether you have it. Active local sessions get it by default.
+
+## A Bluetooth device won't pair
+
+Open the Bluetooth panel, put the device in pairing mode and click it. Depending on the device, the panel asks you to compare a code, type a code on a keyboard, or enter a PIN. Older devices often use `0000` or `1234`. If the device asks for nothing and pairing still fails, remove it from the list with the trash button, turn it off and on, and try again.
+
+If the panel says Bluetooth is blocked, airplane mode or a hardware switch turned the radio off. The panel can undo the first one. You can also do it yourself:
+
+```sh
+rfkill list                  # shows soft and hard blocks
+rfkill unblock bluetooth
+```
+
+A hard block only goes away with the laptop's switch or key.
+
 ## Wrong shell in kitty
 
 kitty reads the path to fish from `~/.config/kitty/kitty.local.conf`. Make sure it points at the real binary (`command -v fish`). See [CUSTOMIZING → The kitty quirk](CUSTOMIZING.md#the-kitty-quirk-kittylocalconf).

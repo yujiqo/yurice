@@ -38,7 +38,7 @@ into a panel when you click it (or hit its keybind).
 the system part:
 
 - workspaces
-- network (wifi) and bluetooth
+- network (wifi, eduroam and other enterprise networks, hidden networks, hotel sign-in pages) and bluetooth (pairing with codes and pins)
 - volume and brightness
 - battery, power profiles and caffeine
 - date, time and calendar

@@ -10,7 +10,9 @@ Column {
   id: root
 
   property string askingFor: ""
-  readonly property bool keepOpen: askingFor !== ""
+  property string detailsFor: ""
+  property bool joiningOther: false
+  readonly property bool keepOpen: askingFor !== "" || joiningOther || Network.joiningSsid !== ""
 
   spacing: Theme.menuGap
 
@@ -24,10 +26,32 @@ Column {
     scanTimeout.restart();
   }
 
+  readonly property bool holdOrder: askingFor !== "" || joiningOther || Network.joiningSsid !== "" || networks.some(n => n?.stateChanging ?? false)
+
+  onHoldOrderChanged: {
+    if (!holdOrder)
+      refreshSoon.start();
+  }
+
   function refreshNetworks() {
-    const next = Network.listNetworks();
+    const fresh = Network.listNetworks();
+    const next = holdOrder && networks.length > 0 ? networks.filter(n => fresh.includes(n)) : fresh;
     if (!Utility.sameItems(networks, next))
       networks = next;
+  }
+
+  function reveal(item) {
+    if (!item)
+      return;
+    const top = item.y;
+    const bottom = item.y + item.height;
+    let target = list.contentY;
+    if (bottom > target + list.height)
+      target = bottom - list.height;
+    if (top < target)
+      target = top;
+    const lowest = list.originY + Math.max(0, list.contentHeight - list.height);
+    list.contentY = Math.max(list.originY, Math.min(lowest, target));
   }
 
   onNetworksChanged: {
@@ -37,6 +61,7 @@ Column {
 
   Component.onCompleted: {
     Network.setScanning(true);
+    Network.recheck();
     refreshNetworks();
     startScan();
   }
@@ -98,8 +123,23 @@ Column {
       anchors.right: parent.right
       anchors.rightMargin: 8
       anchors.verticalCenter: parent.verticalCenter
+      visible: !Network.hardwareBlocked
       checked: Network.wifiEnabled
       onToggled: Network.setWifiEnabled(!Network.wifiEnabled)
+    }
+  }
+
+  Collapse {
+    width: parent.width
+    shown: Network.portal
+
+    MenuItem {
+      width: parent.width
+      icon: "captive_portal"
+      title: Network.wifi ? `Sign in to ${Network.wifiSsid}` : "Sign in to the network"
+      subtitle: "Opens the login page in your browser"
+      active: true
+      onClicked: Network.openPortal()
     }
   }
 
@@ -113,7 +153,7 @@ Column {
       if (!device)
         return "";
       if (device.connected)
-        return "Connected";
+        return Network.portal ? "Sign-in required" : Network.limited ? "Connected, no internet" : "Connected";
       if (device.state === NM.ConnectionState.Connecting)
         return "Connecting…";
       return device.hasLink ? "Cable plugged in" : "Cable unplugged";
@@ -130,138 +170,94 @@ Column {
     color: Theme.divider
   }
 
-  EmptyState {
-    visible: !Network.wifiEnabled
-    text: "Wi-Fi is off"
+  Collapse {
+    width: parent.width
+    shown: !Network.wifiEnabled
+
+    EmptyState {
+      text: Network.hardwareBlocked ? "Wi-Fi is off with the hardware switch" : Network.wifiDevice ? "Wi-Fi is off" : "No Wi-Fi adapter"
+    }
   }
 
-  MenuList {
-    id: list
-    visible: Network.wifiEnabled
+  Collapse {
+    width: parent.width
+    shown: Network.wifiEnabled
 
-    model: ScriptModel {
-      values: root.networks
-    }
+    LiveList {
+      id: list
 
-    displaced: Transition {
-      NumberAnimation {
-        properties: "y"
-        duration: Theme.animMove
-        easing.type: Theme.easeOut
-      }
-    }
-    move: Transition {
-      NumberAnimation {
-        properties: "y"
-        duration: Theme.animMove
-        easing.type: Theme.easeOut
-      }
-    }
-
-    delegate: Column {
-      id: entry
-
-      required property var modelData
-      readonly property bool secured: !Network.isOpen(modelData)
-      readonly property bool asking: root.askingFor === modelData.name
-      property string error: ""
-
-      width: list.width
-
-      Connections {
-        target: entry.modelData
-        function onConnectionFailed(reason) {
-          entry.error = reason === NM.ConnectionFailReason.NoSecrets ? "Wrong password" : "Couldn't connect";
-          if (entry.secured)
-            root.askingFor = entry.modelData.name;
-        }
-        function onConnectedChanged() {
-          if (entry.modelData.connected)
-            entry.error = "";
-        }
+      model: ScriptModel {
+        values: root.networks
       }
 
-      MenuItem {
-        width: parent.width
-        icon: Network.signalIcon(Network.percentOf(entry.modelData.signalStrength))
-        title: entry.modelData.name
-        active: entry.modelData.connected
-        subtitle: {
-          const n = entry.modelData;
-          if (n.connected)
-            return "Connected";
-          if (n.state === NM.ConnectionState.Connecting)
-            return "Connecting…";
-          if (n.state === NM.ConnectionState.Disconnecting)
-            return "Disconnecting…";
-          if (entry.error !== "")
-            return entry.error;
-          if (n.known)
-            return "Saved";
-          return entry.secured ? "Secured" : "Open";
-        }
-        onClicked: {
-          const n = entry.modelData;
-          entry.error = "";
-          if (n.connected)
-            n.disconnect();
-          else if (n.known || !entry.secured)
-            n.connect();
-          else
-            root.askingFor = entry.asking ? "" : n.name;
-        }
+      delegate: WifiNetworkItem {
+        id: row
 
-        Spinner {
-          anchors.verticalCenter: parent.verticalCenter
-          visible: entry.modelData.stateChanging
-          tint: entry.modelData.connected ? Theme.textOnPrimary : Theme.primary
-        }
+        required property var modelData
 
-        Icon {
-          anchors.verticalCenter: parent.verticalCenter
-          visible: entry.secured && !entry.modelData.known && !entry.modelData.stateChanging
-          text: "lock"
-          width: 32
-          height: 32
-          horizontalAlignment: Text.AlignHCenter
-          verticalAlignment: Text.AlignVCenter
-          color: Theme.textVariant
+        width: list.width
+        network: modelData
+        asking: root.askingFor !== "" && root.askingFor === (modelData?.name ?? "")
+        showingDetails: root.detailsFor !== "" && root.detailsFor === (modelData?.name ?? "")
+        onHeightChanged: {
+          if (row.asking || row.showingDetails)
+            Qt.callLater(root.reveal, row);
         }
-
-        IconButton {
-          visible: entry.modelData.known && !entry.modelData.stateChanging
-          icon: "delete"
-          iconColor: entry.modelData.connected ? Theme.textOnPrimary : Theme.textVariant
-          onClicked: entry.modelData.forget()
+        onAskRequested: open => {
+          if (open) {
+            root.joiningOther = false;
+            root.askingFor = row.name;
+          } else if (root.askingFor === row.name) {
+            root.askingFor = "";
+          }
         }
+        onDetailsRequested: open => root.detailsFor = open ? row.name : ""
       }
 
-      Collapse {
-        id: collapse
-        width: parent.width
-        leading: Theme.menuGap
-        shown: entry.asking
-        onShownChanged: {
-          if (shown && password.item) {
-            password.item.text = "";
-            password.item.focusInput();
+      footer: Column {
+        id: footer
+
+        width: list.width
+        topPadding: Theme.menuGap
+        onHeightChanged: {
+          if (root.joiningOther)
+            Qt.callLater(root.reveal, footer);
+        }
+
+        MenuItem {
+          width: parent.width
+          icon: root.joiningOther ? "close" : "add"
+          iconColor: Theme.textVariant
+          title: "Join other network…"
+          subtitle: "Hidden networks"
+          onClicked: {
+            root.askingFor = "";
+            root.joiningOther = !root.joiningOther;
           }
         }
 
-        Loader {
-          id: password
+        Collapse {
+          id: otherCollapse
           width: parent.width
-          active: collapse.visible
-          onLoaded: item.focusInput()
-
-          sourceComponent: PasswordField {
-            navigable: true
-            onAccepted: psk => {
-              entry.error = "";
-              entry.modelData.connectWithPsk(psk);
-              root.askingFor = "";
+          leading: Theme.menuGap
+          smoothResize: true
+          shown: root.joiningOther
+          onShownChanged: {
+            if (shown && otherForm.item) {
+              otherForm.item.reset();
+              otherForm.item.focusInput();
             }
-            onCanceled: root.askingFor = ""
+          }
+
+          Loader {
+            id: otherForm
+            width: parent.width
+            active: otherCollapse.visible
+            onLoaded: item.focusInput()
+
+            sourceComponent: WifiHiddenForm {
+              onCanceled: root.joiningOther = false
+            }
           }
         }
       }

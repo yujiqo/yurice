@@ -50,47 +50,143 @@ The hover pill is shared. Instead of one `HoverHighlight` per dot, there's a sin
 
 ## Connectivity
 
-[`ConnectivityIsland.qml`](../../config/quickshell/modules/bar/ConnectivityIsland.qml) shows a segment per active network connection (wired, Wi-Fi, or "Offline" if there's neither) and one for Bluetooth. Each opens its own panel in the same island.
+[`ConnectivityIsland.qml`](../../config/quickshell/modules/bar/ConnectivityIsland.qml) shows a segment per active network connection (wired, Wi-Fi, or "Offline" if there's neither) and one for Bluetooth. Each opens its own panel in the same island. When NetworkManager reports that the network wants a sign-in page, the segment turns to the warning color and reads "Sign in"; when it reports no internet, it reads "No internet". A blocked Bluetooth radio reads "Blocked".
+
+### Wi-Fi
 
 The [Wi-Fi panel](../../config/quickshell/modules/bar/WifiPanel.qml) is the clearest example of the panel lifetime from chapter 11:
 
 ```qml
   Component.onCompleted: {
     Network.setScanning(true);
+    Network.recheck();
     refreshNetworks();
     startScan();
   }
   Component.onDestruction: Network.setScanning(false)
 ```
 
-Scanning for networks wakes the Wi-Fi radio and costs battery, so it only runs while the list is on screen. The panel shows a spinner until the list grows or six seconds pass, whichever comes first. Secured networks ask for a password inline with a [`PasswordField`](../../config/quickshell/components/PasswordField.qml), and the panel sets `keepOpen` while you type so the island doesn't close under you.
+[`modules/bar/WifiPanel.qml:62-68`](../../config/quickshell/modules/bar/WifiPanel.qml#L62-L68)
 
-The [Bluetooth panel](../../config/quickshell/modules/bar/BluetoothPanel.qml) does the same with device discovery. Pairing needs one more piece: something has to answer BlueZ when a device asks "do you accept this pairing?". [`services/BluetoothAgent.qml`](../../config/quickshell/services/BluetoothAgent.qml) runs `bluetoothctl` as an agent and answers its prompts:
+Scanning for networks wakes the Wi-Fi radio and costs battery, so it only runs while the list is on screen. The panel shows a spinner until the list grows or six seconds pass, whichever comes first. While a password form is open, a network is connecting, or "Join other network…" is open, `holdOrder` keeps the list in its current order: networks that vanish are still removed, but nothing is re-sorted or added, so the row you're typing into doesn't move. When the form closes, the list sorts again and the rows slide to their new places. As a form grows, `reveal` scrolls the list so the whole form stays in view. Each row is a [`WifiNetworkItem`](../../config/quickshell/modules/bar/WifiNetworkItem.qml), and the panel sets `keepOpen` while any form is open or a network is being joined, so the island doesn't close under you.
+
+What a row asks for depends on `Network.authKind(security)`, which sorts quickshell's `WifiSecurityType` into six kinds:
+
+| Kind          | Security types                         | What the row shows                                  |
+| ------------- | -------------------------------------- | --------------------------------------------------- |
+| `open`        | Open, OWE                              | connects on click                                   |
+| `psk`         | WPA, WPA2 personal                     | password, checked for 8 to 63 characters or 64 hex  |
+| `sae`         | WPA3 personal                          | password                                            |
+| `wep`         | static WEP                             | key, checked for 5 or 13 characters, 10 or 26 hex   |
+| `enterprise`  | WPA/WPA2 enterprise, dynamic WEP, LEAP | [`WifiEnterpriseForm`](../../config/quickshell/modules/bar/WifiEnterpriseForm.qml) |
+| `unsupported` | WPA3 enterprise 192-bit                | an error, since it needs certificate sign-in        |
+
+quickshell can connect to open networks and send a password with `connectWithPsk`, and that's what `psk` and `sae` use. It can't build the settings for anything else from QML, so everything else goes through `nmcli`:
+
+```qml
+  function connectWith(network, secret) {
+    const kind = authKind(network.security);
+    if (kind === "psk" || kind === "sae")
+      network.connectWithPsk(secret);
+    else
+      joinNetwork({
+        ssid: network.name,
+        kind: kind,
+        secret: secret
+      });
+  }
+```
+
+[`services/Network.qml:226-236`](../../config/quickshell/services/Network.qml#L226-L236)
+
+`joinNetwork` runs [`scripts/wifi-join.sh`](../../config/quickshell/scripts/wifi-join.sh). The script adds a connection without its secret, then activates it with `nmcli connection up … passwd-file /dev/stdin`. If activation fails it deletes the half-made connection, and if it succeeds it deletes older connections for the same SSID. The password never appears on a command line, where any user could read it in `ps`. The service writes it on the script's stdin as soon as the process starts:
+
+```qml
+  Process {
+    id: join
+
+    property string ssid: ""
+    property string secret: ""
+
+    stdinEnabled: true
+    onStarted: {
+      write(secret + "\n");
+      secret = "";
+    }
+    stderr: StdioCollector {
+      id: joinErrors
+    }
+    onExited: code => {
+      const ssid = join.ssid;
+      join.ssid = "";
+      root.joinFinished(ssid, code === 0 ? "" : root.describeJoinError(joinErrors.text));
+      if (code === 0)
+        root.recheck();
+    }
+  }
+```
+
+[`services/Network.qml:287-308`](../../config/quickshell/services/Network.qml#L287-L308)
+
+`describeJoinError` turns `nmcli`'s stderr into a short message like "Wrong password or username", which the row shows under the form. The same script joins hidden networks from the "Join other network…" form at the bottom of the list ([`WifiHiddenForm.qml`](../../config/quickshell/modules/bar/WifiHiddenForm.qml)), with `802-11-wireless.hidden yes`.
+
+The enterprise form covers PEAP and TTLS with a username and password, which is what eduroam and most offices use. Under Advanced it takes an anonymous identity, a CA certificate file and a server domain. With a domain and no certificate file, NetworkManager checks the server against the system's CA store. With neither, you have to turn on "Skip certificate check", because otherwise the form would quietly send your password to any access point that uses the same name.
+
+The info button on the connected network opens [`WifiDetails.qml`](../../config/quickshell/modules/bar/WifiDetails.qml), filled from [`scripts/wifi-details.sh`](../../config/quickshell/scripts/wifi-details.sh): IP address, gateway, DNS, band, link speed, security and a "Connect automatically" switch. The switch runs `nmcli connection modify` and then reloads the details, so the value it shows always comes from NetworkManager.
+
+Captive portals (hotels, cafés, airports) are detected by NetworkManager's connectivity check, which `Networking.connectivity` exposes. When it reports `Portal`, `Network` shows a toast, and the panel shows a "Sign in" row that opens a plain-HTTP page in the browser. The portal intercepts that page and redirects it to its login form. The check has to be turned on in NetworkManager. The NixOS module and `install.sh` set `uri` and `interval` in a `[connectivity]` section, but only where the distribution hasn't set them already (see [Troubleshooting](../TROUBLESHOOTING.md)).
+
+### Bluetooth
+
+The [Bluetooth panel](../../config/quickshell/modules/bar/BluetoothPanel.qml) does the same with device discovery. Pairing needs one more piece: something has to answer BlueZ when a device asks how to prove it's the device you picked. [`services/BluetoothAgent.qml`](../../config/quickshell/services/BluetoothAgent.qml) runs `bluetoothctl` as a `KeyboardDisplay` agent, which tells BlueZ that this computer can show a code and type one, so BlueZ picks the strongest method the other device supports:
 
 ```qml
   Process {
     id: proc
-    command: ["bluetoothctl", "--agent", "NoInputNoOutput"]
+    command: ["bluetoothctl", "--agent", "KeyboardDisplay"]
     stdinEnabled: true
     onRunningChanged: {
+      state.buffer = "";
       if (running)
         write("default-agent\n");
-      else if (root.users > 0)
-        running = true;
+      else {
+        state.request = null;
+        if (root.users > 0)
+          running = true;
+      }
     }
     stdout: SplitParser {
-      splitMarker: "(yes/no)"
-      onRead: {
-        if (proc.running)
-          proc.write(root.accept ? "yes\n" : "no\n");
+      splitMarker: ""
+      onRead: data => {
+        const parsed = root.parseAgent(state.buffer + data);
+        state.buffer = parsed.rest;
+        for (const event of parsed.events)
+          root.handle(event);
       }
     }
   }
 ```
 
-[`services/BluetoothAgent.qml:25-42`](../../config/quickshell/services/BluetoothAgent.qml#L25-L42)
+[`services/BluetoothAgent.qml:153-176`](../../config/quickshell/services/BluetoothAgent.qml#L153-L176)
 
-`SplitParser` normally splits on newlines, but `bluetoothctl` prompts end in `(yes/no)` with no newline after them. Splitting on that marker makes each prompt arrive as one read, which gets answered on stdin. The agent is reference counted with `acquire()` and `release()`, so it only runs while a Bluetooth panel is open, and it's restarted if it dies while still needed. The panel binds `accept` to whether any listed device is in the middle of pairing, so the agent says no to anything else.
+`bluetoothctl` prints its questions as readline prompts with no newline after them, in color, and draws them again whenever other output arrives. An empty `splitMarker` hands over raw chunks. `parseAgent` swaps color codes for a marker, finds every prompt in the text it has so far, and keeps the unmatched tail for the next chunk. `handle` ignores a prompt that's the same as the one already open. The prompts it knows:
+
+| Prompt                                   | Request       | Typical device                    |
+| ---------------------------------------- | ------------- | --------------------------------- |
+| `Confirm passkey 123456 (yes/no):`       | `confirm`     | phones, computers                 |
+| `Passkey: 123456`                        | `showPasskey` | keyboards, where you type the code |
+| `Enter passkey (number in 0-999999):`    | `passkey`     | devices that show a code          |
+| `Enter PIN code:`                        | `pin`         | older devices, often `0000`       |
+| `PIN code: 0000`                         | `showPin`     | older keyboards                   |
+| `Accept pairing (yes/no):`               | `authorize`   | a phone pairing with this computer |
+| `Authorize service <uuid> (yes/no):`     | `service`     | a device that isn't trusted yet   |
+| `Request canceled`                       | clears it     |                                   |
+
+The open request is `BluetoothAgent.request`, and [`BluetoothPairingCard.qml`](../../config/quickshell/modules/bar/BluetoothPairingCard.qml) draws it at the top of the panel: the code to compare with Pair and Cancel, the code to type (digits light up as the keyboard reports them), or a field for a PIN. It answers with `accept()`, `reject()` or `submit(text)`. While you're pairing a device from the list, the panel accepts its service requests on its own, then marks the device trusted so it can reconnect later without asking.
+
+The agent is reference counted with `acquire()` and `release()`, so it only runs while a Bluetooth panel is open, and it's restarted if it dies while still needed. Closing the panel rejects any open request. "Visible as …" at the bottom of the list makes the computer discoverable, so a phone can start pairing, and it turns off again when the panel closes.
+
+If the adapter is blocked, [`services/Rfkill.qml`](../../config/quickshell/services/Rfkill.qml) reads `rfkill -J` to tell a soft block (airplane mode, which the panel offers to undo with `rfkill unblock bluetooth`) from a hardware switch, which it can only explain. A row that tried to connect and fell back to disconnected says "Couldn't connect" instead of going quiet.
 
 ## Levels
 

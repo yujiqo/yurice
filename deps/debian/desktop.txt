@@ -18,6 +18,7 @@ rtkit
 upower
 power-profiles-daemon
 network-manager
+rfkill
 dconf-cli
 libglib2.0-bin
 fontconfig
