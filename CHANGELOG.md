@@ -4,6 +4,10 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ## [Unreleased]
 
+### Changed
+
+- the launcher opens with `mod+space` instead of `alt+space`. if you switch keyboard layouts with `grp:win_space_toggle`, pick another key, like `grp:rctrl_toggle` for right ctrl.
+
 ### Fixed
 
 - unlocking no longer freezes the lock screen for a few seconds before the spinner shows up. this happened mostly right after waking the laptop. the password check now starts as soon as the screen locks, so pressing enter only sends the password.

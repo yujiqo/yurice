@@ -18,7 +18,7 @@ Hover, click, and scroll with mouse/trackpad, all work as well.
 
 Other systems already solved a lot of small problems well, and I want to bring best out of all of them.
 
-- The launcher is opened with `Alt+Space` and has a built-in calculator, like Spotlight on macOS.
+- The launcher is opened with `Mod+Space` and has a built-in calculator, like Spotlight on macOS.
 - Clipboard history is one keybind away, like `Win+V` on Windows.
 - The status bar that utilizes dynamic island idea and the panels grew out of time spent using and looking on other Linux rices (end-4's dots, iNiR, DankMaterialShell, Noctalia).
 

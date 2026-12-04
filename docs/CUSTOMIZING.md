@@ -63,7 +63,7 @@ input {
   keyboard {
     xkb {
       layout "us,ru"
-      options "grp:win_space_toggle"
+      options "grp:rctrl_toggle"
     }
   }
 }

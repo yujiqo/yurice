@@ -6,7 +6,7 @@ The launcher and clipboard share one service, [`services/Launcher.qml`](../../co
 
 ## The launcher
 
-`Alt+Space` opens it. [`LauncherPanel.qml`](../../config/quickshell/modules/bar/LauncherPanel.qml) is a `TextField` over a `MenuList`. The text field keeps focus the whole time and its `navigate` signal moves the selection (chapter 12), so you type and press `↓` without ever leaving the box.
+`Mod+Space` opens it. [`LauncherPanel.qml`](../../config/quickshell/modules/bar/LauncherPanel.qml) is a `TextField` over a `MenuList`. The text field keeps focus the whole time and its `navigate` signal moves the selection (chapter 12), so you type and press `↓` without ever leaving the box.
 
 ### Finding apps
 
