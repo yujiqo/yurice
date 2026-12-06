@@ -341,8 +341,8 @@ Column {
           themeId: Cursor.theme
         }
       }
-      title: Cursor.themeName
-      subtitle: Cursor.ready && !Cursor.installed ? "Not installed, using the system cursor" : "Theme"
+      title: "Theme"
+      subtitle: Cursor.ready && !Cursor.installed ? `${Cursor.themeName} · not installed, using the system cursor` : Cursor.themeName
       onClicked: {
         if (!cursorGroup.picking)
           Cursor.refresh();
@@ -370,118 +370,133 @@ Column {
       shown: cursorGroup.picking
       leading: 2
 
-      Column {
+      Item {
         width: parent.width
-        spacing: 2
+        height: options.implicitHeight
 
-        Text {
-          visible: Cursor.ready && Cursor.themes.length === 0
-          leftPadding: 16
-          topPadding: 6
-          bottomPadding: 6
-          text: "No cursor themes found"
-          color: Theme.textVariant
-          font.family: Theme.labelFont
-          font.pixelSize: Theme.menuSubtitleSize
+        Rectangle {
+          x: 28
+          y: 4
+          width: 2
+          height: parent.height - 8
+          radius: 1
+          color: Theme.divider
         }
 
-        Repeater {
-          model: Cursor.themes
+        Column {
+          id: options
 
-          Column {
-            id: themeSlot
+          x: 36
+          width: parent.width - 40
+          spacing: 2
 
-            required property var modelData
-            readonly property bool removable: Cursor.removable(modelData)
-            readonly property bool editing: cursorGroup.renamingId === modelData.id
+          Text {
+            visible: Cursor.ready && Cursor.themes.length === 0
+            leftPadding: 16
+            topPadding: 6
+            bottomPadding: 6
+            text: "No cursor themes found"
+            color: Theme.textVariant
+            font.family: Theme.labelFont
+            font.pixelSize: Theme.menuSubtitleSize
+          }
 
-            width: parent.width
+          Repeater {
+            model: Cursor.themes
 
-            function startRename() {
-              Cursor.clearRenameError();
-              cursorGroup.renamingId = modelData.id;
-              nameField.text = modelData.name;
-              nameField.focusInput();
-            }
+            Column {
+              id: themeSlot
 
-            function stopRename() {
-              cursorGroup.renamingId = "";
-              Cursor.clearRenameError();
-            }
+              required property var modelData
+              readonly property bool removable: Cursor.removable(modelData)
+              readonly property bool editing: cursorGroup.renamingId === modelData.id
 
-            MenuItem {
-              id: themeRow
-
-              x: 4
-              width: parent.width - 8
-              leading: Component {
-                CursorPreview {
-                  themeId: themeSlot.modelData.id
-                  highlighted: themeRow.active
-                }
-              }
-              title: themeSlot.modelData.name
-              subtitle: themeSlot.removable ? "Added by you" : ""
-              active: themeSlot.modelData.id === Cursor.theme
-              onClicked: Cursor.setTheme(themeSlot.modelData.id)
-
-              IconButton {
-                icon: "edit"
-                visible: themeSlot.removable
-                onAccent: themeRow.active
-                onClicked: themeSlot.editing ? themeSlot.stopRename() : themeSlot.startRename()
-              }
-
-              IconButton {
-                icon: "close"
-                visible: themeSlot.removable
-                onAccent: themeRow.active
-                onClicked: Cursor.remove(themeSlot.modelData.id)
-              }
-            }
-
-            Collapse {
               width: parent.width
-              shown: themeSlot.editing
-              leading: 4
 
-              Column {
+              function startRename() {
+                Cursor.clearRenameError();
+                cursorGroup.renamingId = modelData.id;
+                nameField.text = modelData.name;
+                nameField.focusInput();
+              }
+
+              function stopRename() {
+                cursorGroup.renamingId = "";
+                Cursor.clearRenameError();
+              }
+
+              MenuItem {
+                id: themeRow
+
                 width: parent.width
-                spacing: 4
-                bottomPadding: 6
-
-                TextField {
-                  id: nameField
-                  x: 8
-                  width: parent.width - 16
-                  implicitHeight: 40
-                  leadingIcon: "edit"
-                  placeholder: "Theme name"
-                  hint: Cursor.renaming ? "" : "Enter"
-                  onAccepted: text => Cursor.rename(themeSlot.modelData.id, text)
-                  onKeyPressed: event => {
-                    if (event.key !== Qt.Key_Escape)
-                      return;
-                    themeSlot.stopRename();
-                    event.accepted = true;
+                leading: Component {
+                  CursorPreview {
+                    themeId: themeSlot.modelData.id
+                    highlighted: themeRow.active
                   }
                 }
+                title: themeSlot.modelData.name
+                subtitle: themeSlot.removable ? "Added by you" : ""
+                active: themeSlot.modelData.id === Cursor.theme
+                onClicked: Cursor.setTheme(themeSlot.modelData.id)
 
-                FormMessage {
-                  text: themeSlot.editing ? Cursor.renameError : ""
+                IconButton {
+                  icon: "edit"
+                  visible: themeSlot.removable
+                  onAccent: themeRow.active
+                  onClicked: themeSlot.editing ? themeSlot.stopRename() : themeSlot.startRename()
+                }
+
+                IconButton {
+                  icon: "close"
+                  visible: themeSlot.removable
+                  onAccent: themeRow.active
+                  onClicked: Cursor.remove(themeSlot.modelData.id)
+                }
+              }
+
+              Collapse {
+                width: parent.width
+                shown: themeSlot.editing
+                leading: 4
+
+                Column {
+                  width: parent.width
+                  spacing: 4
+                  bottomPadding: 6
+
+                  TextField {
+                    id: nameField
+                    x: 8
+                    width: parent.width - 16
+                    implicitHeight: 40
+                    leadingIcon: "edit"
+                    placeholder: "Theme name"
+                    hint: Cursor.renaming ? "" : "Enter"
+                    onAccepted: text => Cursor.rename(themeSlot.modelData.id, text)
+                    onKeyPressed: event => {
+                      if (event.key !== Qt.Key_Escape)
+                        return;
+                      themeSlot.stopRename();
+                      event.accepted = true;
+                    }
+                  }
+
+                  FormMessage {
+                    text: themeSlot.editing ? Cursor.renameError : ""
+                  }
                 }
               }
             }
           }
-        }
 
-        MenuItem {
-          x: 4
-          width: parent.width - 8
-          icon: "add"
-          title: "Add a cursor theme"
-          subtitle: "From an archive or a folder"
-          onClicked: Cursor.openBrowser()
+          MenuItem {
+            width: parent.width
+            icon: "add"
+            title: "Add a cursor theme"
+            subtitle: "From an archive or a folder"
+            onClicked: Cursor.openBrowser()
+          }
         }
       }
     }
