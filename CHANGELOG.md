@@ -6,7 +6,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ### Added
 
-- the new default cursor is oxygen white, from kde. pick any installed cursor theme and size under "cursor" in the user settings, and the login screen uses your cursor too. "add a cursor theme" installs a downloaded theme from an archive or folder, and themes you added can be renamed or removed again.
+- the new default cursor is oxygen white, from kde. pick any installed cursor theme and size under "cursor" in the user settings, and the login screen uses your cursor too. "add a cursor theme" installs a downloaded theme from an archive or folder, and themes you added can be renamed or removed again. each theme in the list shows its own pointer.
 
 ### Fixed
 

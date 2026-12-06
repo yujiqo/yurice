@@ -7,6 +7,8 @@ Item {
 
   property var sources: []
   property string fallbackText: ""
+  property string fallbackIcon: ""
+  property color fallbackColor: Theme.primary
   property real size: Theme.trayIconSize
   property int attempt: 0
   readonly property bool failed: attempt >= sources.length
@@ -34,11 +36,19 @@ Item {
     }
   }
 
+  Icon {
+    anchors.centerIn: parent
+    visible: root.failed && root.fallbackIcon !== ""
+    text: root.fallbackIcon
+    color: root.fallbackColor
+    size: root.size
+  }
+
   Text {
     anchors.centerIn: parent
-    visible: root.failed
+    visible: root.failed && root.fallbackIcon === ""
     text: root.fallbackText.charAt(0).toUpperCase()
-    color: Theme.primary
+    color: root.fallbackColor
     font.family: Theme.labelFont
     font.pixelSize: root.size * 0.75
     font.bold: true

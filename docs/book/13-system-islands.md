@@ -363,7 +363,7 @@ Tray icons come in several shapes. Most are `image://icon/name` URLs that Quicks
 
 [`services/Tray.qml:23-38`](../../config/quickshell/services/Tray.qml#L23-L38)
 
-[`components/AppIcon.qml`](../../config/quickshell/components/AppIcon.qml) takes that list and tries each source in turn, moving on when the `Image` reports an error. If all of them fail it shows the first letter of the app's name.
+[`components/AppIcon.qml`](../../config/quickshell/components/AppIcon.qml) takes that list and tries each source in turn, moving on when the `Image` reports an error. If all of them fail it shows the first letter of the app's name, or a Material icon when `fallbackIcon` is set, which the cursor previews use (chapter 15).
 
 [`TrayIsland.qml`](../../config/quickshell/modules/bar/TrayIsland.qml) has two `Reveal`s that swap on hover: the compact one is an `apps` icon and the number of items, and the expanded one is a row of icons. Left click calls `activate()`, middle click `secondaryActivate()`, the wheel `scroll()`, and right click opens the island's panel with that item selected. Items that set `onlyMenu` open the menu on left click too.
 

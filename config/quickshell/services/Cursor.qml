@@ -9,6 +9,7 @@ Singleton {
   id: root
 
   readonly property string kdlPath: Paths.cache + "/niri-cursor.kdl"
+  readonly property string previewDir: Paths.cache + "/cursor-previews"
   readonly property var fallbackSizes: [24, 32, 48, 64, 96]
   readonly property string theme: Settings.cursorTheme
   readonly property var themes: scanned
@@ -34,6 +35,8 @@ Singleton {
   property var scanned: []
   property bool scannedOnce: false
   property bool rescan: false
+  property int previewRevision: 0
+  property bool previewsPending: false
   property string selectAfterScan: ""
   property bool browserOpen: false
   property string folder: Paths.home
@@ -77,12 +80,25 @@ Singleton {
     return list[Math.max(0, Math.min(list.length - 1, index + Math.sign(direction)))];
   }
 
+  function renderPreviews() {
+    if (previews.running) {
+      previewsPending = true;
+      return;
+    }
+    previews.command = ["sh", Paths.scripts + "/cursor-preview.sh", previewDir].concat(themes.map(entry => entry.path).filter(path => path !== ""));
+    previews.running = true;
+  }
+
   function refresh() {
     if (scan.running) {
       rescan = true;
       return;
     }
     scan.running = true;
+  }
+
+  function previewUrl(id) {
+    return previewRevision > 0 ? `${Paths.fileUrl(`${previewDir}/${id}.png`)}?v=${previewRevision}` : "";
   }
 
   function removable(entry) {
@@ -202,11 +218,23 @@ Singleton {
       onStreamFinished: {
         root.scanned = root.parseThemes(text);
         root.scannedOnce = true;
+        root.renderPreviews();
         if (root.selectAfterScan !== "") {
           root.setTheme(root.selectAfterScan);
           root.selectAfterScan = "";
         }
       }
+    }
+  }
+
+  Process {
+    id: previews
+    onExited: {
+      root.previewRevision++;
+      if (!root.previewsPending)
+        return;
+      root.previewsPending = false;
+      root.renderPreviews();
     }
   }
 

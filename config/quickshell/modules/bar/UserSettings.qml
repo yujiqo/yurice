@@ -336,7 +336,11 @@ Column {
     MenuItem {
       x: 4
       width: parent.width - 8
-      icon: "arrow_selector_tool"
+      leading: Component {
+        CursorPreview {
+          themeId: Cursor.theme
+        }
+      }
       title: Cursor.themeName
       subtitle: Cursor.ready && !Cursor.installed ? "Not installed, using the system cursor" : "Theme"
       onClicked: {
@@ -410,7 +414,12 @@ Column {
 
               x: 4
               width: parent.width - 8
-              icon: "arrow_selector_tool"
+              leading: Component {
+                CursorPreview {
+                  themeId: themeSlot.modelData.id
+                  highlighted: themeRow.active
+                }
+              }
               title: themeSlot.modelData.name
               subtitle: themeSlot.removable ? "Added by you" : ""
               active: themeSlot.modelData.id === Cursor.theme

@@ -166,7 +166,7 @@ Keys live in plain text files in `~/.config/yurice/`, outside `custom/`, the she
 | `~/.local/state/yurice/`          | what the shell remembers: wallpaper, theme, mode, launcher history, search filters | yes, resets                      |
 | `~/.local/state/yurice/installed` | `install.sh`'s log, used by `--uninstall`                                          | **no**                           |
 | `~/.local/state/yurice/backup/`   | files `install.sh` replaced                                                        | after uninstall                  |
-| `~/.cache/yurice/`                | generated colors, thumbnails                                                       | yes, rebuilt                     |
+| `~/.cache/yurice/`                | generated colors, thumbnails, cursor previews                                      | yes, rebuilt                     |
 | `/var/lib/yurice/`                | the greeter's copy of each user's wallpaper, avatar, colors, clock and cursor      | rebuilt on login                 |
 
 `$YURICE_STATE_ROOT` overrides `/var/lib/yurice`.
