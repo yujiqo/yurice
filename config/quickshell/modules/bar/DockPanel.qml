@@ -53,9 +53,15 @@ Column {
     }
   }
 
+  Timer {
+    id: initialFocus
+    interval: 0
+    onTriggered: root.focusInitial()
+  }
+
   Component.onCompleted: {
     if (!(island?.host?.glancing ?? false))
-      Qt.callLater(focusInitial);
+      initialFocus.start();
   }
 
   Binding {

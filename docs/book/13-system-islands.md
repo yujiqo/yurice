@@ -130,7 +130,7 @@ The dock sets `holdLeaving` on its model, so an app that goes away isn't removed
           }
 ```
 
-[`modules/bar/DockPanel.qml:131-145`](../../config/quickshell/modules/bar/DockPanel.qml#L131-L145)
+[`modules/bar/DockPanel.qml:137-151`](../../config/quickshell/modules/bar/DockPanel.qml#L137-L151)
 
 The slot's width is its full width times `presence`, and the icon fades and scales from `Theme.enterScale` with it. A new app grows in from zero width and a closed one shrinks back to zero before `release()` takes its row out, so adding and removing are the same motion played in opposite directions, and the neighbours glide aside instead of jumping. `IdListModel` marks rows inserted after its first sync as `entering`. Those grow in; slots that already exist when the dock opens snap to full width, so opening the dock doesn't animate every icon. The panel adds up the slot widths and hands the sum to the island as `dockSlotsWidth`, so the island's width follows the springs too. While any slot is moving, `dockResizing` turns off the island's usual width animation, which would otherwise lag behind the springs and leave the island narrower than its icons for a moment.
 
