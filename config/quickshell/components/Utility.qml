@@ -5,7 +5,7 @@ import QtQuick
 
 Singleton {
   readonly property string defaultCursorTheme: "Oxygen_White"
-  readonly property int defaultCursorSize: 15
+  readonly property int defaultCursorSize: 24
   readonly property int minCursorSize: 8
   readonly property int maxCursorSize: 96
 

@@ -20,44 +20,63 @@ QtObject {
   function test_cursorKdl(t) {
     t.eq(Utility.cursorKdl("Adwaita", 24), 'cursor {\n  xcursor-theme "Adwaita"\n  xcursor-size 24\n}\n');
     t.eq(Utility.cursorKdl('evil"}', 24), 'cursor {\n  xcursor-theme "Oxygen_White"\n  xcursor-size 24\n}\n');
-    t.eq(Utility.cursorKdl(undefined, undefined), 'cursor {\n  xcursor-theme "Oxygen_White"\n  xcursor-size 15\n}\n');
+    t.eq(Utility.cursorKdl(undefined, undefined), 'cursor {\n  xcursor-theme "Oxygen_White"\n  xcursor-size 24\n}\n');
     t.eq(Utility.cursorKdl("Adwaita", 1), 'cursor {\n  xcursor-theme "Adwaita"\n  xcursor-size 8\n}\n');
     t.eq(Utility.cursorKdl("Adwaita", 500), 'cursor {\n  xcursor-theme "Adwaita"\n  xcursor-size 96\n}\n');
-    t.eq(Utility.cursorKdl("Adwaita", "24"), 'cursor {\n  xcursor-theme "Adwaita"\n  xcursor-size 15\n}\n');
+    t.eq(Utility.cursorKdl("Adwaita", "48"), 'cursor {\n  xcursor-theme "Adwaita"\n  xcursor-size 24\n}\n');
     t.eq(Utility.cursorKdl("Adwaita", 23.6), 'cursor {\n  xcursor-theme "Adwaita"\n  xcursor-size 24\n}\n');
   }
 
   function test_parseThemes(t) {
-    const text = "Oxygen_White\tOxygen White\tsystem\n\nmine\t\tuser\nAdwaita\tAdwaita\tsystem\nAdwaita\tCopy\tuser\nbad\"name\tBad\tsystem\n";
+    const text = "Oxygen_White\tOxygen White\tsystem\t48,24,72,24\t/icons/Oxygen_White\n\nmine\t\tuser\t\t/home/me/.icons/mine\nAdwaita\tAdwaita\tsystem\t24,x,-3,30\nAdwaita\tCopy\tuser\t96\t/elsewhere\nbad\"name\tBad\tsystem\t24\t/icons/bad\n";
     t.eq(Cursor.parseThemes(text), [
       {
         id: "Adwaita",
         name: "Adwaita",
-        system: true
+        system: true,
+        sizes: [24, 30],
+        path: ""
       },
       {
         id: "mine",
         name: "mine",
-        system: false
+        system: false,
+        sizes: [],
+        path: "/home/me/.icons/mine"
       },
       {
         id: "Oxygen_White",
         name: "Oxygen White",
-        system: true
+        system: true,
+        sizes: [24, 48, 72],
+        path: "/icons/Oxygen_White"
       }
     ]);
     t.eq(Cursor.parseThemes(""), []);
     t.eq(Cursor.parseThemes(undefined), []);
   }
 
+  function test_nearestSize(t) {
+    const oxygen = [24, 48, 72];
+    t.eq(Cursor.nearestSize(oxygen, 12), 24);
+    t.eq(Cursor.nearestSize(oxygen, 24), 24);
+    t.eq(Cursor.nearestSize(oxygen, 40), 48);
+    t.eq(Cursor.nearestSize(oxygen, 60), 48);
+    t.eq(Cursor.nearestSize(oxygen, 61), 72);
+    t.eq(Cursor.nearestSize(oxygen, 500), 72);
+    t.eq(Cursor.nearestSize([32], 8), 32);
+  }
+
   function test_nextSize(t) {
-    t.eq(Cursor.nextSize(15, 1), 18);
-    t.eq(Cursor.nextSize(15, -1), 12);
-    t.eq(Cursor.nextSize(12, -1), 12);
-    t.eq(Cursor.nextSize(48, 1), 48);
-    t.eq(Cursor.nextSize(20, 1), 24);
-    t.eq(Cursor.nextSize(20, -1), 18);
-    t.eq(Cursor.nextSize(96, -1), 48);
+    const oxygen = [24, 48, 72];
+    t.eq(Cursor.nextSize(oxygen, 24, 1), 48);
+    t.eq(Cursor.nextSize(oxygen, 48, 1), 72);
+    t.eq(Cursor.nextSize(oxygen, 72, 1), 72);
+    t.eq(Cursor.nextSize(oxygen, 48, -1), 24);
+    t.eq(Cursor.nextSize(oxygen, 24, -1), 24);
+    t.eq(Cursor.nextSize(oxygen, 12, 1), 48);
+    t.eq(Cursor.nextSize([32], 32, 1), 32);
+    t.eq(Cursor.nextSize([32], 32, -1), 32);
   }
 
   function test_setThemeRejectsUnknown(t) {

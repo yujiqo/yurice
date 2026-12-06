@@ -108,7 +108,7 @@ This is the one file the shell writes to. You normally change it through the use
 | `weatherFahrenheit`   | `false`                     | °F instead of °C                                       |
 | `syncTimeZone`        | `true`                      | Set the system time zone from the location             |
 | `cursorTheme`         | `Oxygen_White`              | Cursor theme, by its folder name in an `icons` folder  |
-| `cursorSize`          | `15`                        | Cursor size in pixels, 8 to 96                         |
+| `cursorSize`          | `24`                        | Cursor size in pixels, nearest size the theme has      |
 | `outputs`             | none                        | Monitor layout from the display settings               |
 
 Paths may start with `~`. Caffeine (`Mod+Shift+B`) pauses all four idle timers.

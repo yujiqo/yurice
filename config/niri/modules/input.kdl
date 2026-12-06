@@ -34,7 +34,7 @@ input {
 
 cursor {
   xcursor-theme "Oxygen_White"
-  xcursor-size 15
+  xcursor-size 24
 }
 
 gestures {

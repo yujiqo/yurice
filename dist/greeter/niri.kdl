@@ -12,7 +12,7 @@ overview {
 
 cursor {
   xcursor-theme "Oxygen_White"
-  xcursor-size 15
+  xcursor-size 24
 }
 
 include optional=true "/var/lib/yurice/greeter/cursor.kdl"

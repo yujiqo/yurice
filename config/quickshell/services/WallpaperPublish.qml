@@ -18,8 +18,8 @@ Singleton {
     clockSeconds: Settings.clockSeconds
   })
   readonly property string cursorJson: JSON.stringify({
-    theme: Settings.cursorTheme,
-    size: Settings.cursorSize
+    theme: Cursor.theme,
+    size: Cursor.size
   })
   property bool pending: false
 
