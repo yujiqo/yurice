@@ -6,7 +6,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ### Added
 
-- googledot is the new default cursor. pick any installed cursor theme and size under "cursor" in the user settings, and the login screen uses your cursor too. themes installed only in your home folder can't reach the login screen, so it falls back to googledot there.
+- the new default cursor is oxygen black, from kde. pick any installed cursor theme and size under "cursor" in the user settings, and the login screen uses your cursor too. themes installed only in your home folder can't reach the login screen, so it falls back to oxygen black there.
 
 ### Fixed
 

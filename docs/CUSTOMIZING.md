@@ -107,7 +107,7 @@ This is the one file the shell writes to. You normally change it through the use
 | `weatherLocation`     | auto (by IP)                | `{ "name", "latitude", "longitude" }`                  |
 | `weatherFahrenheit`   | `false`                     | °F instead of °C                                       |
 | `syncTimeZone`        | `true`                      | Set the system time zone from the location             |
-| `cursorTheme`         | `GoogleDot-Blue`            | Cursor theme, by its folder name in an `icons` folder  |
+| `cursorTheme`         | `Oxygen_Black`              | Cursor theme, by its folder name in an `icons` folder  |
 | `cursorSize`          | `15`                        | Cursor size in pixels, 8 to 96                         |
 | `outputs`             | none                        | Monitor layout from the display settings               |
 

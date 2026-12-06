@@ -22,7 +22,7 @@ self: {
     (builtins.readFile ../dist/greeter/niri.kdl));
 
   greeterSession = pkgs.writeShellScript "yurice-greeter-session" ''
-    export XCURSOR_PATH=${pkgs.google-cursor}/share/icons:/run/current-system/sw/share/icons
+    export XCURSOR_PATH=${import ./oxygen-cursors.nix pkgs}/share/icons:/run/current-system/sw/share/icons
     exec ${config.programs.niri.package}/bin/niri -c ${greeterNiriConfig} >/dev/null 2>&1
   '';
 

@@ -34,11 +34,8 @@ symbols_url='https://raw.githubusercontent.com/google/material-design-icons/10ec
 symbols_sha256=1fd72f99ec1f44ec461c74f99341c1dcfa8c140d7087a2902e747d4ee01e379b
 adw_url=https://github.com/lassekongo83/adw-gtk3/releases/download/v6.5/adw-gtk3v6.5.tar.xz
 adw_sha256=a81780fadfc432be0fc3d89c4ebb41aa28e4f032d42c36f9789c57dd10cfa41c
-googledot_base=https://github.com/ful1e5/Google_Cursor/releases/download/v2.0.0
-googledot_sha256_black=f9d84dccabfac08626a1a48cdbc4af909154988f3d66d39013a844fcafbd00e3
-googledot_sha256_blue=55cfacf39c71d4a1668c1fe6be7c1a5d138f9f68e08df0cea96af4e2422f729d
-googledot_sha256_red=2db37d92d2fd0e9b6144c6560e29f61189c4c96cefd41f2f5b1d440a1befd50d
-googledot_sha256_white=cd369380d6d597fdee01fc72981109bf61933db96efc3b27b49dc88763b3cdb0
+oxygen_url=https://download.kde.org/stable/plasma/6.8.4/oxygen-6.8.4.tar.xz
+oxygen_sha256=8648f1770dba40b48e03a3a5c6a3b18c14a981a62b67fd848bce5ea7342b463d
 
 dry=0
 packages=1
@@ -598,23 +595,22 @@ install_gtk_theme() (
 
 install_cursor_theme() (
   dir=$prefix/share/icons
-  if [ -d /usr/share/icons/GoogleDot-Blue ] || [ -d "$dir/GoogleDot-Blue" ]; then
+  if [ -d /usr/share/icons/Oxygen_Black ] || [ -d "$dir/Oxygen_Black" ]; then
     exit 0
   fi
-  say "installing the GoogleDot cursor theme"
+  say "installing the Oxygen cursor themes"
   if [ "$dry" = 1 ]; then
-    printf '  + fetch %s/GoogleDot-{Black,Blue,Red,White}.tar.gz into %s\n' "$googledot_base" "$dir"
+    printf '  + fetch %s (sha256 %s) into %s\n' "$oxygen_url" "$oxygen_sha256" "$dir"
     exit 0
   fi
   work=$(mktemp -d)
   trap 'rm -rf "$work"' EXIT
+  fetch "$oxygen_url" "$oxygen_sha256" "$work/oxygen.tar.xz"
+  tar -xJf "$work/oxygen.tar.xz" -C "$work" --strip-components=2 --wildcards '*/cursors/Oxygen_*'
   sudo install -d "$dir"
-  for pair in "Black $googledot_sha256_black" "Blue $googledot_sha256_blue" "Red $googledot_sha256_red" "White $googledot_sha256_white"; do
-    name=GoogleDot-${pair%% *}
-    sha=${pair#* }
-    fetch "$googledot_base/$name.tar.gz" "$sha" "$work/$name.tar.gz"
-    sudo tar -xzf "$work/$name.tar.gz" -C "$dir"
-    record "system $dir/$name"
+  for theme in "$work"/Oxygen_*; do
+    sudo cp -r "$theme" "$dir/"
+    record "system $dir/${theme##*/}"
   done
 )
 
@@ -646,6 +642,7 @@ install_debian_desktop_extras() {
   install_font "Agave Nerd Font" "$agave_url" "$agave_sha256"
   install_font "Material Symbols Sharp" "$symbols_url" "$symbols_sha256"
   install_gtk_theme
+  install_cursor_theme
 }
 
 install_debian_terminal_extras() {
@@ -915,7 +912,6 @@ main() {
     has terminal && install_debian_terminal_extras
   fi
   has desktop && install_upscaler
-  has desktop && install_cursor_theme
   has desktop && install_desktop
   has terminal && install_terminal
   has greeter && install_greeter

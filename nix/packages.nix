@@ -19,7 +19,7 @@
       ffmpegthumbnailer
       adw-gtk3
       adwaita-icon-theme
-      google-cursor
+      (import ./oxygen-cursors.nix pkgs)
       material-symbols
       nerd-fonts.agave
     ];

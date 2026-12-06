@@ -33,7 +33,7 @@ input {
 }
 
 cursor {
-  xcursor-theme "GoogleDot-Blue"
+  xcursor-theme "Oxygen_Black"
   xcursor-size 15
 }
 

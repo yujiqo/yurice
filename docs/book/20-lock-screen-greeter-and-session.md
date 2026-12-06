@@ -224,7 +224,7 @@ layout {
 }
 ...
 cursor {
-  xcursor-theme "GoogleDot-Blue"
+  xcursor-theme "Oxygen_Black"
   xcursor-size 15
 }
 
@@ -276,7 +276,7 @@ Real users have ids from 1000 up and a real login shell. System accounts are ski
 
 Each user's look comes from the files their own session published (chapter 17): `/var/lib/yurice/users/<name>/wallpaper.jpg`, `avatar.jpg`, `colors.json`, `clock.json` and `cursor.json`. The greeter points `Theme.paletteFile` at that `colors.json`, so the login screen is in your colors, and switching users switches the whole palette. `clock.json` holds your `clock24h` and `clockSeconds` settings, because the greeter runs as its own user and can't read your `settings.json`. Without it, the clock is 24 hour.
 
-`cursor.json` holds your cursor theme and size. The greeter turns it into a `cursor {}` block with `Utility.cursorKdl` and writes it to `/var/lib/yurice/greeter/cursor.kdl`, which the greeter user owns and the greeter's niri config includes. niri reloads included files when they change, so the pointer switches along with the user. A user without `cursor.json` gets GoogleDot-Blue at 15 pixels. The greeter can only use themes installed for the whole system, so a theme in your own `~/.local/share/icons` falls back to the default here.
+`cursor.json` holds your cursor theme and size. The greeter turns it into a `cursor {}` block with `Utility.cursorKdl` and writes it to `/var/lib/yurice/greeter/cursor.kdl`, which the greeter user owns and the greeter's niri config includes. niri reloads included files when they change, so the pointer switches along with the user. A user without `cursor.json` gets Oxygen_Black at 15 pixels. The greeter can only use themes installed for the whole system, so a theme in your own `~/.local/share/icons` falls back to the default here.
 
 ### Talking to greetd
 
