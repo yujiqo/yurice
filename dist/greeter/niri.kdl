@@ -11,7 +11,7 @@ overview {
 }
 
 cursor {
-  xcursor-theme "Oxygen_Black"
+  xcursor-theme "Oxygen_White"
   xcursor-size 15
 }
 

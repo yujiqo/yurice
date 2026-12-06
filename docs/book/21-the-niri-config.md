@@ -46,11 +46,11 @@ Focus follows the mouse, but never scrolls the view to do it. In a scrolling lay
 
 `mod-key` is what `Mod` means in every bind. It's set explicitly because niri uses `Alt` as `Mod` when it runs nested inside another compositor, and yurice's binds are written for `Super`.
 
-The `cursor` block sets the default pointer, Oxygen_Black at 15 pixels:
+The `cursor` block sets the default pointer, Oxygen_White at 15 pixels:
 
 ```kdl
 cursor {
-  xcursor-theme "Oxygen_Black"
+  xcursor-theme "Oxygen_White"
   xcursor-size 15
 }
 ```

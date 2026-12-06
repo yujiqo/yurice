@@ -52,7 +52,7 @@ and the external things:
 - wallpapers: your library, wallhaven search, ai upscaling
 - danbooru art search with tag suggestions
 - light/dark theme, manual or on a schedule.
-- your user profile: system info and settings, including your cursor theme and size (oxygen black by default, the login screen uses it too)
+- your user profile: system info and settings, including your cursor theme and size (oxygen white by default, the login screen uses it too)
 
 any island can be hidden if you don't need it.
 

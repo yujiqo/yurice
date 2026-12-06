@@ -5,7 +5,7 @@ import qs.services
 
 QtObject {
   function test_validCursorTheme(t) {
-    t.ok(Utility.validCursorTheme("Oxygen_Black"));
+    t.ok(Utility.validCursorTheme("Oxygen_White"));
     t.ok(Utility.validCursorTheme("Bibata Modern Ice"));
     t.ok(!Utility.validCursorTheme(""));
     t.ok(!Utility.validCursorTheme(" padded "));
@@ -19,8 +19,8 @@ QtObject {
 
   function test_cursorKdl(t) {
     t.eq(Utility.cursorKdl("Adwaita", 24), 'cursor {\n  xcursor-theme "Adwaita"\n  xcursor-size 24\n}\n');
-    t.eq(Utility.cursorKdl('evil"}', 24), 'cursor {\n  xcursor-theme "Oxygen_Black"\n  xcursor-size 24\n}\n');
-    t.eq(Utility.cursorKdl(undefined, undefined), 'cursor {\n  xcursor-theme "Oxygen_Black"\n  xcursor-size 15\n}\n');
+    t.eq(Utility.cursorKdl('evil"}', 24), 'cursor {\n  xcursor-theme "Oxygen_White"\n  xcursor-size 24\n}\n');
+    t.eq(Utility.cursorKdl(undefined, undefined), 'cursor {\n  xcursor-theme "Oxygen_White"\n  xcursor-size 15\n}\n');
     t.eq(Utility.cursorKdl("Adwaita", 1), 'cursor {\n  xcursor-theme "Adwaita"\n  xcursor-size 8\n}\n');
     t.eq(Utility.cursorKdl("Adwaita", 500), 'cursor {\n  xcursor-theme "Adwaita"\n  xcursor-size 96\n}\n');
     t.eq(Utility.cursorKdl("Adwaita", "24"), 'cursor {\n  xcursor-theme "Adwaita"\n  xcursor-size 15\n}\n');
@@ -28,7 +28,7 @@ QtObject {
   }
 
   function test_parseThemes(t) {
-    const text = "Oxygen_Black\tOxygen Black\tsystem\n\nmine\t\tuser\nAdwaita\tAdwaita\tsystem\nAdwaita\tCopy\tuser\nbad\"name\tBad\tsystem\n";
+    const text = "Oxygen_White\tOxygen White\tsystem\n\nmine\t\tuser\nAdwaita\tAdwaita\tsystem\nAdwaita\tCopy\tuser\nbad\"name\tBad\tsystem\n";
     t.eq(Cursor.parseThemes(text), [
       {
         id: "Adwaita",
@@ -41,8 +41,8 @@ QtObject {
         system: false
       },
       {
-        id: "Oxygen_Black",
-        name: "Oxygen Black",
+        id: "Oxygen_White",
+        name: "Oxygen White",
         system: true
       }
     ]);
