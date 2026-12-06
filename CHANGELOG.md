@@ -4,6 +4,10 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ## [Unreleased]
 
+### Fixed
+
+- the dock no longer wraps its last icon onto a second row when you have a lot of apps. once the dock reaches its widest, the icons shrink so they all fit on one row.
+
 ## [1.3.0] - 2026-12-04
 
 ### Added

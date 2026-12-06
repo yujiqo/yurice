@@ -21,7 +21,10 @@ Column {
   spacing: 2
   bottomPadding: 4
 
-  property real slotsWidth: 0
+  property real naturalSlotsWidth: 0
+  readonly property real maxContentWidth: Theme.dockMaxWidth - Theme.panelPadding * 2
+  readonly property real iconScale: naturalSlotsWidth > Theme.dockGap ? Math.min(1, maxContentWidth / (naturalSlotsWidth - Theme.dockGap)) : 1
+  readonly property real slotsWidth: naturalSlotsWidth > 0 ? (naturalSlotsWidth - Theme.dockGap) * iconScale + Theme.dockGap : 0
   property int movingSlots: 0
 
   function focusInitial() {
@@ -34,8 +37,8 @@ Column {
   function measureSlots() {
     let total = 0;
     for (let i = 0; i < repeater.count; i++)
-      total += repeater.itemAt(i)?.width ?? 0;
-    slotsWidth = total;
+      total += repeater.itemAt(i)?.naturalWidth ?? 0;
+    naturalSlotsWidth = total;
   }
 
   function finish() {
@@ -82,14 +85,12 @@ Column {
 
   Item {
     width: parent.width
-    height: flow.height - Theme.dockGap
+    height: Theme.dockCell * root.iconScale
     visible: appIds.model.count > 0
 
-    Flow {
-      id: flow
-      y: -Theme.dockGap / 2
+    Row {
+      y: -Theme.dockGap * root.iconScale / 2
       anchors.horizontalCenter: parent.horizontalCenter
-      width: Math.min(Theme.dockMaxWidth - Theme.panelPadding * 2 + Theme.dockGap, root.slotsWidth + 0.5)
 
       Repeater {
         id: repeater
@@ -111,14 +112,16 @@ Column {
           readonly property real fullWidth: Theme.dockCell + Theme.dockGap + (firstRunning ? Theme.dockGap + 1 : 0)
           property alias button: button
 
-          width: fullWidth * presence.progress
-          height: Theme.dockCell + Theme.dockGap
+          readonly property real naturalWidth: fullWidth * presence.progress
+
+          width: naturalWidth * root.iconScale
+          height: (Theme.dockCell + Theme.dockGap) * root.iconScale
 
           onLiveAppChanged: {
             if (liveApp)
               keptApp = liveApp;
           }
-          onWidthChanged: root.measureSlots()
+          onNaturalWidthChanged: root.measureSlots()
           Component.onCompleted: keptApp = liveApp
           Component.onDestruction: {
             if (presence.running)
@@ -145,7 +148,7 @@ Column {
             anchors.centerIn: parent
             spacing: Theme.dockGap
             opacity: presence.progress
-            scale: Theme.enterScale + (1 - Theme.enterScale) * presence.progress
+            scale: (Theme.enterScale + (1 - Theme.enterScale) * presence.progress) * root.iconScale
 
             Rectangle {
               visible: slot.firstRunning
