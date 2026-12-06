@@ -169,12 +169,12 @@ Deleting a wallpaper from the library moves it to the trash with [`scripts/trash
 The login screen runs before you've logged in, as a different user, and can't read your home folder. [`services/WallpaperPublish.qml`](../../config/quickshell/services/WallpaperPublish.qml) copies what it needs to `/var/lib/yurice/users/$USER/`, a folder the installer creates for you, readable by everyone and writable by you:
 
 ```qml
-    publisher.command = ["sh", Paths.scripts + "/publish-wallpaper.sh", Wallpapers.current, avatar, Theme.paletteFile, `${size.width}x${size.height}`, cacheFile, publishDir, clockJson, cursorJson];
+    publisher.command = ["sh", Paths.scripts + "/publish-wallpaper.sh", Wallpapers.current, avatar, Theme.paletteFile, `${size.width}x${size.height}`, cacheFile, publishDir, clockJson, cursorJson, cursorSource];
 ```
 
-[`services/WallpaperPublish.qml:37`](../../config/quickshell/services/WallpaperPublish.qml#L37)
+[`services/WallpaperPublish.qml:38`](../../config/quickshell/services/WallpaperPublish.qml#L38)
 
-[`scripts/publish-wallpaper.sh`](../../config/quickshell/scripts/publish-wallpaper.sh) resizes the wallpaper to your screen size, saves that as `~/.cache/yurice/wallpaper-cache.jpg`, and copies it, a 256 pixel avatar, `colors.json`, `clock.json` (your 12 or 24 hour and seconds settings) and `cursor.json` (your cursor theme and size) into the shared folder. Each file is written under a temporary name and then renamed, so the greeter never reads half a file.
+[`scripts/publish-wallpaper.sh`](../../config/quickshell/scripts/publish-wallpaper.sh) resizes the wallpaper to your screen size, saves that as `~/.cache/yurice/wallpaper-cache.jpg`, and copies it, a 256 pixel avatar, `colors.json`, `clock.json` (your 12 or 24 hour and seconds settings) and `cursor.json` (your cursor theme and size) into the shared folder. When your cursor theme isn't the default and doesn't live in a system icons folder, `Cursor.greeterSource` is its folder, and the script also copies it to `icons/<name>` there. A `.source` file next to it records the folder and its modification time, so later runs skip the copy unless the theme changed. A system theme removes the `icons` folder again. Each file is written under a temporary name and then renamed, so the greeter never reads half a file.
 
 It runs one second after the last change to the wallpaper, the avatar, the colors, the clock settings or the cursor, so a burst of changes publishes once. The resized cache is reused by the wallpaper windows and the session intro, since a JPEG at screen size loads much faster than the original. A path file next to it remembers which wallpaper it was made from, so it's only rebuilt when the wallpaper changes.
 

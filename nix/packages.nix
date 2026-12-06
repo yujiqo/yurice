@@ -20,6 +20,7 @@
       adw-gtk3
       adwaita-icon-theme
       (import ./oxygen-cursors.nix pkgs)
+      unzip
       material-symbols
       nerd-fonts.agave
     ];

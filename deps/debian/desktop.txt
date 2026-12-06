@@ -37,6 +37,7 @@ ffmpegthumbnailer
 gstreamer1.0-libav
 cmark-gfm
 adwaita-icon-theme
+unzip
 xdg-desktop-portal-gnome
 xdg-desktop-portal-gtk
 glib-networking

@@ -6,8 +6,8 @@ Rectangle {
   id: root
 
   property string icon: ""
-  property color iconColor: Theme.textVariant
   property bool onAccent: false
+  property color iconColor: onAccent ? Theme.textOnPrimary : Theme.textVariant
   signal clicked
 
   activeFocusOnTab: true

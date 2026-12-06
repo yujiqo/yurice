@@ -8,11 +8,11 @@ Item {
   id: root
 
   property bool settingsOpen: false
-  readonly property bool keepOpen: AvatarEditor.active || Displays.editing || Displays.confirming
-  readonly property string view: AvatarEditor.active ? "avatar" : Displays.editing ? "displays" : "main"
+  readonly property bool keepOpen: AvatarEditor.active || Cursor.browsing || Displays.editing || Displays.confirming
+  readonly property string view: AvatarEditor.active ? "avatar" : Cursor.browsing ? "cursor" : Displays.editing ? "displays" : "main"
   readonly property real maxHeight: Theme.userPanelMaxHeight - Theme.pillHeight - Theme.panelPadding * 2
 
-  implicitHeight: transition.shown === "avatar" ? picker.implicitHeight : transition.shown === "displays" ? displays.implicitHeight : flick.height
+  implicitHeight: transition.shown === "avatar" ? picker.implicitHeight : transition.shown === "cursor" ? cursorBrowser.implicitHeight : transition.shown === "displays" ? displays.implicitHeight : flick.height
 
   Component.onCompleted: {
     SystemInfo.refresh();
@@ -20,6 +20,7 @@ Item {
   }
   Component.onDestruction: {
     AvatarEditor.close();
+    Cursor.closeBrowser();
     Displays.views--;
     Displays.detach();
   }
@@ -27,7 +28,7 @@ Item {
   TabTransition {
     id: transition
     current: root.view
-    order: ["main", "displays", "avatar"]
+    order: ["main", "displays", "cursor", "avatar"]
   }
 
   DisplaysView {
@@ -44,6 +45,16 @@ Item {
     id: picker
     width: parent.width
     visible: transition.shown === "avatar"
+    opacity: transition.fade
+    transform: Translate {
+      x: transition.slide
+    }
+  }
+
+  CursorBrowser {
+    id: cursorBrowser
+    width: parent.width
+    visible: transition.shown === "cursor"
     opacity: transition.fade
     transform: Translate {
       x: transition.slide

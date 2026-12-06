@@ -117,6 +117,16 @@ Island ids for `hiddenIslands`: `media`, `theme`, `wallpapers`, `danbooru`, `wee
 
 Display changes apply right away with a countdown, and go back to the old layout unless you press keep. When you keep a layout, the shell saves it to `outputs` and writes `custom/niri/outputs.kdl`, so niri uses it from the next login on. If you'd rather write output config by hand, put it in `custom/niri/config.kdl` and leave the display settings alone, otherwise the two will fight.
 
+## Cursors
+
+The default cursor is Oxygen White at 24 pixels. Pick another theme and size under Cursor in the user settings. The size row only offers the sizes the theme ships, because niri draws Xcursor themes at fixed sizes.
+
+To add a theme, download it (most come as a `.tar.xz`, `.tar.gz` or `.zip` from GitHub or gnome-look), then choose "Add a cursor theme" in the Cursor list and pick the archive, or a folder that has the theme inside. It's installed to `~/.local/share/icons/<name>` and selected. Themes you added have a rename button, which renames the theme's folder and its `index.theme`, and a remove button, which moves them to the trash. Rename themes that came with a generic folder name, since installing another theme with the same folder name replaces it.
+
+To install one by hand, put the theme folder, the one that contains `cursors/` and usually `index.theme`, in `~/.local/share/icons/`. Reopen the Cursor list to see it. Themes from your package manager show up too, but can't be removed from the settings.
+
+The login screen uses the cursor of whoever is selected. A theme from your home folder is copied to `/var/lib/yurice/users/$USER/icons/` so the login screen can read it. niri changes its own pointer right away, but apps started before the change keep the old cursor until you restart them.
+
 ## The two modes
 
 Mode settings live in the shell's state, not in `settings.json`, and you change them in the mode panel (`Mod+Z`):
@@ -157,7 +167,7 @@ Keys live in plain text files in `~/.config/yurice/`, outside `custom/`, the she
 | `~/.local/state/yurice/installed` | `install.sh`'s log, used by `--uninstall`                                          | **no**                           |
 | `~/.local/state/yurice/backup/`   | files `install.sh` replaced                                                        | after uninstall                  |
 | `~/.cache/yurice/`                | generated colors, thumbnails                                                       | yes, rebuilt                     |
-| `/var/lib/yurice/`                | the greeter's copy of each user's wallpaper, avatar, colors and clock format       | rebuilt on login                 |
+| `/var/lib/yurice/`                | the greeter's copy of each user's wallpaper, avatar, colors, clock and cursor      | rebuilt on login                 |
 
 `$YURICE_STATE_ROOT` overrides `/var/lib/yurice`.
 

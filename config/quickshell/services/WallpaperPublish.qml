@@ -21,6 +21,7 @@ Singleton {
     theme: Cursor.theme,
     size: Cursor.size
   })
+  readonly property string cursorSource: Cursor.greeterSource
   property bool pending: false
 
   function schedule() {
@@ -34,7 +35,7 @@ Singleton {
       return;
     }
     const size = Wallpapers.screenSize;
-    publisher.command = ["sh", Paths.scripts + "/publish-wallpaper.sh", Wallpapers.current, avatar, Theme.paletteFile, `${size.width}x${size.height}`, cacheFile, publishDir, clockJson, cursorJson];
+    publisher.command = ["sh", Paths.scripts + "/publish-wallpaper.sh", Wallpapers.current, avatar, Theme.paletteFile, `${size.width}x${size.height}`, cacheFile, publishDir, clockJson, cursorJson, cursorSource];
     publisher.running = true;
   }
 
@@ -64,6 +65,7 @@ Singleton {
   onAvatarChanged: schedule()
   onClockJsonChanged: schedule()
   onCursorJsonChanged: schedule()
+  onCursorSourceChanged: schedule()
 
   Timer {
     id: debounce

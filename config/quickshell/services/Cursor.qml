@@ -21,9 +21,28 @@ Singleton {
   readonly property bool canShrink: sizes.indexOf(size) > 0
   readonly property bool canGrow: sizes.indexOf(size) < sizes.length - 1
   readonly property string kdl: Utility.cursorKdl(theme, size)
+  readonly property string userIcons: (Quickshell.env("XDG_DATA_HOME") || Paths.home + "/.local/share") + "/icons"
+  readonly property var sharedIconDirs: ["/usr/share/icons/", "/usr/local/share/icons/", "/run/current-system/sw/share/icons/"]
+  readonly property string greeterSource: current !== null && theme !== Utility.defaultCursorTheme && !sharedIconDirs.some(dir => current.path.startsWith(dir)) ? current.path : ""
+  readonly property bool browsing: browserOpen
+  readonly property string browseFolder: folder
+  readonly property bool installing: installer.running
+  readonly property string installError: lastError
+  readonly property bool renaming: renamer.running
+  readonly property string renameError: lastRenameError
 
   property var scanned: []
   property bool scannedOnce: false
+  property bool rescan: false
+  property string selectAfterScan: ""
+  property bool browserOpen: false
+  property string folder: Paths.home
+  property bool folderChosen: false
+  property string lastError: ""
+  property string lastRenameError: ""
+  property var pendingRename: null
+
+  signal renamed(string from, string to)
 
   function parseThemes(text) {
     const seen = {};
@@ -59,7 +78,87 @@ Singleton {
   }
 
   function refresh() {
+    if (scan.running) {
+      rescan = true;
+      return;
+    }
     scan.running = true;
+  }
+
+  function removable(entry) {
+    const path = entry?.path ?? "";
+    return path.startsWith(userIcons + "/") || path.startsWith(Paths.home + "/.icons/");
+  }
+
+  function openBrowser() {
+    lastError = "";
+    browserOpen = true;
+    if (!folderChosen)
+      downloads.running = true;
+  }
+
+  function closeBrowser() {
+    browserOpen = false;
+    lastError = "";
+  }
+
+  function navigate(path) {
+    folderChosen = true;
+    folder = path.length > 1 ? path.replace(/\/+$/, "") : path;
+    lastError = "";
+  }
+
+  function install(path) {
+    if (installer.running)
+      return;
+    lastError = "";
+    installer.command = ["sh", Paths.scripts + "/install-cursor.sh", path, userIcons];
+    installer.running = true;
+  }
+
+  function renameProblem(id, name) {
+    const value = (name ?? "").trim();
+    if (value === "")
+      return "Enter a name";
+    if (!Utility.validCursorTheme(value))
+      return "Names can't contain quotes, slashes or backslashes";
+    if (value !== id && themes.some(item => item.id === value))
+      return "Another theme already has this name";
+    return "";
+  }
+
+  function clearRenameError() {
+    lastRenameError = "";
+  }
+
+  function rename(id, name) {
+    const entry = themes.find(item => item.id === id);
+    const value = (name ?? "").trim();
+    if (!removable(entry) || renamer.running)
+      return;
+    lastRenameError = renameProblem(id, value);
+    if (lastRenameError !== "")
+      return;
+    if (value === id) {
+      renamed(id, id);
+      return;
+    }
+    pendingRename = {
+      from: id,
+      to: value
+    };
+    renamer.command = ["sh", Paths.scripts + "/rename-cursor.sh", entry.path, value];
+    renamer.running = true;
+  }
+
+  function remove(id) {
+    const entry = themes.find(item => item.id === id);
+    if (!removable(entry) || remover.running)
+      return;
+    if (id === theme)
+      Settings.set("cursorTheme", undefined);
+    remover.command = ["sh", Paths.scripts + "/trash.sh", entry.path, entry.path];
+    remover.running = true;
   }
 
   function setTheme(id) {
@@ -82,7 +181,7 @@ Singleton {
     if (!ready)
       return;
     writeKdl();
-    Quickshell.execDetached(["dconf", "write", "/org/gnome/desktop/interface/cursor-theme", `'${theme}'`]);
+    Quickshell.execDetached(["dconf", "write", "/org/gnome/desktop/interface/cursor-theme", `'${theme.replace(/'/g, "\\'")}'`]);
     Quickshell.execDetached(["dconf", "write", "/org/gnome/desktop/interface/cursor-size", String(size)]);
   }
 
@@ -93,12 +192,68 @@ Singleton {
   Process {
     id: scan
     command: ["sh", Paths.scripts + "/cursor-themes.sh"]
+    onExited: {
+      if (!root.rescan)
+        return;
+      root.rescan = false;
+      running = true;
+    }
     stdout: StdioCollector {
       onStreamFinished: {
         root.scanned = root.parseThemes(text);
         root.scannedOnce = true;
+        if (root.selectAfterScan !== "") {
+          root.setTheme(root.selectAfterScan);
+          root.selectAfterScan = "";
+        }
       }
     }
+  }
+
+  Process {
+    id: downloads
+    command: ["test", "-d", Paths.home + "/Downloads"]
+    onExited: code => {
+      if (!root.folderChosen)
+        root.folder = code === 0 ? Paths.home + "/Downloads" : Paths.home;
+    }
+  }
+
+  Process {
+    id: installer
+    stdout: StdioCollector {
+      id: installOutput
+    }
+    onExited: code => {
+      if (code !== 0) {
+        root.lastError = code === 3 ? "No cursor theme found here" : "Couldn't unpack this";
+        return;
+      }
+      root.selectAfterScan = installOutput.text.split("\n").find(line => line !== "") ?? "";
+      root.closeBrowser();
+      root.refresh();
+    }
+  }
+
+  Process {
+    id: renamer
+    onExited: code => {
+      const rename = root.pendingRename;
+      root.pendingRename = null;
+      if (code !== 0) {
+        root.lastRenameError = code === 3 ? "Another theme already has this name" : "Couldn't rename this theme";
+        return;
+      }
+      if (rename.from === root.theme)
+        root.selectAfterScan = rename.to;
+      root.renamed(rename.from, rename.to);
+      root.refresh();
+    }
+  }
+
+  Process {
+    id: remover
+    onExited: root.refresh()
   }
 
   FileView {

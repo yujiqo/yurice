@@ -21,6 +21,7 @@ Singleton {
   property string error: ""
   property string pendingPassword: ""
   property bool passwordSent: false
+  property bool cursorPending: false
   property int selected: Math.max(0, users.indexOf(lastUser.text().trim()))
   property var readySurfaces: ({})
   property int pendingSwitch: 0
@@ -48,8 +49,12 @@ Singleton {
   onCursorKdlChanged: Qt.callLater(writeCursor)
 
   function writeCursor() {
-    if (greeterCursor.text() !== cursorKdl)
-      greeterCursor.setText(cursorKdl);
+    if (cursorLinker.running) {
+      cursorPending = true;
+      return;
+    }
+    cursorLinker.command = ["sh", Paths.scripts + "/greeter-cursor.sh", `${userDir}/icons`, `${Paths.shared}/greeter/icons`];
+    cursorLinker.running = true;
   }
 
   function parseJson(text) {
@@ -61,7 +66,10 @@ Singleton {
     }
   }
 
-  onUserDirChanged: Theme.paletteFile = `${userDir}/colors.json`
+  onUserDirChanged: {
+    Theme.paletteFile = `${userDir}/colors.json`;
+    Qt.callLater(writeCursor);
+  }
   Component.onCompleted: {
     Theme.paletteFile = `${userDir}/colors.json`;
     readyTimeout.start();
@@ -223,6 +231,19 @@ Singleton {
     path: root.userName === "" ? "" : `${root.userDir}/cursor.json`
     blockLoading: true
     printErrors: false
+  }
+
+  Process {
+    id: cursorLinker
+    onExited: {
+      if (root.cursorPending) {
+        root.cursorPending = false;
+        root.writeCursor();
+        return;
+      }
+      if (greeterCursor.text() !== root.cursorKdl)
+        greeterCursor.setText(root.cursorKdl);
+    }
   }
 
   FileView {

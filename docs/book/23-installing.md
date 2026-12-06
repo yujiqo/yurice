@@ -33,7 +33,7 @@ main() {
 }
 ```
 
-[`install.sh:898-924`](../../install.sh#L898-L924)
+[`install.sh:899-925`](../../install.sh#L899-L925)
 
 ### Components
 
@@ -165,7 +165,7 @@ Every command that changes something goes through `run`, which prints the comman
 
 ### The greeter
 
-`install_greeter` copies the quickshell folder to `/usr/local/share/yurice`, since the greeter user can't read your home. It writes the greeter's niri config and start scripts to `/etc/yurice/`, creates `/var/lib/yurice/users/$USER` for the files your session publishes (chapter 17), and backs up your existing `/etc/greetd/config.toml` before replacing it. If another display manager is enabled, it asks before disabling it, and records which one it was. Chapter 20 covers how the greeter runs.
+`install_greeter` copies the quickshell folder to `/usr/local/share/yurice`, since the greeter user can't read your home. It writes the greeter's niri config and start scripts to `/etc/yurice/` (the session script also sets `XCURSOR_PATH`, chapter 20), creates `/var/lib/yurice/users/$USER` for the files your session publishes (chapter 17), and backs up your existing `/etc/greetd/config.toml` before replacing it. If another display manager is enabled, it asks before disabling it, and records which one it was. Chapter 20 covers how the greeter runs.
 
 The greeter is a copy, not a link, so after `git pull` you re-run `./install.sh greeter` to update it.
 
@@ -191,7 +191,7 @@ The greeter is a copy, not a link, so after `git pull` you re-run `./install.sh 
     esac
 ```
 
-[`install.sh:871-885`](../../install.sh#L871-L885)
+[`install.sh:872-886`](../../install.sh#L872-L886)
 
 Links are removed only if they're still links, and the newest backup of each is moved back. Your old greetd config and your old display manager come back. Packages stay installed, since other programs may need them, and the backups folder is kept in case you want something from it. Your `custom/` folder, state and wallpapers aren't in the manifest, so they're never touched.
 
@@ -212,7 +212,7 @@ The split follows what needs root. The NixOS module handles the system: niri, Pi
 
 [`nix/nixos.nix`](../../nix/nixos.nix) has `programs.yurice.enable` and a `greeter` group. Most services are set with `lib.mkDefault`, so your own config wins when you set them differently.
 
-The greeter on NixOS is built entirely in Nix: the quickshell folder is copied into the store, and the start script and niri config are generated from the same templates in [`dist/greeter/`](../../dist/greeter) with their placeholders filled by `builtins.replaceStrings`. greetd runs the result. Cursor themes from home-manager live in each user's profile, which the greeter can't see, so the session script sets `XCURSOR_PATH` to [`nix/oxygen-cursors.nix`](../../nix/oxygen-cursors.nix), a small package that unpacks just the cursors from the `kdePackages.oxygen` source instead of building the whole Oxygen style, and `/run/current-system/sw/share/icons` before starting niri. `greeter.niriExtraConfig` is pasted into the greeter's niri config, which is the place for an `output` block when the login screen comes up at the wrong scale. The `/var/lib/yurice/users/<name>` folders are created for every normal user with `systemd.tmpfiles`.
+The greeter on NixOS is built entirely in Nix: the quickshell folder is copied into the store, and the start script and niri config are generated from the same templates in [`dist/greeter/`](../../dist/greeter) with their placeholders filled by `builtins.replaceStrings`. greetd runs the result. Cursor themes from home-manager live in each user's profile, which the greeter can't see, so the session script sets `XCURSOR_PATH` to `/var/lib/yurice/greeter/icons` (themes users added themselves, chapter 20), [`nix/oxygen-cursors.nix`](../../nix/oxygen-cursors.nix), a small package that unpacks just the cursors from the `kdePackages.oxygen` source instead of building the whole Oxygen style, and `/run/current-system/sw/share/icons` before starting niri. `greeter.niriExtraConfig` is pasted into the greeter's niri config, which is the place for an `output` block when the login screen comes up at the wrong scale. The `/var/lib/yurice/users/<name>` folders are created for every normal user with `systemd.tmpfiles`.
 
 ### The home-manager module
 

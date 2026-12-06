@@ -35,7 +35,7 @@ scan() {
       theme=${theme%/}
       [ -d "$theme/cursors" ] || continue
       id=${theme##*/}
-      name=$(sed -n 's/^Name[[:space:]]*=[[:space:]]*//p' "$theme/index.theme" 2>/dev/null | head -n 1 | tr -d '\t\r')
+      name=$(sed -n 's/^[[:space:]]*Name[[:space:]]*=[[:space:]]*//p' "$theme/index.theme" 2>/dev/null | head -n 1 | tr -d '\t\r')
       printf '%s\t%s\t%s\t%s\t%s\n' "$id" "${name:-$id}" "$scope" "$(sizes "$theme")" "$theme"
     done
   done

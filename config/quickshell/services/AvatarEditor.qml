@@ -42,11 +42,6 @@ Singleton {
     folder = path.length > 1 ? path.replace(/\/+$/, "") : path;
   }
 
-  function parentFolder() {
-    const index = folder.lastIndexOf("/");
-    navigate(index <= 0 ? "/" : folder.slice(0, index));
-  }
-
   function save(left, top, side) {
     if (saving || file === "")
       return;

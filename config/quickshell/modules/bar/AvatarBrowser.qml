@@ -12,40 +12,9 @@ Column {
 
   spacing: 8
 
-  Row {
-    width: parent.width
-    spacing: 4
-
-    IconButton {
-      anchors.verticalCenter: parent.verticalCenter
-      icon: "arrow_upward"
-      opacity: AvatarEditor.folder !== "/" ? 1 : 0.4
-      onClicked: AvatarEditor.parentFolder()
-    }
-
-    IconButton {
-      anchors.verticalCenter: parent.verticalCenter
-      icon: "home"
-      onClicked: AvatarEditor.navigate(Paths.home)
-    }
-
-    TextField {
-      width: parent.width - 72
-      implicitHeight: 40
-      leadingIcon: "folder"
-      escapeLeaves: true
-      text: Paths.display(AvatarEditor.folder)
-      onAccepted: text => {
-        const value = text.trim();
-        if (value.startsWith("/") || value.startsWith("~"))
-          AvatarEditor.navigate(Paths.expand(value));
-        blur();
-      }
-      onInputActiveFocusChanged: {
-        if (!inputActiveFocus)
-          text = Qt.binding(() => Paths.display(AvatarEditor.folder));
-      }
-    }
+  FolderBar {
+    folder: AvatarEditor.folder
+    onNavigate: path => AvatarEditor.navigate(path)
   }
 
   TabTransition {

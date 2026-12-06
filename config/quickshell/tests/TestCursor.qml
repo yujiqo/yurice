@@ -79,6 +79,49 @@ QtObject {
     t.eq(Cursor.nextSize([32], 32, -1), 32);
   }
 
+  function test_removable(t) {
+    t.ok(Cursor.removable({
+      path: Cursor.userIcons + "/Bibata"
+    }));
+    t.ok(Cursor.removable({
+      path: Paths.home + "/.icons/Bibata"
+    }));
+    t.ok(!Cursor.removable({
+      path: "/usr/share/icons/Adwaita"
+    }));
+    t.ok(!Cursor.removable({
+      path: Paths.home + "/.nix-profile/share/icons/Oxygen_White"
+    }));
+    t.ok(!Cursor.removable({
+      path: Cursor.userIcons
+    }));
+    t.ok(!Cursor.removable(null));
+  }
+
+  function test_removeIgnoresSystemThemes(t) {
+    const before = Settings.values.cursorTheme;
+    Cursor.remove("definitely-not-installed");
+    t.eq(Settings.values.cursorTheme, before);
+  }
+
+  function test_renameProblem(t) {
+    t.eq(Cursor.renameProblem("Linux", ""), "Enter a name");
+    t.eq(Cursor.renameProblem("Linux", "   "), "Enter a name");
+    t.eq(Cursor.renameProblem("Linux", "Reimu"), "");
+    t.eq(Cursor.renameProblem("Linux", "  Reimu Hakurei  "), "");
+    t.eq(Cursor.renameProblem("Linux", "Linux"), "");
+    t.eq(Cursor.renameProblem("Linux", "a/b"), "Names can't contain quotes, slashes or backslashes");
+    t.eq(Cursor.renameProblem("Linux", 'say "hi"'), "Names can't contain quotes, slashes or backslashes");
+    t.eq(Cursor.renameProblem("Linux", "back\\slash"), "Names can't contain quotes, slashes or backslashes");
+    if (Cursor.themes.length > 0)
+      t.eq(Cursor.renameProblem("Linux", Cursor.themes[0].id), "Another theme already has this name");
+  }
+
+  function test_renameIgnoresSystemThemes(t) {
+    Cursor.rename("definitely-not-installed", "Something");
+    t.ok(!Cursor.renaming);
+  }
+
   function test_setThemeRejectsUnknown(t) {
     const before = Settings.values.cursorTheme;
     Cursor.setTheme("definitely-not-installed");

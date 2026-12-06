@@ -796,6 +796,7 @@ install_greeter() {
 #!/bin/sh
 export HOME=/var/lib/yurice/greeter
 export PATH=/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:$PATH
+export XCURSOR_PATH=/var/lib/yurice/greeter/icons:/usr/local/share/icons:/usr/share/icons
 exec niri -c /etc/yurice/greeter-niri.kdl >/dev/null 2>&1
 EOF
   write_system /etc/yurice/hide-console.sh 755 <"$repo/dist/greeter/hide-console.sh"
