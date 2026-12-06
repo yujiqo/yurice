@@ -15,6 +15,7 @@ ShellRoot {
     Keyboard.watch();
     WallpaperPublish.schedule();
     TimeZone.refresh();
+    Cursor.apply();
   }
 
   Connections {

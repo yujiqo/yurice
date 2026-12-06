@@ -4,6 +4,10 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ## [Unreleased]
 
+### Added
+
+- googledot is the new default cursor. pick any installed cursor theme and size under "cursor" in the user settings, and the login screen uses your cursor too. themes installed only in your home folder can't reach the login screen, so it falls back to googledot there.
+
 ### Fixed
 
 - the dock no longer wraps its last icon onto a second row when you have a lot of apps. once the dock reaches its widest, the icons shrink so they all fit on one row.

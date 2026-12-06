@@ -223,6 +223,13 @@ layout {
   background-color "#000000"
 }
 ...
+cursor {
+  xcursor-theme "GoogleDot-Blue"
+  xcursor-size 15
+}
+
+include optional=true "/var/lib/yurice/greeter/cursor.kdl"
+
 spawn-at-startup "@greeterStart@"
 
 binds {
@@ -267,7 +274,9 @@ On NixOS the module does the same setup with Nix (chapter 23), and `greeter.niri
 
 Real users have ids from 1000 up and a real login shell. System accounts are skipped. The last user who logged in is remembered in `/var/lib/yurice/greeter/last-user` and selected first. With more than one user, arrows appear beside the name, and `h`/`l` or `←`/`→` switch users with the reveal animation played out and back in.
 
-Each user's look comes from the files their own session published (chapter 17): `/var/lib/yurice/users/<name>/wallpaper.jpg`, `avatar.jpg`, `colors.json` and `clock.json`. The greeter points `Theme.paletteFile` at that `colors.json`, so the login screen is in your colors, and switching users switches the whole palette. `clock.json` holds your `clock24h` and `clockSeconds` settings, because the greeter runs as its own user and can't read your `settings.json`. Without it, the clock is 24 hour.
+Each user's look comes from the files their own session published (chapter 17): `/var/lib/yurice/users/<name>/wallpaper.jpg`, `avatar.jpg`, `colors.json`, `clock.json` and `cursor.json`. The greeter points `Theme.paletteFile` at that `colors.json`, so the login screen is in your colors, and switching users switches the whole palette. `clock.json` holds your `clock24h` and `clockSeconds` settings, because the greeter runs as its own user and can't read your `settings.json`. Without it, the clock is 24 hour.
+
+`cursor.json` holds your cursor theme and size. The greeter turns it into a `cursor {}` block with `Utility.cursorKdl` and writes it to `/var/lib/yurice/greeter/cursor.kdl`, which the greeter user owns and the greeter's niri config includes. niri reloads included files when they change, so the pointer switches along with the user. A user without `cursor.json` gets GoogleDot-Blue at 15 pixels. The greeter can only use themes installed for the whole system, so a theme in your own `~/.local/share/icons` falls back to the default here.
 
 ### Talking to greetd
 
@@ -288,7 +297,7 @@ quickshell's `Greetd` type speaks greetd's protocol. Logging in is a short conve
     }
 ```
 
-[`services/GreeterSession.qml:162-168`](../../config/quickshell/services/GreeterSession.qml#L162-L168)
+[`services/GreeterSession.qml:172-178`](../../config/quickshell/services/GreeterSession.qml#L172-L178)
 
 The greeter remembers the user, plays the reveal backwards, and when the animation finishes, calls `Greetd.launch` with the session command. That's [`scripts/start-session.sh`](../../config/quickshell/scripts/start-session.sh) running `niri-session`, or whatever `$YURICE_SESSION` says. The script clears the console first, so you don't see a flash of text between the greeter and your desktop. Your session then starts with the intro from chapter 17.
 

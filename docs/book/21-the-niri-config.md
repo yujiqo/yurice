@@ -8,6 +8,7 @@ Part V covers the parts of yurice that aren't QML. This chapter is niri's config
 
 ```kdl
 include "modules/input.kdl"
+include optional=true "~/.cache/yurice/niri-cursor.kdl"
 include "modules/layout.kdl"
 include optional=true "~/.cache/yurice/niri-colors.kdl"
 include "modules/rules.kdl"
@@ -22,8 +23,9 @@ include optional=true "~/.config/yurice/custom/niri/config.kdl"
 
 Each module is one topic, which keeps the files short and lets the cheatsheet parser read `binds.kdl` alone (chapter 9). niri merges included files in order, and when two files set the same thing, the later one wins. The order is chosen with that in mind:
 
+- `niri-cursor.kdl` comes right after `input.kdl`, so the cursor you pick in the settings replaces the default there.
 - `niri-colors.kdl` comes right after `layout.kdl`, so the wallpaper's colors replace the placeholder colors there.
-- `optional=true` means a missing file isn't an error. The colors don't exist until matugen first runs, and the two custom files only exist if you or the display editor made them.
+- `optional=true` means a missing file isn't an error. The colors don't exist until matugen first runs, the cursor file until the shell first starts, and the two custom files only exist if you or the display editor made them.
 - The custom files come last, so anything in them overrides anything yurice sets.
 
 niri watches its config and all included files, and reloads on any change. That's why saving `binds.kdl` updates both niri and the cheatsheet at once, and why matugen's post hook can just run `niri msg action load-config-file`.
@@ -43,6 +45,19 @@ niri watches its config and all included files, and reloads on any change. That'
 Focus follows the mouse, but never scrolls the view to do it. In a scrolling layout, plain focus-follows-mouse would slide columns around every time the cursor crossed a half-visible window. With `0%`, moving the mouse only focuses windows that are already fully on screen.
 
 `mod-key` is what `Mod` means in every bind. It's set explicitly because niri uses `Alt` as `Mod` when it runs nested inside another compositor, and yurice's binds are written for `Super`.
+
+The `cursor` block sets the default pointer, GoogleDot-Blue at 15 pixels:
+
+```kdl
+cursor {
+  xcursor-theme "GoogleDot-Blue"
+  xcursor-size 15
+}
+```
+
+[`config/niri/modules/input.kdl:35-38`](../../config/niri/modules/input.kdl#L35-L38)
+
+niri draws the pointer itself and sets `XCURSOR_THEME` and `XCURSOR_SIZE` for every program it starts. [`services/Cursor.qml`](../../config/quickshell/services/Cursor.qml) writes your choice from the settings to `~/.cache/yurice/niri-cursor.kdl` with the same block, and also sets `cursor-theme` and `cursor-size` in dconf for GTK. The pointer niri draws changes at once. Programs that read the variables pick up the change the next time they start.
 
 Hot corners are off. The overview is on `Mod+O` instead.
 

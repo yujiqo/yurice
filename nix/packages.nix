@@ -19,6 +19,7 @@
       ffmpegthumbnailer
       adw-gtk3
       adwaita-icon-theme
+      google-cursor
       material-symbols
       nerd-fonts.agave
     ];

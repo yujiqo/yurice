@@ -11,8 +11,11 @@ overview {
 }
 
 cursor {
+  xcursor-theme "GoogleDot-Blue"
   xcursor-size 15
 }
+
+include optional=true "/var/lib/yurice/greeter/cursor.kdl"
 
 spawn-at-startup "@greeterStart@"
 

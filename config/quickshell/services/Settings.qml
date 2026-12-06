@@ -33,6 +33,9 @@ Singleton {
   readonly property bool weatherFahrenheit: values.weatherFahrenheit ?? false
   readonly property bool syncTimeZone: values.syncTimeZone ?? true
 
+  readonly property string cursorTheme: Utility.validCursorTheme(values.cursorTheme) ? values.cursorTheme : Utility.defaultCursorTheme
+  readonly property int cursorSize: Number.isFinite(values.cursorSize) ? Math.round(Math.min(Utility.maxCursorSize, Math.max(Utility.minCursorSize, values.cursorSize))) : Utility.defaultCursorSize
+
   function parse(text) {
     if (text.trim() === "")
       return {};

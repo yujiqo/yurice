@@ -26,6 +26,7 @@ main() {
     has terminal && install_debian_terminal_extras
   fi
   has desktop && install_upscaler
+  has desktop && install_cursor_theme
   has desktop && install_desktop
   has terminal && install_terminal
   has greeter && install_greeter
@@ -33,7 +34,7 @@ main() {
 }
 ```
 
-[`install.sh:871-897`](../../install.sh#L871-L897)
+[`install.sh:901-928`](../../install.sh#L901-L928)
 
 ### Components
 
@@ -98,9 +99,9 @@ fetch_source() {
 }
 ```
 
-[`install.sh:164-173`](../../install.sh#L164-L173)
+[`install.sh:169-178`](../../install.sh#L169-L178)
 
-A tag on GitHub can be moved to point at different code. Checking that the tag still resolves to the commit that was tested means the build is exactly what was tested, or nothing at all. The same goes for the fonts (Agave Nerd Font, Material Symbols) and the adw-gtk3 theme.
+A tag on GitHub can be moved to point at different code. Checking that the tag still resolves to the commit that was tested means the build is exactly what was tested, or nothing at all. The same goes for the fonts (Agave Nerd Font, Material Symbols), the adw-gtk3 theme, and the four GoogleDot cursor themes from the v2.0.0 release, each checked against its own SHA-256. GoogleDot isn't packaged by Arch or Debian, so `install_cursor_theme` fetches it on both and unpacks it into `/usr/local/share/icons`, where niri and the greeter find it.
 
 Rust programs are built with `cargo build --release --locked` in `~/.cache/yurice-build`, not in `/tmp`, which on Debian 13 is a small RAM disk that a niri build would fill. Tools that are already installed are skipped.
 
@@ -137,7 +138,7 @@ link() {
 }
 ```
 
-[`install.sh:146-162`](../../install.sh#L146-L162)
+[`install.sh:151-167`](../../install.sh#L151-L167)
 
 If the link already exists, nothing happens, so running the script again is safe. If something else is there, your old niri config say, it's moved to `~/.local/state/yurice/backup/<date>/` with its path kept, not deleted.
 
@@ -155,7 +156,7 @@ record() {
 }
 ```
 
-[`install.sh:117-121`](../../install.sh#L117-L121)
+[`install.sh:122-126`](../../install.sh#L122-L126)
 
 Lines look like `link /home/you/.config/niri`, `file …`, `system /usr/local/bin/niri`, `unit yurice-cliphist.service`, `greetd-config` or `previous-dm sddm.service`. Each line is added only once, so running the installer twice doesn't duplicate anything. This is what makes uninstalling exact.
 
@@ -191,7 +192,7 @@ The greeter is a copy, not a link, so after `git pull` you re-run `./install.sh 
     esac
 ```
 
-[`install.sh:844-858`](../../install.sh#L844-L858)
+[`install.sh:874-888`](../../install.sh#L874-L888)
 
 Links are removed only if they're still links, and the newest backup of each is moved back. Your old greetd config and your old display manager come back. Packages stay installed, since other programs may need them, and the backups folder is kept in case you want something from it. Your `custom/` folder, state and wallpapers aren't in the manifest, so they're never touched.
 
@@ -212,7 +213,7 @@ The split follows what needs root. The NixOS module handles the system: niri, Pi
 
 [`nix/nixos.nix`](../../nix/nixos.nix) has `programs.yurice.enable` and a `greeter` group. Most services are set with `lib.mkDefault`, so your own config wins when you set them differently.
 
-The greeter on NixOS is built entirely in Nix: the quickshell folder is copied into the store, and the start script and niri config are generated from the same templates in [`dist/greeter/`](../../dist/greeter) with their placeholders filled by `builtins.replaceStrings`. greetd runs the result. `greeter.niriExtraConfig` is pasted into the greeter's niri config, which is the place for an `output` block when the login screen comes up at the wrong scale. The `/var/lib/yurice/users/<name>` folders are created for every normal user with `systemd.tmpfiles`.
+The greeter on NixOS is built entirely in Nix: the quickshell folder is copied into the store, and the start script and niri config are generated from the same templates in [`dist/greeter/`](../../dist/greeter) with their placeholders filled by `builtins.replaceStrings`. greetd runs the result. Cursor themes from home-manager live in each user's profile, which the greeter can't see, so the session script sets `XCURSOR_PATH` to the `google-cursor` package and `/run/current-system/sw/share/icons` before starting niri. `greeter.niriExtraConfig` is pasted into the greeter's niri config, which is the place for an `output` block when the login screen comes up at the wrong scale. The `/var/lib/yurice/users/<name>` folders are created for every normal user with `systemd.tmpfiles`.
 
 ### The home-manager module
 

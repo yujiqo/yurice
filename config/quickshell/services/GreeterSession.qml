@@ -40,10 +40,19 @@ Singleton {
   readonly property string userDir: `${Paths.shared}/users/${userName}`
   readonly property string wallpaper: userName === "" ? "" : `${userDir}/wallpaper.jpg`
   readonly property string avatar: userName === "" ? "" : `${userDir}/avatar.jpg`
-  readonly property var clockSettings: parseClock(clockFile.text())
+  readonly property var clockSettings: parseJson(clockFile.text())
   readonly property string timeFormat: Utility.timeFormat(clockSettings.clock24h ?? true, clockSettings.clockSeconds ?? false)
+  readonly property var cursorSettings: parseJson(cursorFile.text())
+  readonly property string cursorKdl: Utility.cursorKdl(cursorSettings.theme, cursorSettings.size)
 
-  function parseClock(text) {
+  onCursorKdlChanged: Qt.callLater(writeCursor)
+
+  function writeCursor() {
+    if (greeterCursor.text() !== cursorKdl)
+      greeterCursor.setText(cursorKdl);
+  }
+
+  function parseJson(text) {
     try {
       const parsed = JSON.parse(text);
       return parsed && typeof parsed === "object" ? parsed : {};
@@ -56,6 +65,7 @@ Singleton {
   Component.onCompleted: {
     Theme.paletteFile = `${userDir}/colors.json`;
     readyTimeout.start();
+    writeCursor();
   }
 
   function surfaceReady(output) {
@@ -205,6 +215,21 @@ Singleton {
     id: clockFile
     path: root.userName === "" ? "" : `${root.userDir}/clock.json`
     blockLoading: true
+    printErrors: false
+  }
+
+  FileView {
+    id: cursorFile
+    path: root.userName === "" ? "" : `${root.userDir}/cursor.json`
+    blockLoading: true
+    printErrors: false
+  }
+
+  FileView {
+    id: greeterCursor
+    path: `${Paths.shared}/greeter/cursor.kdl`
+    blockLoading: true
+    blockWrites: true
     printErrors: false
   }
 

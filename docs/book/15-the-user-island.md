@@ -148,6 +148,12 @@ Saving hands those fractions to [`scripts/crop-avatar.sh`](../../config/quickshe
 
 The avatar file keeps the same path, and QML caches images by URL, so without help every `Avatar` on screen would keep showing the old picture. [`Avatar.qml`](../../config/quickshell/components/Avatar.qml) adds the revision to the URL (`weeb.jpg?v=1732…`), and a new revision makes it a new URL. Storing the revision in settings means it also survives a restart. `WallpaperPublish.schedule()` copies the new avatar to where the login screen can read it (chapter 20).
 
+## The cursor
+
+The Cursor group, under Displays, picks the pointer theme and size. The first row shows the current theme. Clicking it opens the list of installed themes, which [`services/Cursor.qml`](../../config/quickshell/services/Cursor.qml) finds with [`scripts/cursor-themes.sh`](../../config/quickshell/scripts/cursor-themes.sh). The script looks in `~/.local/share/icons`, `~/.icons` and the `icons` folder of every `$XDG_DATA_DIRS` entry for folders that have a `cursors` subfolder, and takes each display name from `index.theme`. Themes that exist only in your home folder say "Not shown on the login screen", since the greeter can't read your home (chapter 20). The size row steps through 12, 15, 18, 24, 32, 40 and 48 pixels.
+
+`setTheme` only accepts a theme from the list, and both rows go through `Settings.set` as `cursorTheme` and `cursorSize`. The service watches the result, writes the niri cursor file and dconf keys (chapter 21), and `WallpaperPublish` copies it to the login screen (chapter 17). A theme you pick and later uninstall makes the first row say "Not installed, using the system cursor".
+
 ## The display editor
 
 The "Displays" row opens an editor for your monitors: resolution, refresh rate, scale, rotation, and their arrangement, which you set by dragging monitors around a small canvas. [`services/Displays.qml`](../../config/quickshell/services/Displays.qml) holds the logic. It's the most careful code in the shell, because a wrong display setting can leave you with no usable screen.

@@ -318,6 +318,90 @@ Column {
   }
 
   Group {
+    id: cursorGroup
+
+    property bool picking: false
+
+    title: "Cursor"
+
+    MenuItem {
+      x: 4
+      width: parent.width - 8
+      icon: "arrow_selector_tool"
+      title: Cursor.themeName
+      subtitle: Cursor.ready && !Cursor.installed ? "Not installed, using the system cursor" : "Theme"
+      onClicked: {
+        if (!cursorGroup.picking)
+          Cursor.refresh();
+        cursorGroup.picking = !cursorGroup.picking;
+      }
+
+      Icon {
+        anchors.verticalCenter: parent.verticalCenter
+        text: "expand_more"
+        color: Theme.textVariant
+        size: Theme.menuIconSize
+        rotation: cursorGroup.picking ? 180 : 0
+
+        Behavior on rotation {
+          NumberAnimation {
+            duration: Theme.animMove
+            easing.type: Theme.easeOut
+          }
+        }
+      }
+    }
+
+    Collapse {
+      width: parent.width
+      shown: cursorGroup.picking
+      leading: 2
+
+      Column {
+        width: parent.width
+        spacing: 2
+
+        Text {
+          visible: Cursor.ready && Cursor.themes.length === 0
+          leftPadding: 16
+          topPadding: 6
+          bottomPadding: 6
+          text: "No cursor themes found"
+          color: Theme.textVariant
+          font.family: Theme.labelFont
+          font.pixelSize: Theme.menuSubtitleSize
+        }
+
+        Repeater {
+          model: Cursor.themes
+
+          MenuItem {
+            required property var modelData
+
+            x: 4
+            width: parent.width - 8
+            icon: "arrow_selector_tool"
+            title: modelData.name
+            subtitle: modelData.system ? "" : "Not shown on the login screen"
+            active: modelData.id === Cursor.theme
+            onClicked: Cursor.setTheme(modelData.id)
+          }
+        }
+      }
+    }
+
+    StepperRow {
+      icon: "straighten"
+      label: "Size"
+      valueText: `${Cursor.size} px`
+      canDecrease: Cursor.canShrink
+      canIncrease: Cursor.canGrow
+      onDecreased: Cursor.setSize(-1)
+      onIncreased: Cursor.setSize(1)
+    }
+  }
+
+  Group {
     title: "Bar"
 
     Repeater {

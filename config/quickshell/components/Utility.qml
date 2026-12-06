@@ -4,6 +4,21 @@ import Quickshell
 import QtQuick
 
 Singleton {
+  readonly property string defaultCursorTheme: "GoogleDot-Blue"
+  readonly property int defaultCursorSize: 15
+  readonly property int minCursorSize: 8
+  readonly property int maxCursorSize: 96
+
+  function validCursorTheme(name) {
+    return typeof name === "string" && /^[^"\\\/\n\r\t]+$/.test(name) && name.trim() === name;
+  }
+
+  function cursorKdl(theme, size) {
+    const name = validCursorTheme(theme) ? theme : defaultCursorTheme;
+    const pixels = Number.isFinite(size) ? Math.round(Math.min(maxCursorSize, Math.max(minCursorSize, size))) : defaultCursorSize;
+    return `cursor {\n  xcursor-theme "${name}"\n  xcursor-size ${pixels}\n}\n`;
+  }
+
   function seg(icon, label, color) {
     return {
       icon: icon,

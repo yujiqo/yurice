@@ -1,4 +1,5 @@
 include "modules/input.kdl"
+include optional=true "~/.cache/yurice/niri-cursor.kdl"
 include "modules/layout.kdl"
 include optional=true "~/.cache/yurice/niri-colors.kdl"
 include "modules/rules.kdl"

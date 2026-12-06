@@ -34,6 +34,11 @@ symbols_url='https://raw.githubusercontent.com/google/material-design-icons/10ec
 symbols_sha256=1fd72f99ec1f44ec461c74f99341c1dcfa8c140d7087a2902e747d4ee01e379b
 adw_url=https://github.com/lassekongo83/adw-gtk3/releases/download/v6.5/adw-gtk3v6.5.tar.xz
 adw_sha256=a81780fadfc432be0fc3d89c4ebb41aa28e4f032d42c36f9789c57dd10cfa41c
+googledot_base=https://github.com/ful1e5/Google_Cursor/releases/download/v2.0.0
+googledot_sha256_black=f9d84dccabfac08626a1a48cdbc4af909154988f3d66d39013a844fcafbd00e3
+googledot_sha256_blue=55cfacf39c71d4a1668c1fe6be7c1a5d138f9f68e08df0cea96af4e2422f729d
+googledot_sha256_red=2db37d92d2fd0e9b6144c6560e29f61189c4c96cefd41f2f5b1d440a1befd50d
+googledot_sha256_white=cd369380d6d597fdee01fc72981109bf61933db96efc3b27b49dc88763b3cdb0
 
 dry=0
 packages=1
@@ -591,6 +596,28 @@ install_gtk_theme() (
   record "system $dir/adw-gtk3-dark"
 )
 
+install_cursor_theme() (
+  dir=$prefix/share/icons
+  if [ -d /usr/share/icons/GoogleDot-Blue ] || [ -d "$dir/GoogleDot-Blue" ]; then
+    exit 0
+  fi
+  say "installing the GoogleDot cursor theme"
+  if [ "$dry" = 1 ]; then
+    printf '  + fetch %s/GoogleDot-{Black,Blue,Red,White}.tar.gz into %s\n' "$googledot_base" "$dir"
+    exit 0
+  fi
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  sudo install -d "$dir"
+  for pair in "Black $googledot_sha256_black" "Blue $googledot_sha256_blue" "Red $googledot_sha256_red" "White $googledot_sha256_white"; do
+    name=GoogleDot-${pair%% *}
+    sha=${pair#* }
+    fetch "$googledot_base/$name.tar.gz" "$sha" "$work/$name.tar.gz"
+    sudo tar -xzf "$work/$name.tar.gz" -C "$dir"
+    record "system $dir/$name"
+  done
+)
+
 install_matugen_release() (
   if command -v matugen >/dev/null 2>&1; then
     say "matugen already installed at $(command -v matugen)"
@@ -888,6 +915,7 @@ main() {
     has terminal && install_debian_terminal_extras
   fi
   has desktop && install_upscaler
+  has desktop && install_cursor_theme
   has desktop && install_desktop
   has terminal && install_terminal
   has greeter && install_greeter
