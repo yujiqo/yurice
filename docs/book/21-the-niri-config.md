@@ -46,11 +46,11 @@ Focus follows the mouse, but never scrolls the view to do it. In a scrolling lay
 
 `mod-key` is what `Mod` means in every bind. It's set explicitly because niri uses `Alt` as `Mod` when it runs nested inside another compositor, and yurice's binds are written for `Super`.
 
-The `cursor` block sets the default pointer, Oxygen_White at 24 pixels:
+The `cursor` block sets the default pointer, [Rosé Pine](https://github.com/rose-pine/cursors) (`BreezeX-RosePine-Linux`) at 24 pixels:
 
 ```kdl
 cursor {
-  xcursor-theme "Oxygen_White"
+  xcursor-theme "BreezeX-RosePine-Linux"
   xcursor-size 24
 }
 ```
@@ -59,7 +59,7 @@ cursor {
 
 niri draws the pointer itself and sets `XCURSOR_THEME` and `XCURSOR_SIZE` for every program it starts. [`services/Cursor.qml`](../../config/quickshell/services/Cursor.qml) writes your choice from the settings to `~/.cache/yurice/niri-cursor.kdl` with the same block, and also sets `cursor-theme` and `cursor-size` in dconf for GTK. The pointer niri draws changes at once. Programs that read the variables pick up the change the next time they start.
 
-An Xcursor theme is a set of bitmaps drawn at a few fixed sizes, and niri uses the one closest to `xcursor-size`. Oxygen has 24, 48 and 72 pixels, so any size up to 36 looks the same. The size row in the settings only offers the sizes the current theme has, read from the header of its `left_ptr` cursor by [`scripts/cursor-themes.sh`](../../config/quickshell/scripts/cursor-themes.sh).
+An Xcursor theme is a set of bitmaps drawn at a few fixed sizes, and niri uses the one closest to `xcursor-size`. Rosé Pine has 22 to 96 pixels, but some themes have far fewer: KDE's Oxygen only has 24, 48 and 72, so any size up to 36 looks the same. The size row in the settings only offers the sizes the current theme has, read from the header of its `left_ptr` cursor by [`scripts/cursor-themes.sh`](../../config/quickshell/scripts/cursor-themes.sh).
 
 Hot corners are off. The overview is on `Mod+O` instead.
 

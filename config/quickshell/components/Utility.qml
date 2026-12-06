@@ -4,7 +4,7 @@ import Quickshell
 import QtQuick
 
 Singleton {
-  readonly property string defaultCursorTheme: "Oxygen_White"
+  readonly property string defaultCursorTheme: "BreezeX-RosePine-Linux"
   readonly property int defaultCursorSize: 24
   readonly property int minCursorSize: 8
   readonly property int maxCursorSize: 96

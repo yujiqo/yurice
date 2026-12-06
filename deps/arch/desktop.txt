@@ -40,7 +40,6 @@ gst-libav
 cmark-gfm
 adw-gtk-theme
 adwaita-icon-theme
-oxygen-cursors
 unzip
 ttf-material-symbols-variable
 ttf-agave-nerd

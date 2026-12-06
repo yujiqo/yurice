@@ -34,8 +34,9 @@ symbols_url='https://raw.githubusercontent.com/google/material-design-icons/10ec
 symbols_sha256=1fd72f99ec1f44ec461c74f99341c1dcfa8c140d7087a2902e747d4ee01e379b
 adw_url=https://github.com/lassekongo83/adw-gtk3/releases/download/v6.5/adw-gtk3v6.5.tar.xz
 adw_sha256=a81780fadfc432be0fc3d89c4ebb41aa28e4f032d42c36f9789c57dd10cfa41c
-oxygen_url=https://download.kde.org/stable/plasma/6.8.4/oxygen-6.8.4.tar.xz
-oxygen_sha256=8648f1770dba40b48e03a3a5c6a3b18c14a981a62b67fd848bce5ea7342b463d
+rosepine_base=https://github.com/rose-pine/cursors/releases/download/v1.1.0
+rosepine_sha256=b330d59ce8e0e460209f638a97ce772b78d9e6b56ccf63c8a50e9d941289a1af
+rosepine_dawn_sha256=85a9dfc31f68a13d536e67200abeb72956300b5388cd3c239b1ce2e198dcadd8
 
 dry=0
 packages=1
@@ -595,22 +596,22 @@ install_gtk_theme() (
 
 install_cursor_theme() (
   dir=$prefix/share/icons
-  if [ -d /usr/share/icons/Oxygen_Black ] || [ -d "$dir/Oxygen_Black" ]; then
+  if [ -d /usr/share/icons/BreezeX-RosePine-Linux ] || [ -d "$dir/BreezeX-RosePine-Linux" ]; then
     exit 0
   fi
-  say "installing the Oxygen cursor themes"
+  say "installing the Rosé Pine cursor themes"
   if [ "$dry" = 1 ]; then
-    printf '  + fetch %s (sha256 %s) into %s\n' "$oxygen_url" "$oxygen_sha256" "$dir"
+    printf '  + fetch %s/BreezeX-RosePine{,Dawn}-Linux.tar.xz into %s\n' "$rosepine_base" "$dir"
     exit 0
   fi
   work=$(mktemp -d)
   trap 'rm -rf "$work"' EXIT
-  fetch "$oxygen_url" "$oxygen_sha256" "$work/oxygen.tar.xz"
-  tar -xJf "$work/oxygen.tar.xz" -C "$work" --strip-components=2 --wildcards '*/cursors/Oxygen_*'
   sudo install -d "$dir"
-  for theme in "$work"/Oxygen_*; do
-    sudo cp -r "$theme" "$dir/"
-    record "system $dir/${theme##*/}"
+  for pair in "BreezeX-RosePine-Linux $rosepine_sha256" "BreezeX-RosePineDawn-Linux $rosepine_dawn_sha256"; do
+    name=${pair%% *}
+    fetch "$rosepine_base/$name.tar.xz" "${pair#* }" "$work/$name.tar.xz"
+    sudo tar -xJf "$work/$name.tar.xz" -C "$dir" "$name"
+    record "system $dir/$name"
   done
 )
 
@@ -642,7 +643,6 @@ install_debian_desktop_extras() {
   install_font "Agave Nerd Font" "$agave_url" "$agave_sha256"
   install_font "Material Symbols Sharp" "$symbols_url" "$symbols_sha256"
   install_gtk_theme
-  install_cursor_theme
 }
 
 install_debian_terminal_extras() {
@@ -913,6 +913,7 @@ main() {
     has terminal && install_debian_terminal_extras
   fi
   has desktop && install_upscaler
+  has desktop && install_cursor_theme
   has desktop && install_desktop
   has terminal && install_terminal
   has greeter && install_greeter

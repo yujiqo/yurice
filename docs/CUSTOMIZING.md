@@ -107,7 +107,7 @@ This is the one file the shell writes to. You normally change it through the use
 | `weatherLocation`     | auto (by IP)                | `{ "name", "latitude", "longitude" }`                  |
 | `weatherFahrenheit`   | `false`                     | °F instead of °C                                       |
 | `syncTimeZone`        | `true`                      | Set the system time zone from the location             |
-| `cursorTheme`         | `Oxygen_White`              | Cursor theme, by its folder name in an `icons` folder  |
+| `cursorTheme`         | `BreezeX-RosePine-Linux`    | Cursor theme, by its folder name in an `icons` folder  |
 | `cursorSize`          | `24`                        | Cursor size in pixels, nearest size the theme has      |
 | `outputs`             | none                        | Monitor layout from the display settings               |
 
@@ -119,7 +119,7 @@ Display changes apply right away with a countdown, and go back to the old layout
 
 ## Cursors
 
-The default cursor is Oxygen White at 24 pixels. Pick another theme and size under Cursor in the user settings. The size row only offers the sizes the theme ships, because niri draws Xcursor themes at fixed sizes.
+The default cursor is Rosé Pine (`BreezeX-RosePine-Linux`) at 24 pixels, and its light Dawn variant is installed too. Pick another theme and size under Cursor in the user settings. The size row only offers the sizes the theme ships, because niri draws Xcursor themes at fixed sizes.
 
 To add a theme, download it (most come as a `.tar.xz`, `.tar.gz` or `.zip` from GitHub or gnome-look), then choose "Add a cursor theme" in the Cursor list and pick the archive, or a folder that has the theme inside. It's installed to `~/.local/share/icons/<name>` and selected. Themes you added have a rename button, which renames the theme's folder and its `index.theme`, and a remove button, which moves them to the trash. Rename themes that came with a generic folder name, since installing another theme with the same folder name replaces it.
 

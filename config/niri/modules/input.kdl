@@ -33,7 +33,7 @@ input {
 }
 
 cursor {
-  xcursor-theme "Oxygen_White"
+  xcursor-theme "BreezeX-RosePine-Linux"
   xcursor-size 24
 }
 

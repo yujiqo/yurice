@@ -19,7 +19,7 @@
       ffmpegthumbnailer
       adw-gtk3
       adwaita-icon-theme
-      (import ./oxygen-cursors.nix pkgs)
+      rose-pine-cursor
       unzip
       material-symbols
       nerd-fonts.agave

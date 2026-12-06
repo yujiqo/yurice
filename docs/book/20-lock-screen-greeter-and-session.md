@@ -224,7 +224,7 @@ layout {
 }
 ...
 cursor {
-  xcursor-theme "Oxygen_White"
+  xcursor-theme "BreezeX-RosePine-Linux"
   xcursor-size 24
 }
 
@@ -276,7 +276,7 @@ Real users have ids from 1000 up and a real login shell. System accounts are ski
 
 Each user's look comes from the files their own session published (chapter 17): `/var/lib/yurice/users/<name>/wallpaper.jpg`, `avatar.jpg`, `colors.json`, `clock.json` and `cursor.json`. The greeter points `Theme.paletteFile` at that `colors.json`, so the login screen is in your colors, and switching users switches the whole palette. `clock.json` holds your `clock24h` and `clockSeconds` settings, because the greeter runs as its own user and can't read your `settings.json`. Without it, the clock is 24 hour.
 
-`cursor.json` holds your cursor theme and size. The greeter turns it into a `cursor {}` block with `Utility.cursorKdl` and writes it to `/var/lib/yurice/greeter/cursor.kdl`, which the greeter user owns and the greeter's niri config includes. niri reloads included files when they change, so the pointer switches along with the user. A user without `cursor.json` gets Oxygen_White at 24 pixels.
+`cursor.json` holds your cursor theme and size. The greeter turns it into a `cursor {}` block with `Utility.cursorKdl` and writes it to `/var/lib/yurice/greeter/cursor.kdl`, which the greeter user owns and the greeter's niri config includes. niri reloads included files when they change, so the pointer switches along with the user. A user without `cursor.json` gets BreezeX-RosePine-Linux at 24 pixels.
 
 A theme you added yourself lives in your home, which the greeter can't read, so your session also publishes a copy to `/var/lib/yurice/users/<name>/icons/` (chapter 17). Before writing `cursor.kdl`, the greeter runs [`scripts/greeter-cursor.sh`](../../config/quickshell/scripts/greeter-cursor.sh), which removes the old links in `/var/lib/yurice/greeter/icons` and links each theme from the selected user's `icons` folder into it. The greeter session sets `XCURSOR_PATH` to that folder followed by the system icon folders, so niri finds the linked theme by name. Setting `XCURSOR_PATH` replaces niri's built-in search list, which is why the system folders are listed again.
 
