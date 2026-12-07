@@ -256,7 +256,11 @@ ShellRoot {
     Wallpaper {}
   }
 
-  WallpaperPicker {}
+  LazyLoader {
+    active: !Displays.outputsSettling
+
+    WallpaperPicker {}
+  }
 
   LockScreen {}
 
@@ -294,7 +298,7 @@ After every hot reload quickshell shows its own "Configuration Loaded" popup, or
 
 `Component.onCompleted` starts two background jobs. One watches Caps Lock so a toast can tell you when it changes (chapter 18). The other publishes your wallpaper for the login screen (chapter 20).
 
-Each `Variants` makes one copy of its child for every monitor and hands each copy its screen as `modelData`. That gives every screen a wallpaper, a screenshot overlay, a display-confirm dialog and a bar, and it's why `Bar.qml` begins with `required property ShellScreen modelData`. Plug in a monitor and a new bar appears. The picker, lock screen, intro and outro exist once and manage their own screens internally.
+Each `Variants` makes one copy of its child for every monitor and hands each copy its screen as `modelData`. That gives every screen a wallpaper, a screenshot overlay, a display-confirm dialog and a bar, and it's why `Bar.qml` begins with `required property ShellScreen modelData`. Plug in a monitor and a new bar appears. The picker, lock screen, intro and outro exist once and manage their own screens internally. The picker sits in a `LazyLoader` that rebuilds it every time the monitors change, for the reason in chapter 17.
 
 Order in this file doesn't decide what's on top. The layer each window asks for does.
 

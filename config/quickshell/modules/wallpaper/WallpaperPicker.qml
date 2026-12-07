@@ -49,6 +49,11 @@ PanelWindow {
     item: root.shown ? content : null
   }
 
+  Component.onDestruction: {
+    Wallpapers.coveredOutput = "";
+    Wallpapers.pickerOpen = false;
+  }
+
   function col(i) {
     return i % cols;
   }

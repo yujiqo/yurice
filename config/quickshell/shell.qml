@@ -36,7 +36,11 @@ ShellRoot {
     Wallpaper {}
   }
 
-  WallpaperPicker {}
+  LazyLoader {
+    active: !Displays.outputsSettling
+
+    WallpaperPicker {}
+  }
 
   LockScreen {}
 
