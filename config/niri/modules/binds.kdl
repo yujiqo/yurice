@@ -2,7 +2,7 @@ binds {
   // section: Shell
   Mod+Shift+Slash repeat=false hotkey-overlay-title="Keyboard shortcuts" { spawn "qs" "ipc" "call" "panel" "toggle" "hotkeys"; }
   Mod+T hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
-  Mod+Space repeat=false hotkey-overlay-title="Launcher" { spawn "qs" "ipc" "call" "launcher" "toggle"; }
+  Alt+Space repeat=false hotkey-overlay-title="Launcher" { spawn "qs" "ipc" "call" "launcher" "toggle"; }
   Mod+W hotkey-overlay-title="Wallpaper picker" { spawn "qs" "ipc" "call" "wallpaper" "toggle"; }
   Mod+Q repeat=false hotkey-overlay-title="Power menu" { spawn "qs" "ipc" "call" "power" "toggle"; }
   Mod+Alt+L repeat=false hotkey-overlay-title="Lock screen" { spawn "qs" "ipc" "call" "lock" "lock"; }

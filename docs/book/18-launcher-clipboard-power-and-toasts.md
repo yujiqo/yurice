@@ -2,11 +2,11 @@
 
 The center island owns the panels that don't belong to anything else (chapter 10). This chapter covers three of them, the launcher, the clipboard and the power menu, plus the toasts that appear under the workspaces. The cheatsheet was chapter 9 and the screenshot panel is chapter 19.
 
-The launcher and clipboard share one service, [`services/Launcher.qml`](../../config/quickshell/services/Launcher.qml), with a `mode` of `"launcher"`, `"clipboard"` or `""`. They're two views of "a search box that does something with the result", and they toggle each other: pressing `Mod+Y` while the launcher is open switches the same island to the clipboard, and `Mod+Space` switches it back.
+The launcher and clipboard share one service, [`services/Launcher.qml`](../../config/quickshell/services/Launcher.qml), with a `mode` of `"launcher"`, `"clipboard"` or `""`. They're two views of "a search box that does something with the result", and they toggle each other: pressing `Mod+Y` while the launcher is open switches the same island to the clipboard, and `Alt+Space` switches it back.
 
 ## The launcher
 
-`Mod+Space` opens it. [`LauncherPanel.qml`](../../config/quickshell/modules/bar/LauncherPanel.qml) is a `TextField` over a `MenuList`. The text field keeps focus the whole time and its `navigate` signal moves the selection (chapter 12), so you type and press `↓` without ever leaving the box.
+`Alt+Space` opens it. [`LauncherPanel.qml`](../../config/quickshell/modules/bar/LauncherPanel.qml) is a `TextField` over a `MenuList`. The text field keeps focus the whole time and its `navigate` signal moves the selection (chapter 12), so you type and press `↓` without ever leaving the box.
 
 ### Finding apps
 

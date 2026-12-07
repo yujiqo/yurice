@@ -162,7 +162,7 @@ input {
   keyboard {
     xkb {
       layout "us,ru"
-      options "grp:rctrl_toggle"
+      options "grp:win_space_toggle"
     }
   }
 }

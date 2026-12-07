@@ -61,7 +61,7 @@ any island can be hidden if you don't need it.
 | keys           | what                                                      |
 | -------------- | --------------------------------------------------------- |
 | `mod+shift+/`  | keybinds cheatsheet, always in sync with the niri config  |
-| `mod+space`    | app launcher. macos-like, so it has a built-in calculator |
+| `alt+space`    | app launcher. macos-like, so it has a built-in calculator |
 | `mod+y`        | clipboard history (text and images)                       |
 | `mod+q`        | power menu: power off, reboot, log out, suspend           |
 | `print screen` | screenshot tool                                           |

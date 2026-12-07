@@ -14,7 +14,7 @@ Each of these is a different program, or a different part of the same one.
 
 [niri](https://github.com/YaLTeR/niri) is the Wayland compositor. It owns the screen, draws the windows and handles input. It's a scrolling tiling window manager: windows sit in columns on an endless horizontal strip, and you scroll the strip instead of squeezing windows to fit like in Hyprland.
 
-niri doesn't draw a bar, a launcher or a wallpaper. It leaves those to other programs and talks to them in two ways. The first is keybinds that run commands. When you press `Mod+Space`, niri runs `qs ipc call launcher toggle`. It has no idea what a launcher is, it just runs the command. The second is an IPC socket: niri publishes a stream of events on a Unix socket (a workspace changed, a window opened) and accepts actions back on it ("focus workspace 3").
+niri doesn't draw a bar, a launcher or a wallpaper. It leaves those to other programs and talks to them in two ways. The first is keybinds that run commands. When you press `Alt+Space`, niri runs `qs ipc call launcher toggle`. It has no idea what a launcher is, it just runs the command. The second is an IPC socket: niri publishes a stream of events on a Unix socket (a workspace changed, a window opened) and accepts actions back on it ("focus workspace 3").
 
 Its config lives in [`config/niri/`](../../config/niri). Chapter 21 covers it.
 
