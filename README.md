@@ -160,6 +160,14 @@ if you want to edit the rice live without rebuilding, clone it somewhere and poi
 programs.yurice.configDir = "${config.home.homeDirectory}/yurice/config";
 ```
 
+with a live checkout, `~/.config/yurice/custom` links to the checkout's gitignored `config/custom/`, so your overrides live right next to the rice.
+
+on a mac there's no desktop, but the terminal can still follow your wallpaper colors:
+
+```nix
+programs.yurice.wallpaperSync.enable = true;  # home.nix, macos only. regenerates the palette when the wallpaper changes
+```
+
 </details>
 
 <details>

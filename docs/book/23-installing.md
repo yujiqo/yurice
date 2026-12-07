@@ -217,7 +217,7 @@ The greeter on NixOS is built entirely in Nix: the quickshell folder is copied i
 
 ### The home-manager module
 
-[`nix/home.nix`](../../nix/home.nix) has `desktop.enable`, `terminal.enable` and `configDir`. The interesting one is `configDir`:
+[`nix/home.nix`](../../nix/home.nix) has `desktop.enable`, `terminal.enable`, `wallpaperSync.enable` and `configDir`. The interesting one is `configDir`:
 
 ```nix
   liveCheckout = builtins.isString cfg.configDir;
@@ -241,6 +241,10 @@ By default, `configDir` is a path inside the flake input, so configs are linked 
 
 If you set `configDir` to a string, like `"/home/you/src/yurice/config"`, the module treats it as a live checkout and links with `mkOutOfStoreSymlink`, which points straight at that folder instead of copying it into the store. Now the links work exactly like `install.sh`'s, edits apply as soon as you save, and `git pull` updates you. That's the setup for working on yurice itself.
 
+A live checkout also gets `~/.config/yurice/custom` linked to the checkout's `config/custom/`, which is gitignored, so your overrides sit next to the rice and `git pull` still never touches them. In store mode the module only creates the empty folder, like the installer does. Either way it happens when `desktop.enable` or `terminal.enable` is on, since both the desktop and the terminal configs load files from there.
+
 Directories the programs write into, like `fish` and `nvim`, are linked with `recursive = true` in store mode, so each file is linked separately and the program can still create its own files next to them. `kitty.local.conf` is written with the store path of fish, and it's `mkDefault`, so you can replace it.
+
+On macOS there is no desktop to notice a new wallpaper, so `wallpaperSync.enable` adds a launchd agent that watches the system wallpaper index and runs `yurice-sync`, which calls matugen on the current wallpaper with the matugen config from `configDir`. It skips dynamic and aerial wallpapers, and remembers the last wallpaper in `~/.local/state/yurice/darwin-wallpaper` so it doesn't regenerate for nothing. `yurice-sync --force` regenerates anyway. The script is [`dist/darwin-wallpaper-sync.sh`](../../dist/darwin-wallpaper-sync.sh), and it logs to `~/Library/Logs/yurice-matugen.log`.
 
 The last chapter is how changes are checked before they go in.

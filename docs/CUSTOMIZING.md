@@ -2,6 +2,8 @@
 
 yurice is built so you never have to fork it, or edit files inside the repo, to make it yours. Every config loads one optional file from `~/.config/yurice/custom/` at the very end. `git pull` never touches that folder, and neither does the installer.
 
+With the home-manager module and `configDir` set to a live checkout, `~/.config/yurice/custom` is a link to the checkout's gitignored `config/custom/` instead (chapter 23 of the book).
+
 This page lists every one of those hooks, what the shell's `settings.json` holds, where API keys go, and where the shell keeps its state.
 
 ## The `custom/` folder

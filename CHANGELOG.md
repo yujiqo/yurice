@@ -6,7 +6,12 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ### Added
 
+- `programs.yurice.wallpaperSync.enable` for the home-manager module on macos. a launchd agent regenerates the matugen palette whenever you change the wallpaper, so kitty and the rest of the terminal follow it like they do on linux. run `yurice-sync --force` to regenerate by hand.
 - the new default cursor is rosé pine, with its light dawn variant installed too. pick any installed cursor theme and size under "cursor" in the user settings, and the login screen uses your cursor too. "add a cursor theme" installs a downloaded theme from an archive or folder, and themes you added can be renamed or removed again. each theme in the list shows its own pointer.
+
+### Changed
+
+- with the home-manager module and a live checkout as `configDir`, `~/.config/yurice/custom` now links to the checkout's gitignored `config/custom/`. this also happens with only `terminal.enable`, so your fish and kitty overrides load on macos too. in store mode it's still an empty folder you fill yourself.
 
 ### Fixed
 

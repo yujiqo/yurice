@@ -6,7 +6,7 @@ self: {
 }: let
   cfg = config.programs.yurice;
   packages = import ./packages.nix;
-  inherit (pkgs.stdenv.hostPlatform) isLinux;
+  inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin;
 
   liveCheckout = builtins.isString cfg.configDir;
 
@@ -28,6 +28,16 @@ self: {
   };
 
   noTitlebarButtons = builtins.readFile ../dist/gtk/settings.ini;
+
+  wallpaperSync = pkgs.writeShellApplication {
+    name = "yurice-sync";
+    runtimeInputs = [pkgs.matugen];
+    text =
+      ''
+        matugen_config="${toString cfg.configDir}/matugen/config.toml"
+      ''
+      + builtins.readFile ../dist/darwin-wallpaper-sync.sh;
+  };
 in {
   options.programs.yurice = {
     desktop.enable = lib.mkEnableOption "the yurice desktop (niri, quickshell, matugen theming)";
@@ -35,6 +45,8 @@ in {
     desktop.quickshellPackage = lib.mkPackageOption pkgs "quickshell" {};
 
     terminal.enable = lib.mkEnableOption "the yurice terminal setup (kitty, fish, starship, tmux, neovim, lazygit, fastfetch)";
+
+    wallpaperSync.enable = lib.mkEnableOption "regenerating the matugen palette whenever the macOS wallpaper changes";
 
     configDir = lib.mkOption {
       type = lib.types.either lib.types.path lib.types.str;
@@ -56,11 +68,23 @@ in {
           assertion = cfg.desktop.enable -> isLinux;
           message = "programs.yurice.desktop is Linux only.";
         }
+        {
+          assertion = cfg.wallpaperSync.enable -> isDarwin;
+          message = "programs.yurice.wallpaperSync is macOS only. On Linux the desktop does this itself.";
+        }
       ];
     }
 
     (lib.mkIf (cfg.desktop.enable || cfg.terminal.enable) {
       fonts.fontconfig.enable = true;
+
+      xdg.configFile."yurice/custom" = lib.mkIf liveCheckout (link "custom" {});
+
+      home.activation.yuriceCustomDir = lib.mkIf (!liveCheckout) (lib.hm.dag.entryAfter ["writeBoundary"] ''
+        if [ ! -e "${config.xdg.configHome}/yurice/custom" ]; then
+          run mkdir -p "${config.xdg.configHome}/yurice/custom"
+        fi
+      '');
     })
 
     (lib.mkIf (cfg.desktop.enable && isLinux) {
@@ -73,12 +97,6 @@ in {
         "gtk-3.0/settings.ini".text = noTitlebarButtons;
         "gtk-4.0/settings.ini".text = noTitlebarButtons;
       };
-
-      home.activation.yuriceCustomDir = lib.hm.dag.entryAfter ["writeBoundary"] ''
-        if [ ! -e "${config.xdg.configHome}/yurice/custom" ]; then
-          run mkdir -p "${config.xdg.configHome}/yurice/custom"
-        fi
-      '';
 
       home.activation.yuriceWallpapers = lib.hm.dag.entryAfter ["writeBoundary"] ''
         run ${pkgs.runtimeShell} ${../dist/seed-wallpapers.sh} ${wallpapers} "${config.home.homeDirectory}/Pictures/Wallpapers"
@@ -120,6 +138,31 @@ in {
       };
 
       home.file.".lesskey" = link "less/key" {};
+    })
+
+    (lib.mkIf cfg.wallpaperSync.enable {
+      home.packages = [pkgs.matugen wallpaperSync];
+
+      launchd.agents.yurice-matugen = {
+        enable = true;
+        config = {
+          ProgramArguments = [(lib.getExe wallpaperSync)];
+          WatchPaths = ["${config.home.homeDirectory}/Library/Application Support/com.apple.wallpaper/Store/Index.plist"];
+          RunAtLoad = true;
+          ThrottleInterval = 5;
+          EnvironmentVariables.PATH = lib.concatStringsSep ":" [
+            "${config.home.profileDirectory}/bin"
+            "${config.home.homeDirectory}/.nix-profile/bin"
+            "/opt/homebrew/bin"
+            "/usr/bin"
+            "/bin"
+            "/usr/sbin"
+            "/sbin"
+          ];
+          StandardOutPath = "${config.home.homeDirectory}/Library/Logs/yurice-matugen.log";
+          StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/yurice-matugen.log";
+        };
+      };
     })
   ];
 }
