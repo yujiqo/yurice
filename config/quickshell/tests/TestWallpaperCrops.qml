@@ -69,4 +69,32 @@ QtObject {
     WallpaperCrops.crops = cropsBefore;
     Wallpapers.resolutions = resolutionsBefore;
   }
+
+  function test_magickCropAndKey(t) {
+    t.eq(WallpaperCrops.magickCrop(null), "");
+    t.eq(WallpaperCrops.magickCrop(crop), "%[fx:round(w*0.600000)]x%[fx:round(h*0.630000)]+%[fx:round(w*0.100000)]+%[fx:round(h*0.200000)]");
+    const before = WallpaperCrops.crops;
+    WallpaperCrops.crops = {
+      "/w/a.jpg": crop
+    };
+    t.eq(WallpaperCrops.key("/w/b.jpg"), "/w/b.jpg", "uncropped key is the path");
+    t.eq(WallpaperCrops.key("/w/a.jpg"), "/w/a.jpg|" + WallpaperCrops.magickCrop(crop));
+    WallpaperCrops.crops = before;
+  }
+
+  function test_cropChangesThumbnail(t) {
+    const cropsBefore = WallpaperCrops.crops;
+    const resolutionsBefore = Wallpapers.resolutions;
+    Wallpapers.resolutions = {
+      "/w/a.jpg": image
+    };
+    WallpaperCrops.crops = {};
+    const plain = Wallpapers.thumbPath("/w/a.jpg");
+    WallpaperCrops.crops = {
+      "/w/a.jpg": crop
+    };
+    t.ok(Wallpapers.thumbPath("/w/a.jpg") !== plain, "a crop makes a new thumbnail");
+    WallpaperCrops.crops = cropsBefore;
+    Wallpapers.resolutions = resolutionsBefore;
+  }
 }

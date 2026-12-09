@@ -39,7 +39,7 @@ PanelWindow {
     }
     if (path === "" || front.path === path)
       return;
-    back.file = path === WallpaperPublish.cachedFor && !WallpaperCrops.cropOf(path) ? WallpaperPublish.cacheFile : path;
+    back.file = WallpaperPublish.fileFor(path);
     back.path = path;
     startFade(back);
   }

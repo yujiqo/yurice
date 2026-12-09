@@ -12,7 +12,7 @@ Singleton {
   readonly property string publishDir: `${Paths.shared}/users/${Session.userName}`
   readonly property string avatar: WeebMode.avatar
   readonly property string cachedFor: cachePath.text().trim()
-  readonly property string displayFile: Wallpapers.current !== "" && Wallpapers.current === cachedFor && !WallpaperCrops.cropOf(Wallpapers.current) ? cacheFile : Wallpapers.current
+  readonly property string displayFile: fileFor(Wallpapers.current)
   readonly property string clockJson: JSON.stringify({
     clock24h: Settings.clock24h,
     clockSeconds: Settings.clockSeconds
@@ -23,6 +23,10 @@ Singleton {
   })
   readonly property string cursorSource: Cursor.greeterSource
   property bool pending: false
+
+  function fileFor(path) {
+    return path !== "" && path === cachedFor ? cacheFile : path;
+  }
 
   function schedule() {
     if (Wallpapers.ready)
@@ -35,7 +39,7 @@ Singleton {
       return;
     }
     const size = Wallpapers.screenSize;
-    publisher.command = ["sh", Paths.scripts + "/publish-wallpaper.sh", Wallpapers.current, avatar, Theme.paletteFile, `${size.width}x${size.height}`, cacheFile, publishDir, clockJson, cursorJson, cursorSource];
+    publisher.command = ["sh", Paths.scripts + "/publish-wallpaper.sh", Wallpapers.current, avatar, Theme.paletteFile, `${size.width}x${size.height}`, cacheFile, publishDir, clockJson, cursorJson, cursorSource, WallpaperCrops.magickCrop(WallpaperCrops.cropOf(Wallpapers.current))];
     publisher.running = true;
   }
 
@@ -48,6 +52,13 @@ Singleton {
       root.schedule();
     }
     function onScreenSizeChanged() {
+      root.schedule();
+    }
+  }
+
+  Connections {
+    target: WallpaperCrops
+    function onCropsChanged() {
       root.schedule();
     }
   }

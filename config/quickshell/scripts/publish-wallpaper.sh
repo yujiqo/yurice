@@ -1,10 +1,15 @@
 #!/bin/sh
-wall="$1"; avatar="$2"; colors="$3"; size="$4"; cache="$5"; dir="$6"; clock="$7"; cursor="$8"; cursor_dir="$9"
+wall="$1"; avatar="$2"; colors="$3"; size="$4"; cache="$5"; dir="$6"; clock="$7"; cursor="$8"; cursor_dir="$9"; crop="${10}"
+key="$wall${crop:+|$crop}"
 mkdir -p "$(dirname "$cache")"
-if [ -f "$wall" ] && [ "$(cat "$cache.path" 2>/dev/null)" != "$wall" ]; then
-  magick "$wall[0]" -resize "$size^" -strip -quality 95 "$cache.tmp.jpg" || exit 1
+if [ -f "$wall" ] && [ "$(cat "$cache.path" 2>/dev/null)" != "$key" ]; then
+  if [ -n "$crop" ]; then
+    magick "$wall[0]" -crop "$crop" +repage -resize "$size^" -strip -quality 95 "$cache.tmp.jpg" || exit 1
+  else
+    magick "$wall[0]" -resize "$size^" -strip -quality 95 "$cache.tmp.jpg" || exit 1
+  fi
   mv "$cache.tmp.jpg" "$cache"
-  printf %s "$wall" > "$cache.path"
+  printf %s "$key" > "$cache.path"
 fi
 [ -d "$dir" ] && [ -w "$dir" ] || exit 0
 if [ -f "$wall" ] && [ -f "$cache" ]; then

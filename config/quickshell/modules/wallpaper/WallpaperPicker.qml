@@ -413,6 +413,7 @@ PanelWindow {
           readonly property bool ready: thumbReady && (!isAnchor || done(full))
           readonly property int distance: Math.abs(root.col(index) - root.col(root.anchorIndex)) + Math.abs(root.row(index) - root.row(root.anchorIndex))
           readonly property real revealAt: Math.min(distance * Theme.pickerStagger, 1 - Theme.pickerRevealWidth)
+          readonly property var frame: WallpaperCrops.frameFor(tile.modelData, Qt.size(root.tileW * root.dpr, root.tileH * root.dpr))
 
           x: root.col(index) * (root.tileW + root.gap)
           y: root.row(index) * (root.tileH + root.gap)
@@ -443,8 +444,8 @@ PanelWindow {
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             mipmap: true
-            source: tile.needsFull ? Paths.fileUrl(tile.modelData === WallpaperPublish.cachedFor ? WallpaperPublish.cacheFile : tile.modelData) : ""
-            sourceSize: Qt.size(root.tileW * root.dpr, root.tileH * root.dpr)
+            source: tile.needsFull ? Paths.fileUrl(WallpaperPublish.fileFor(tile.modelData)) : ""
+            sourceSize: tile.frame ? tile.frame.sourceSize : Qt.size(root.tileW * root.dpr, root.tileH * root.dpr)
             visible: false
           }
 
@@ -454,6 +455,8 @@ PanelWindow {
             property size size: Qt.size(width, height)
             property real radius: tile.radius
             property vector4d uvRect: {
+              if (image === full && tile.frame)
+                return Qt.vector4d(tile.frame.x, tile.frame.y, tile.frame.w, tile.frame.h);
               const iw = image.implicitWidth;
               const ih = image.implicitHeight;
               if (iw <= 0 || ih <= 0 || width <= 0 || height <= 0)

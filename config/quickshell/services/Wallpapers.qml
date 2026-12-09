@@ -15,7 +15,7 @@ Singleton {
   property bool stateLoaded: false
   property bool safeLoaded: false
   property var safeFiles: ({})
-  readonly property bool ready: stateLoaded && safeLoaded && WeebMode.loaded
+  readonly property bool ready: stateLoaded && safeLoaded && WeebMode.loaded && WallpaperCrops.loaded
   readonly property bool hideUnsafe: WeebMode.hidesWallpapers
   readonly property int safeCount: allWallpapers.filter(path => isSafe(path)).length
 
@@ -47,6 +47,7 @@ Singleton {
   }
   readonly property string screenResolution: `${screenSize.width}x${screenSize.height}`
   readonly property string thumbDir: Paths.cache + "/wallpaper-thumbs"
+  readonly property string paletteImage: Paths.cache + "/wallpaper-palette.jpg"
   readonly property size thumbSize: {
     if (screenSize.height <= 0)
       return Qt.size(0, 0);
@@ -57,8 +58,13 @@ Singleton {
   property var thumbs: ({})
   property bool thumbsDirty: false
 
+  function thumbCrop(path) {
+    return WallpaperCrops.magickCrop(WallpaperCrops.fitFrame(WallpaperCrops.cropOf(path), resolutions[path], thumbSize));
+  }
+
   function thumbPath(path) {
-    const key = `${path}|${modified[path] ?? 0}|${thumbSize.width}x${thumbSize.height}`;
+    const crop = thumbCrop(path);
+    const key = `${path}|${modified[path] ?? 0}|${thumbSize.width}x${thumbSize.height}` + (crop === "" ? "" : `|${crop}`);
     return `${thumbDir}/${Qt.md5(key)}.jpg`;
   }
 
@@ -78,12 +84,21 @@ Singleton {
     }
     const args = [];
     for (const p of allWallpapers)
-      args.push(p, thumbPath(p));
+      args.push(p, thumbPath(p), thumbCrop(p));
     thumbGen.command = ["sh", Paths.scripts + "/wallpaper-thumbs.sh", `${thumbSize.width}x${thumbSize.height}`, thumbDir].concat(args);
     thumbGen.running = true;
   }
 
   onThumbSizeChanged: thumbDebounce.restart()
+  onResolutionsChanged: thumbDebounce.restart()
+
+  Connections {
+    target: WallpaperCrops
+    function onCropsChanged() {
+      thumbDebounce.restart();
+      root.syncPalette();
+    }
+  }
 
   Timer {
     id: thumbDebounce
@@ -145,7 +160,7 @@ Singleton {
   }
 
   function syncPalette() {
-    if (ready && current !== "" && current !== state.palette)
+    if (ready && current !== "" && WallpaperCrops.key(current) !== state.palette)
       generatePalette(current);
   }
 
@@ -230,9 +245,11 @@ Singleton {
       pendingPalette = path;
       return;
     }
-    matugen.path = path;
+    const crop = WallpaperCrops.magickCrop(WallpaperCrops.cropOf(path));
+    const image = crop === "" ? path : paletteImage;
+    matugen.key = WallpaperCrops.key(path);
     matugen.mode = ThemeMode.mode;
-    matugen.command = ["matugen", "image", path, "-c", matugenConfig, "-m", matugen.mode, "--source-color-index", "0", "-q"];
+    matugen.command = ["sh", "-c", '[ -z "$1" ] || { mkdir -p "${3%/*}" && magick "$2[0]" -crop "$1" +repage -resize "1024x1024>" "$3"; } || exit 1; shift 2; exec matugen image "$@"', "sh", crop, path, image, "-c", matugenConfig, "-m", matugen.mode, "--source-color-index", "0", "-q"];
     matugen.running = true;
   }
 
@@ -264,7 +281,7 @@ Singleton {
   Process {
     id: matugen
     property string mode: ""
-    property string path: ""
+    property string key: ""
     stderr: StdioCollector {
       id: matugenErr
     }
@@ -272,7 +289,7 @@ Singleton {
       if (exitCode !== 0) {
         console.warn("Wallpapers: matugen failed:", matugenErr.text);
       } else {
-        state.palette = path;
+        state.palette = key;
         stateFile.writeAdapter();
         ThemeMode.markApplied(mode);
       }

@@ -8,6 +8,7 @@ Singleton {
   id: root
 
   property var crops: ({})
+  property bool loaded: false
 
   function cropOf(path) {
     return crops[path] ?? null;
@@ -63,12 +64,25 @@ Singleton {
     return frame;
   }
 
+  function magickCrop(frame) {
+    if (!frame)
+      return "";
+    const f = value => value.toFixed(6);
+    return `%[fx:round(w*${f(frame.w)})]x%[fx:round(h*${f(frame.h)})]+%[fx:round(w*${f(frame.x)})]+%[fx:round(h*${f(frame.y)})]`;
+  }
+
+  function key(path) {
+    const crop = magickCrop(cropOf(path));
+    return crop === "" ? path : `${path}|${crop}`;
+  }
+
   function readCrops() {
     try {
       crops = JSON.parse(cropFile.text()) ?? {};
     } catch (e) {
       crops = {};
     }
+    loaded = true;
   }
 
   FileView {
@@ -79,5 +93,9 @@ Singleton {
     printErrors: false
     onFileChanged: reload()
     onLoaded: root.readCrops()
+    onLoadFailed: {
+      root.crops = {};
+      root.loaded = true;
+    }
   }
 }
