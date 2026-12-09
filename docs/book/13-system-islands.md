@@ -332,18 +332,31 @@ While plugged in, a filled `bolt` icon fades in over the middle of the body, dra
 
 [`ResourcesIsland.qml`](../../config/quickshell/modules/bar/ResourcesIsland.qml) is off by default (`optIn` in chapter 10). It shows the numbers from `Resources` (chapter 7): CPU, GPU, RAM, swap, disk and fan, whichever `resourcesPill` in the settings asks for. `Resources.pill` keeps them in that fixed order and drops the ones the machine doesn't have, and a `Repeater` over a `ScriptModel` turns each id into a segment with a value next to it. On hover the segments reveal their names (`CPU`, `GPU`), like the other islands.
 
-The values change every 2 seconds, and the island shouldn't change width every time CPU goes from 9 to 12 percent. Agave is a monospaced font, so padding every value to the same number of characters is enough:
+The values change every 2 seconds, and jumping from 9 to 12 percent looks twitchy. So each segment doesn't show the number itself: a `Spring` (chapter 5) follows it, and the label shows the spring's rounded value, so the number counts up or down to the new one. When it gains or loses a digit, the width follows a second spring instead of snapping, and the island grows or shrinks smoothly:
 
 ```qml
-  function valueText(id) {
-    if (id === "fan")
-      return Resources.ready ? String(Resources.fan).padStart(4) : "   –";
-    const percent = Resources.percentOf(id);
-    return (percent < 0 ? "–" : Math.round(percent) + "%").padStart(3);
-  }
+      Item {
+        anchors.verticalCenter: parent.verticalCenter
+        implicitWidth: valueWidth.value
+        implicitHeight: value.implicitHeight
+        clip: valueWidth.running
+
+        Label {
+          id: value
+          text: metric.current < 0 ? "–" : Math.round(counter.value) + (metric.isFan ? "" : "%")
+        }
+
+        Spring {
+          id: valueWidth
+          target: value.implicitWidth
+          Component.onCompleted: snap()
+        }
+      }
 ```
 
-[`modules/bar/ResourcesIsland.qml:11-16`](../../config/quickshell/modules/bar/ResourcesIsland.qml#L11-L16)
+[`modules/bar/ResourcesIsland.qml:68-84`](../../config/quickshell/modules/bar/ResourcesIsland.qml#L68-L84)
+
+`Label` has a `smooth` mode that springs its width too, but it also fades the text in on every change, and a counting number changes on every frame.
 
 Each icon is `Theme.resources`, and `Resources.colorOf` turns it `Theme.warn` or `Theme.bad` when the value passes one of the two limits in `Theme.resourceLimits`, for example 80 and 95 percent for CPU. On a machine with two GPUs, the GPU segment follows the discrete one while it's awake and falls back to the integrated one when it sleeps.
 
