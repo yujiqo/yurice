@@ -34,7 +34,7 @@ main() {
 }
 ```
 
-[`install.sh:899-926`](../../install.sh#L899-L926)
+[`install.sh:926-953`](../../install.sh#L926-L953)
 
 ### Components
 
@@ -142,7 +142,7 @@ link() {
 
 If the link already exists, nothing happens, so running the script again is safe. If something else is there, your old niri config say, it's moved to `~/.local/state/yurice/backup/<date>/` with its path kept, not deleted.
 
-Besides the links, the desktop step creates `~/.config/yurice/custom/`, installs the cliphist and polkit agent user services, sets the GTK icon theme and hides title bar buttons, copies the bundled wallpapers into `~/Pictures/Wallpapers` (once, and never over your own files), and enables Bluetooth, power profiles and NetworkManager. If another network manager is running, it asks before switching, since the Wi-Fi panel only works with NetworkManager. The terminal step writes `kitty.local.conf` with your fish path (chapter 22) and offers to make fish your login shell.
+Besides the links, the desktop step creates `~/.config/yurice/custom/`, installs the cliphist and polkit agent user services, sets the GTK icon theme and hides title bar buttons, copies the bundled wallpapers into `~/Pictures/Wallpapers` (once, and never over your own files), and enables Bluetooth, power profiles and NetworkManager. If another network manager is running, it asks before switching, since the Wi-Fi panel only works with NetworkManager. If LibreOffice is installed and its Python bridge imports, it also sets up fast office file previews (see [The home-manager module](#the-home-manager-module) for how they work): it writes the shim to `~/.local/share/yurice/sushi/libreoffice`, puts that folder first on the previewer's `PATH` with a D-Bus service file in `~/.local/share/dbus-1/services/` that overrides the system one, and enables `yurice-office.service`. On Debian the bridge is the `python3-uno` package. The terminal step writes `kitty.local.conf` with your fish path (chapter 22) and offers to make fish your login shell.
 
 ### Remembering everything
 
@@ -192,7 +192,7 @@ The greeter is a copy, not a link, so after `git pull` you re-run `./install.sh 
     esac
 ```
 
-[`install.sh:872-886`](../../install.sh#L872-L886)
+[`install.sh:899-913`](../../install.sh#L899-L913)
 
 Links are removed only if they're still links, and the newest backup of each is moved back. Your old greetd config and your old display manager come back. Packages stay installed, since other programs may need them, and the backups folder is kept in case you want something from it. Your `custom/` folder, state and wallpapers aren't in the manifest, so they're never touched.
 
@@ -207,7 +207,7 @@ Links are removed only if they're still links, and the newest backup of each is 
 
 [`flake.nix:12-13`](../../flake.nix#L12-L13)
 
-The split follows what needs root. The NixOS module handles the system: niri, PipeWire, UPower, power profiles, Bluetooth, NetworkManager, portals, fonts, Qt and GTK integration, and the greeter. The home-manager module handles your user: packages, config links, cliphist, the polkit agent and dconf settings. The README shows how to wire them into a flake.
+The split follows what needs root. The NixOS module handles the system: niri, PipeWire, UPower, power profiles, Bluetooth, NetworkManager, portals, fonts, Qt and GTK integration, and the greeter. The home-manager module handles your user: packages, config links, cliphist, the polkit agent, office file previews and dconf settings. The README shows how to wire them into a flake.
 
 ### The NixOS module
 
@@ -217,7 +217,7 @@ The greeter on NixOS is built entirely in Nix: the quickshell folder is copied i
 
 ### The home-manager module
 
-[`nix/home.nix`](../../nix/home.nix) has `desktop.enable`, `terminal.enable`, `wallpaperSync.enable` and `configDir`. The interesting one is `configDir`:
+[`nix/home.nix`](../../nix/home.nix) has `desktop.enable`, `desktop.quickshellPackage`, `desktop.libreofficePackage`, `terminal.enable`, `wallpaperSync.enable` and `configDir`. The interesting one is `configDir`:
 
 ```nix
   liveCheckout = builtins.isString cfg.configDir;
@@ -244,6 +244,8 @@ If you set `configDir` to a string, like `"/home/you/src/yurice/config"`, the mo
 A live checkout also gets `~/.config/yurice/custom` linked to the checkout's `config/custom/`, which is gitignored, so your overrides sit next to the rice and `git pull` still never touches them. In store mode the module only creates the empty folder, like the installer does. Either way it happens when `desktop.enable` or `terminal.enable` is on, since both the desktop and the terminal configs load files from there.
 
 Directories the programs write into, like `fish` and `nvim`, are linked with `recursive = true` in store mode, so each file is linked separately and the program can still create its own files next to them. `kitty.local.conf` is written with the store path of fish, and it's `mkDefault`, so you can replace it.
+
+`desktop.libreofficePackage` makes office file previews faster. Nautilus previews files with sushi, and sushi previews a docx or pptx by running `libreoffice --convert-to pdf --outdir ~/.cache/sushi <file>` and showing the PDF. Each of those calls starts LibreOffice from scratch, which takes about 2 s for a short docx and 4 s for a 650 KB pptx. When the option is set, `yurice-office.service` keeps one headless LibreOffice running with its own profile in `~/.cache/yurice/libreoffice`, so it never mixes with the LibreOffice you open yourself. sushi is rebuilt with a `libreoffice` shim first on its `PATH`. The shim, [`dist/sushi-libreoffice.py`](../../dist/sushi-libreoffice.py), sends the conversion to the running LibreOffice over its UNO pipe, which takes about 0.4 s for the same docx and 1.7 s for the pptx. If the service isn't running, or sushi ever calls it with other arguments, the shim runs the real `libreoffice` instead, so previews still work, just slowly. The shim runs with the Python LibreOffice was built with, because its `uno` module only loads into that one.
 
 On macOS there is no desktop to notice a new wallpaper, so `wallpaperSync.enable` adds a launchd agent that watches the system wallpaper index and runs `yurice-sync`, which calls matugen on the current wallpaper with the matugen config from `configDir`. It skips dynamic and aerial wallpapers, and remembers the last wallpaper in `~/.local/state/yurice/darwin-wallpaper` so it doesn't regenerate for nothing. `yurice-sync --force` regenerates anyway. The script is [`dist/darwin-wallpaper-sync.sh`](../../dist/darwin-wallpaper-sync.sh), and it logs to `~/Library/Logs/yurice-matugen.log`.
 

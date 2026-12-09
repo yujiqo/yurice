@@ -29,6 +29,31 @@ self: {
 
   noTitlebarButtons = builtins.readFile ../dist/gtk/settings.ini;
 
+  office = cfg.desktop.libreofficePackage;
+
+  sushiLibreoffice = pkgs.replaceVarsWith {
+    name = "libreoffice";
+    src = ../dist/sushi-libreoffice.py;
+    dir = "bin";
+    isExecutable = true;
+    replacements = {
+      python = "${office.unwrapped.python}/bin/python3";
+      program = "${office.unwrapped}/lib/libreoffice/program";
+    };
+  };
+
+  sushi =
+    if office == null
+    then pkgs.sushi
+    else
+      pkgs.sushi.overrideAttrs (old: {
+        preFixup =
+          (old.preFixup or "")
+          + ''
+            gappsWrapperArgs+=(--prefix PATH : ${sushiLibreoffice}/bin)
+          '';
+      });
+
   wallpaperSync = pkgs.writeShellApplication {
     name = "yurice-sync";
     runtimeInputs = [pkgs.matugen];
@@ -43,6 +68,16 @@ in {
     desktop.enable = lib.mkEnableOption "the yurice desktop (niri, quickshell, matugen theming)";
 
     desktop.quickshellPackage = lib.mkPackageOption pkgs "quickshell" {};
+
+    desktop.libreofficePackage = lib.mkPackageOption pkgs "libreoffice" {
+      nullable = true;
+      default = null;
+      extraDescription = ''
+        When set, this LibreOffice runs in the background as yurice-office.service,
+        and Nautilus previews (sushi) of docx, pptx and other office files go
+        through it instead of starting LibreOffice for every file.
+      '';
+    };
 
     terminal.enable = lib.mkEnableOption "the yurice terminal setup (kitty, fish, starship, tmux, neovim, lazygit, fastfetch)";
 
@@ -109,7 +144,21 @@ in {
 
       services.polkit-gnome.enable = true;
 
-      dbus.packages = [pkgs.sushi];
+      dbus.packages = [sushi];
+
+      systemd.user.services.yurice-office = lib.mkIf (office != null) {
+        Unit = {
+          Description = "LibreOffice for yurice's office file previews";
+          PartOf = ["graphical-session.target"];
+          After = ["graphical-session.target"];
+        };
+        Service = {
+          ExecStart = ''${office}/bin/soffice --headless --invisible --nologo --norestore --nodefault -env:UserInstallation=file://%C/yurice/libreoffice "--accept=pipe,name=yurice-office;urp;"'';
+          Restart = "on-failure";
+        };
+        Install.WantedBy = ["graphical-session.target"];
+      };
+
       systemd.user.sessionVariables.GST_PLUGIN_SYSTEM_PATH_1_0 = "${pkgs.gst_all_1.gst-libav}/lib/gstreamer-1.0";
       xdg.dataFile."sushi/viewers/markdown.js".source = pkgs.replaceVars ../dist/sushi-markdown.js {
         cmark = "${pkgs.cmark-gfm}/bin/cmark-gfm";

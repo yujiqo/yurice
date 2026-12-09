@@ -27,6 +27,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 - the dock no longer wraps its last icon onto a second row when you have a lot of apps. once the dock reaches its widest, the icons shrink so they all fit on one row.
 - in panels, `j` and `k` move to the row above or below instead of jumping to a small button inside it. in the wi-fi panel, `j` from the switch now lands on the first network, not on its delete button.
 - the connectivity island now grows and shrinks smoothly when a network loses or gets back its internet, instead of jumping to the new width.
+- previewing a docx or pptx in nautilus is about twice as fast when libreoffice is installed (0.4 s instead of 2 s for a short docx). yurice keeps one libreoffice running in the background for previews, which uses about 500 MB of ram. `install.sh` sets it up when it finds libreoffice, and with the home-manager module you set `programs.yurice.desktop.libreofficePackage = pkgs.libreoffice;`.
 
 ## [1.3.0] - 2026-12-04
 

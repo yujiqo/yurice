@@ -664,6 +664,32 @@ enable_system_service() {
   run sudo systemctl enable "$1"
 }
 
+install_office_previews() {
+  soffice=$(command -v soffice || true)
+  previewer_service=/usr/share/dbus-1/services/org.gnome.NautilusPreviewer.service
+  [ -n "$soffice" ] && [ -f "$previewer_service" ] || return 0
+  program=$(dirname "$(readlink -f "$soffice")")
+  if [ ! -f "$program/fundamentalrc" ] || ! python3 -c "import sys; sys.path.insert(0, '$program'); import uno" 2>/dev/null; then
+    warn "libreoffice has no python bridge, so office previews stay slow. On Debian, install python3-uno and run this again"
+    return 0
+  fi
+
+  say "keeping libreoffice running for office previews"
+  shim_dir=$data_home/yurice/sushi
+  sed -e "s|@python@|$(command -v python3)|" -e "s|@program@|$program|" "$repo/dist/sushi-libreoffice.py" |
+    write_user "$shim_dir/libreoffice"
+  run chmod +x "$shim_dir/libreoffice"
+  printf '[D-BUS Service]\nName=org.gnome.NautilusPreviewer\nExec=/usr/bin/env PATH=%s:/usr/local/bin:/usr/bin:/bin %s\n' \
+    "$shim_dir" "$(sed -n 's/^Exec=//p' "$previewer_service")" |
+    write_user "$data_home/dbus-1/services/org.gnome.NautilusPreviewer.service"
+  sed "s|@soffice@|$soffice|" "$repo/dist/systemd/yurice-office.service" |
+    write_user "$config_home/systemd/user/yurice-office.service"
+  record "unit yurice-office.service"
+  run systemctl --user daemon-reload || true
+  run systemctl --user enable yurice-office.service ||
+    warn "enable it later with: systemctl --user enable yurice-office.service"
+}
+
 install_desktop() {
   say "linking desktop configs"
   link "$repo/config/niri" "$config_home/niri"
@@ -675,6 +701,7 @@ install_desktop() {
 
   sed "s|@cmark@|$(command -v cmark-gfm || echo /usr/bin/cmark-gfm)|" "$repo/dist/sushi-markdown.js" |
     write_user "$data_home/sushi/viewers/markdown.js"
+  install_office_previews
   printf 'QT_WAYLAND_DISABLE_WINDOWDECORATION=1\n' | write_user "$config_home/environment.d/yurice.conf"
 
   say "enabling clipboard history"

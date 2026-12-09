@@ -155,6 +155,12 @@ programs.yurice.desktop.quickshellPackage = pkgs.unstable.quickshell;  # home.ni
 programs.yurice.greeter.quickshellPackage = pkgs.unstable.quickshell;  # configuration.nix
 ```
 
+if you have libreoffice, give it to yurice too. it keeps one running in the background, so previewing a docx or pptx in nautilus takes under 2 s instead of up to 4 s. it costs about 500 MB of ram. on arch and debian `install.sh` does this by itself when libreoffice is installed.
+
+```nix
+programs.yurice.desktop.libreofficePackage = pkgs.libreoffice;  # home.nix
+```
+
 if you want to edit the rice live without rebuilding, clone it somewhere and point `configDir` at the checkout:
 
 ```nix

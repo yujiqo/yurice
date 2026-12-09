@@ -119,6 +119,19 @@ systemctl --user status polkit-gnome-authentication-agent-1   # NixOS
 - **Arch / Debian:** if `install.sh` warned that no polkit agent was found, install `polkit-gnome` (Arch) or `mate-polkit` (Debian) and run `./install.sh` again.
 - **NixOS:** gvfs and udisks2 come from `programs.yurice.enable` and the agent from `programs.yurice.desktop.enable`, so make sure you didn't turn them off in your host config.
 
+## Office file previews are slow
+
+Pressing space on a docx or pptx in Nautilus should take under 2 seconds. If it takes longer, the preview is starting a new LibreOffice instead of using the one `yurice-office.service` keeps running. Check the service:
+
+```sh
+systemctl --user status yurice-office
+```
+
+- **Arch / Debian:** `install.sh` only sets this up when LibreOffice is installed and its Python bridge works. On Debian, install `python3-uno` and run `./install.sh` again.
+- **NixOS:** set `programs.yurice.desktop.libreofficePackage = pkgs.libreoffice;` in your home config.
+
+A previewer that is already running keeps its old `PATH`, so after the first setup, run `pkill -f org.gnome.NautilusPreviewer` or log out and back in.
+
 ## Wi-Fi sign-in page never shows up
 
 Hotel, café and airport networks that need a sign-in page are found by NetworkManager's connectivity check. When it sees one, the Wi-Fi segment reads "Sign in" and the Wi-Fi panel has a row that opens the page. If that never happens, check whether the check is on:
