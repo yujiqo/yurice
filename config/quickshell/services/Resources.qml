@@ -35,6 +35,8 @@ Singleton {
   readonly property var fans: stats.fans
   readonly property int fan: fans.reduce((most, fan) => Math.max(most, fan.rpm), 0)
   readonly property var history: stats.history
+  readonly property var metrics: ["cpu", "gpu", "ram", "swap", "disk", "fan"]
+  readonly property var pill: metrics.filter(id => Settings.resourcesPill.includes(id) && has(id))
 
   readonly property var vendors: ({
       "0x8086": "Intel",
@@ -181,6 +183,26 @@ Singleton {
 
   function clampPercent(value) {
     return Math.max(0, Math.min(100, value || 0));
+  }
+
+  function has(id) {
+    if (id === "gpu")
+      return gpus.length > 0;
+    if (id === "swap")
+      return swap !== null;
+    if (id === "fan")
+      return fans.length > 0;
+    return metrics.includes(id);
+  }
+
+  function percentOf(id) {
+    if (id === "cpu")
+      return ready ? cpu : -1;
+    if (id === "gpu")
+      return gpu?.busy ?? -1;
+    if (id === "ram" || id === "swap" || id === "disk")
+      return root[id]?.percent ?? -1;
+    return -1;
   }
 
   function level(id, percent) {

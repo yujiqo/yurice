@@ -81,6 +81,21 @@ QtObject {
     t.eq(Resources.level("fan", 9000), 0);
   }
 
+  function test_pill(t) {
+    const saved = Settings.values;
+    t.ok(!Resources.ready);
+    t.eq(Resources.percentOf("cpu"), -1);
+    Settings.values = Object.assign({}, saved, {
+      resourcesPill: undefined
+    });
+    t.eq(Resources.pill, ["cpu", "ram"]);
+    Settings.values = Object.assign({}, saved, {
+      resourcesPill: ["disk", "fan", "cpu", "swap"]
+    });
+    t.eq(Resources.pill, ["cpu", "disk"]);
+    Settings.values = saved;
+  }
+
   function test_history(t) {
     const history = {};
     for (let i = 0; i < Theme.resourceHistory + 5; i++)

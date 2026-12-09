@@ -285,6 +285,14 @@ PanelWindow {
     }
 
     BarSlot {
+      shown: !Islands.hidden.includes("resources")
+      animate: Islands.ready
+
+      ResourcesIsland {
+        host: root
+      }
+    }
+    BarSlot {
       shown: !Islands.hidden.includes("connectivity")
       animate: Islands.ready
 

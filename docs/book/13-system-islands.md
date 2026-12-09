@@ -328,6 +328,25 @@ The charge isn't a font icon. Material Symbols only has battery icons in a few s
 
 While plugged in, a filled `bolt` icon fades in over the middle of the body, drawn twice: a larger copy in `Theme.surface` underneath cuts an outline around the `Theme.text` bolt on top, so it reads over both the charge and the hole. The whole glyph is one color, like a font icon, taken from `Battery.glyphColor`: `Theme.charging` while plugged in, `Theme.bad` on battery at `Theme.batteryLow` (20) percent or less, and `Theme.text` otherwise. The percentage sits to the left of it. The battery panel's header keeps the Material icon and uses `Battery.color`, which picks between the same green and red but falls back to `Theme.good` instead of the text color.
 
+## System resources
+
+[`ResourcesIsland.qml`](../../config/quickshell/modules/bar/ResourcesIsland.qml) is off by default (`optIn` in chapter 10). It shows the numbers from `Resources` (chapter 7): CPU, GPU, RAM, swap, disk and fan, whichever `resourcesPill` in the settings asks for. `Resources.pill` keeps them in that fixed order and drops the ones the machine doesn't have, and a `Repeater` over a `ScriptModel` turns each id into a segment with a value next to it. On hover the segments reveal their names (`CPU`, `GPU`), like the other islands.
+
+The values change every 2 seconds, and the island shouldn't change width every time CPU goes from 9 to 12 percent. Agave is a monospaced font, so padding every value to the same number of characters is enough:
+
+```qml
+  function valueText(id) {
+    if (id === "fan")
+      return Resources.ready ? String(Resources.fan).padStart(4) : "   –";
+    const percent = Resources.percentOf(id);
+    return (percent < 0 ? "–" : Math.round(percent) + "%").padStart(3);
+  }
+```
+
+[`modules/bar/ResourcesIsland.qml:21-26`](../../config/quickshell/modules/bar/ResourcesIsland.qml#L21-L26)
+
+Each icon is `Theme.resources`, and turns `Theme.warn` or `Theme.bad` when `Resources.level` says the value passed one of the two limits in `Theme.resourceLimits`, for example 80 and 95 percent for CPU. On a machine with two GPUs, the GPU segment follows the discrete one while it's awake and falls back to the integrated one when it sleeps.
+
 ## Tray
 
 Apps that keep running without a window, like Steam, Telegram or blueman, publish a StatusNotifierItem over D-Bus. Quickshell's `Quickshell.Services.SystemTray` module registers itself as the watcher that collects them, and [`services/Tray.qml`](../../config/quickshell/services/Tray.qml) turns its model into a plain array:

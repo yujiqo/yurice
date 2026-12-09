@@ -52,7 +52,7 @@ Each `hides*` property has one or two readers, and each reader does its own smal
 
 Wallpapers. [`Wallpapers.qml`](../../config/quickshell/services/Wallpapers.qml) keeps a list of files marked safe, in `wallpaper-safe.json`. While `hidesWallpapers` is true, its `wallpapers` list only has safe files, and it remembers a separate current wallpaper for this mode in `normiePath`. Switching modes switches between the two wallpapers, and with them the whole color scheme. You mark a wallpaper safe by right-clicking it in the wallpaper library, and wallhaven downloads that are SFW and not anime are marked safe automatically (chapter 14). With no safe wallpapers at all, the library says "No safe wallpapers yet, mark some in Weeb mode".
 
-Islands. [`Islands.shown`](../../config/quickshell/services/Islands.qml#L85-L97) calls `WeebMode.hidesIsland(id)` (chapter 10), so hidden islands slide off the bar through their `BarSlot`s and their panels refuse to open. Danbooru is stored as its own flag, `hideDanbooru`, instead of in the `hideIslands` list, and `islandHidden` handles both.
+Islands. [`Islands.shown`](../../config/quickshell/services/Islands.qml#L96-L108) calls `WeebMode.hidesIsland(id)` (chapter 10), so hidden islands slide off the bar through their `BarSlot`s and their panels refuse to open. Danbooru is stored as its own flag, `hideDanbooru`, instead of in the `hideIslands` list, and `islandHidden` handles both.
 
 Search filters. `WallSearch` drops the anime category bit and forces purity to SFW, and the panel hides those chips. `Danbooru` adds `rating:g` to every search and hides the safe-only toggle. Both reset their current results when the mode switches, so the grid can't still be showing results from the other mode.
 

@@ -29,6 +29,7 @@ Singleton {
   readonly property color balanced: secondary
   readonly property color weather: primary
   readonly property color wallpaper: secondary
+  readonly property color resources: primary
 
   // --- Surfaces / text ---
   readonly property color surface: palette.surface || "#040e0d"

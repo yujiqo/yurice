@@ -28,6 +28,24 @@ QtObject {
     t.ok(Islands.enabled("connectivity"));
   }
 
+  function test_optInIsland(t) {
+    const before = Settings.values;
+    Settings.values = Object.assign({}, before, {
+      hiddenIslands: [],
+      shownIslands: undefined
+    });
+    t.ok(!Islands.enabled("resources"));
+    t.ok(Islands.hidden.includes("resources"));
+    t.ok(Islands.enabled("connectivity"));
+    Settings.values = Object.assign({}, before, {
+      hiddenIslands: ["resources"],
+      shownIslands: ["resources"]
+    });
+    t.ok(Islands.enabled("resources"));
+    t.ok(!Islands.hidden.includes("resources"));
+    Settings.values = before;
+  }
+
   function test_invalidSetting(t) {
     const before = Settings.values;
     Settings.values = Object.assign({}, before, {
