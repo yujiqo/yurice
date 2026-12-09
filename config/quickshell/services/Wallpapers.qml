@@ -83,8 +83,14 @@ Singleton {
       return;
     }
     const args = [];
-    for (const p of allWallpapers)
-      args.push(p, thumbPath(p), thumbCrop(p));
+    const kept = {};
+    for (const p of allWallpapers) {
+      const file = thumbPath(p);
+      args.push(p, file, thumbCrop(p));
+      if (thumbs[file])
+        kept[file] = true;
+    }
+    thumbs = kept;
     thumbGen.command = ["sh", Paths.scripts + "/wallpaper-thumbs.sh", `${thumbSize.width}x${thumbSize.height}`, thumbDir].concat(args);
     thumbGen.running = true;
   }
