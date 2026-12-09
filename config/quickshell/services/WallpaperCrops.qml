@@ -17,6 +17,8 @@ Singleton {
   }
 
   function set(path, crop) {
+    if (!crop && !cropOf(path))
+      return;
     const next = Object.assign({}, crops);
     if (crop)
       next[path] = {

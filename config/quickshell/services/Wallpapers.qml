@@ -57,6 +57,7 @@ Singleton {
   property var modified: ({})
   property var thumbs: ({})
   property var thumbJobs: ({})
+  property var thumbsDone: []
   property bool thumbsDirty: false
 
   function thumbCrop(path) {
@@ -77,6 +78,17 @@ Singleton {
       return Paths.fileUrl(file);
     const previous = Object.keys(thumbs).find(other => thumbs[other] === path);
     return previous ? Paths.fileUrl(previous) : "";
+  }
+
+  function addThumbs() {
+    const added = thumbsDone.filter(file => thumbs[file] !== thumbJobs[file]);
+    thumbsDone = [];
+    if (added.length === 0)
+      return;
+    const next = Object.assign({}, thumbs);
+    for (const file of added)
+      next[file] = thumbJobs[file];
+    thumbs = next;
   }
 
   function makeThumbs() {
@@ -128,18 +140,22 @@ Singleton {
       onRead: line => {
         if (line === "")
           return;
-        const next = Object.assign({}, root.thumbs);
-        next[line] = root.thumbJobs[line];
-        root.thumbs = next;
+        root.thumbsDone.push(line);
+        Qt.callLater(root.addThumbs);
       }
     }
     onExited: () => {
+      root.addThumbs();
       const kept = {};
+      let removed = false;
       for (const file in root.thumbs) {
         if (root.thumbJobs[file])
           kept[file] = root.thumbs[file];
+        else
+          removed = true;
       }
-      root.thumbs = kept;
+      if (removed)
+        root.thumbs = kept;
       if (root.thumbsDirty) {
         root.thumbsDirty = false;
         root.makeThumbs();
@@ -152,6 +168,8 @@ Singleton {
   }
 
   function setSafe(path, on) {
+    if (isSafe(path) === on)
+      return;
     const next = Object.assign({}, safeFiles);
     if (on)
       next[Paths.baseName(path)] = true;

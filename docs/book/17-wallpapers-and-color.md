@@ -24,7 +24,7 @@ Part IV leaves the bar. This chapter follows the wallpaper: where the list comes
 
 The folder is `~/Pictures/Wallpapers` unless you change it in settings. The model watches it, so copying a file in from a file manager or a terminal adds it to the picker straight away. `rebuild()` copies the paths and modification times into plain properties, since everything else in the shell wants arrays, not a model.
 
-Two background jobs run whenever the list changes. One measures every image's resolution with a single `magick identify -ping` run (`-ping` reads only the header, not the pixels), which the library uses to show sizes and offer upscaling. The other makes thumbnails with [`scripts/wallpaper-thumbs.sh`](../../config/quickshell/scripts/wallpaper-thumbs.sh) into `~/.cache/yurice/wallpaper-thumbs`. A thumbnail's file name is an MD5 of the path, the modification time, the thumbnail size and, for a cropped wallpaper, its crop, so editing a wallpaper, changing its crop or changing monitors makes a new thumbnail without any explicit cache invalidation. The script makes the missing thumbnails first and only then deletes every thumbnail the list doesn't name. `thumbs` maps each file to its wallpaper, so while a new thumbnail is being made, `thumbFor` returns that wallpaper's old one, and the picker never shows an empty tile or backdrop after a crop. When the run ends, `thumbs` drops the files the script just deleted. Otherwise going back to an earlier crop would point at a thumbnail that no longer exists.
+Two background jobs run whenever the list changes. One measures every image's resolution with a single `magick identify -ping` run (`-ping` reads only the header, not the pixels), which the library uses to show sizes and offer upscaling. The other makes thumbnails with [`scripts/wallpaper-thumbs.sh`](../../config/quickshell/scripts/wallpaper-thumbs.sh) into `~/.cache/yurice/wallpaper-thumbs`. A thumbnail's file name is an MD5 of the path, the modification time, the thumbnail size and, for a cropped wallpaper, its crop, so editing a wallpaper, changing its crop or changing monitors makes a new thumbnail without any explicit cache invalidation. The script makes the missing thumbnails first and only then deletes every thumbnail the list doesn't name. `thumbs` maps each file to its wallpaper, so while a new thumbnail is being made, `thumbFor` returns that wallpaper's old one, and the picker never shows an empty tile or backdrop after a crop. When the run ends, `thumbs` drops the files the script just deleted. The script prints every thumbnail that already exists on each run, so `addThumbs` collects the lines and updates `thumbs` once per event loop tick, and only when a file is new. Every tile's `thumbFor` binding runs again on each update, so one update per line would mean about 100 times 100 evaluations per run. Otherwise going back to an earlier crop would point at a thumbnail that no longer exists.
 
 ## What "current" means
 
@@ -97,7 +97,7 @@ Moving with the arrows or `hjkl` moves the focus springs to another tile. `Enter
 
 The picker waits for its thumbnails before it opens, with a short timeout as a safety net. Animating a zoom over tiles that are still blank would look broken. While it covers a screen, it sets `Wallpapers.coveredOutput`, and the real wallpaper under it swaps instantly instead of cross-fading, since nobody can see it. The blurred backdrop behind the grid is the current wallpaper's thumbnail. If that thumbnail changes while the picker is open, for example when a new crop's thumbnail is done, the old picture goes into `backdropPrevious` on top and fades out over `Theme.animWallpaper`, so the backdrop doesn't jump. Both images sit in one item and `Blur` blurs that item once.
 
-The picker window never unmaps. When it's closed, its content sits at opacity 0, its input mask is empty and it takes no keyboard focus, so it costs nothing and blocks nothing. Keeping it mapped means the surface, the shader pipelines and the tile textures survive between opens. Hiding the window threw all of that away, and since yurice draws on the main thread (chapter 2), uploading 40-odd textures again stalled the whole shell for about 150 ms on every open.
+The picker window never unmaps. When it's closed, its content sits at opacity 0, its input mask is empty and it takes no keyboard focus, so it costs nothing and blocks nothing. Keeping it mapped means the surface, the shader pipelines and the tile textures survive between opens. Hiding the window threw all of that away, and since yurice draws on the main thread (chapter 2), uploading 40-odd textures again stalled the whole shell for about 150 ms on every open. The tiles' `Repeater` takes a `ScriptModel` over `items`, not the list itself. A plain list would rebuild every tile, with its images and shader, each time a wallpaper is added or deleted. The `ScriptModel` only adds or removes the tile that changed.
 
 A window that never unmaps is stuck to the screen it was made for, though. If that screen goes away, for example when every output drops out on lid close or resume, the surface goes with it and quickshell doesn't make a new one, so `Mod+W` would do nothing until a restart. That's why `shell.qml` puts the picker in a `LazyLoader` whose `active` is `!Displays.outputsSettling`. Any monitor change destroys the picker, and once the 400 ms settle from chapter 20 is over, a fresh one is created on a screen that exists. On destruction the picker clears `Wallpapers.pickerOpen` and `coveredOutput`, so a picker that was open when the monitor left doesn't make the next `Mod+W` close it instead of opening it, or keep a wallpaper from cross-fading.
 
@@ -203,8 +203,11 @@ The frame always keeps the crop's height. A narrower screen gets a frame centere
 
 ```qml
   function place() {
+    const sizeForgotten = placedFrame !== null && frame === null;
     const animate = settled && placedFrame !== null && frame !== null;
     placedFrame = frame;
+    if (sizeForgotten)
+      return;
     const next = targetRect();
     if (!animate) {
       move.stop();
@@ -222,9 +225,9 @@ The frame always keeps the crop's height. A narrower screen gets a frame centere
   }
 ```
 
-[`components/CroppedImage.qml:37-54`](../../config/quickshell/components/CroppedImage.qml#L37-L54)
+[`components/CroppedImage.qml:37-57`](../../config/quickshell/components/CroppedImage.qml#L37-L57)
 
-`frameFor` returns a centered frame that covers the screen when a wallpaper has no crop, and `null` only while the image's size isn't known yet. In that case `targetRect` covers the screen from the decoded size, like `PreserveAspectCrop` would. `place` runs again whenever the frame, the item size or the decoded size changes.
+`frameFor` returns a centered frame that covers the screen when a wallpaper has no crop, and `null` only while the image's size isn't known yet. In that case `targetRect` covers the screen from the decoded size, like `PreserveAspectCrop` would. `place` runs again whenever the frame, the item size or the decoded size changes. A frame that goes back to `null` for the same source means the size was forgotten, which happens when you delete the wallpaper that is still fading out on the desktop. `place` leaves the picture alone then, because reloading it would open a file that is already in the trash.
 
 It animates only when the picture is `settled` and both the old and the new frame are real frames. `settled` is cleared by a new `source` and set on the next tick after `Ready`, so a newly picked wallpaper appears in place. The frame going from `null` to real happens when the size is measured after the picture already loaded, for example right after a reload, and that one jumps too. So the only thing that animates is a frame changing to another frame: saving or resetting a crop zooms and pans the desktop over `Theme.animWallpaper`.
 
@@ -261,7 +264,7 @@ Saving a crop changes `frame` more than once. `set` writes the file, the file wa
   }
 ```
 
-[`components/CroppedImage.qml:68-95`](../../config/quickshell/components/CroppedImage.qml#L68-L95)
+[`components/CroppedImage.qml:71-98`](../../config/quickshell/components/CroppedImage.qml#L71-L98)
 
 A new crop also wants a new `sourceSize`. Changing it right away would decode the image again and upload a big texture in the middle of the animation, and with the `basic` render loop that upload blocks frames. So `decodeSize` only takes the new size when `move` finishes. The animation runs on the old picture, and `retainWhileLoading` keeps it on screen until the sharper one is ready, which also means saving a crop never flashes the desktop. While the size animates, its aspect can be off from the image's by a little, and `PreserveAspectCrop` cuts that sliver off instead of stretching the picture.
 

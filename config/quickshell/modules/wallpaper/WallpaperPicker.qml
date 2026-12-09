@@ -366,13 +366,13 @@ PanelWindow {
       Item {
         id: backdrop
 
-        property url shownSource: ""
+        property string shownSource: ""
 
         function showLoaded() {
           if (backdropImage.status !== Image.Ready)
             return;
-          shownSource = backdropImage.source;
-          if (backdropPrevious.source != "")
+          shownSource = backdropImage.source.toString();
+          if (backdropPrevious.source.toString() !== "")
             backdropFade.restart();
         }
 
@@ -388,7 +388,7 @@ PanelWindow {
           source: Wallpapers.thumbFor(root.backdropPath)
           sourceSize: Qt.size(width * Theme.pickerBlurScale, height * Theme.pickerBlurScale)
           onSourceChanged: {
-            if (root.shown && backdrop.shownSource != "" && backdrop.shownSource != source) {
+            if (root.shown && backdrop.shownSource !== "" && backdrop.shownSource !== source.toString()) {
               backdropFade.stop();
               backdropPrevious.source = backdrop.shownSource;
               backdropPrevious.opacity = 1;
@@ -444,7 +444,9 @@ PanelWindow {
       Repeater {
         id: tiles
 
-        model: root.items
+        model: ScriptModel {
+          values: root.items
+        }
 
         delegate: Item {
           id: tile

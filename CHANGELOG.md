@@ -29,6 +29,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 - the connectivity island now grows and shrinks smoothly when a network loses or gets back its internet, instead of jumping to the new width.
 - the bar takes mouse clicks again right after you leave a fullscreen window. before, it could stay keyboard-only until an island on it changed width, like when the clock ticked over.
 - previewing a docx or pptx in nautilus is about twice as fast when libreoffice is installed (0.4 s instead of 2 s for a short docx). yurice keeps one libreoffice running in the background for previews, which uses about 500 MB of ram. `install.sh` sets it up when it finds libreoffice, and with the home-manager module you set `programs.yurice.desktop.libreofficePackage = pkgs.libreoffice;`.
+- deleting a wallpaper from the library no longer makes the shell stutter. before, the closed wallpaper picker rebuilt every tile, and every thumbnail was looked up again once for each wallpaper.
 
 ## [1.3.0] - 2026-12-04
 

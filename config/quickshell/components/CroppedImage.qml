@@ -35,8 +35,11 @@ Item {
   }
 
   function place() {
+    const sizeForgotten = placedFrame !== null && frame === null;
     const animate = settled && placedFrame !== null && frame !== null;
     placedFrame = frame;
+    if (sizeForgotten)
+      return;
     const next = targetRect();
     if (!animate) {
       move.stop();
