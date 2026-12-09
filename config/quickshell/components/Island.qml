@@ -103,11 +103,12 @@ Rectangle {
       if (target === from)
         continue;
       const center = centerOf(target);
-      const along = (center.x - origin.x) * dx + (center.y - origin.y) * dy;
-      if (along < 2)
+      if ((center.x - origin.x) * dx + (center.y - origin.y) * dy < 2)
         continue;
-      const across = Math.abs((center.x - origin.x) * dy) + Math.abs((center.y - origin.y) * dx);
-      const score = along + across * 3;
+      const box = target.mapToItem(panelArea, 0, 0);
+      const gapX = Math.max(0, box.x - origin.x, origin.x - box.x - target.width);
+      const gapY = Math.max(0, box.y - origin.y, origin.y - box.y - target.height);
+      const score = gapX * Math.abs(dx) + gapY * Math.abs(dy) + (gapX * Math.abs(dy) + gapY * Math.abs(dx)) * 3;
       if (score < bestScore) {
         best = target;
         bestScore = score;

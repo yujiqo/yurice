@@ -26,7 +26,7 @@ Inside the window, Qt sends each key press to the item with active focus. If tha
     Keys.onEscapePressed: root.dismissed()
 ```
 
-[`components/Island.qml:262-275`](../../config/quickshell/components/Island.qml#L262-L275)
+[`components/Island.qml:263-276`](../../config/quickshell/components/Island.qml#L263-L276)
 
 When the island opens, it gives `panelArea` focus:
 
@@ -37,7 +37,7 @@ When the island opens, it gives `panelArea` focus:
   }
 ```
 
-[`components/Island.qml:212-215`](../../config/quickshell/components/Island.qml#L212-L215)
+[`components/Island.qml:213-216`](../../config/quickshell/components/Island.qml#L213-L216)
 
 `panelArea` isn't one of the focusable controls, so nothing has a focus ring yet. That's why mouse users never see one (chapter 4). The ring only appears once you press a navigation key and focus moves onto an actual control.
 
@@ -80,7 +80,7 @@ When the island opens, it gives `panelArea` focus:
   }
 ```
 
-[`components/Island.qml:150-190`](../../config/quickshell/components/Island.qml#L150-L190)
+[`components/Island.qml:151-191`](../../config/quickshell/components/Island.qml#L151-L191)
 
 Keys with `Ctrl`, `Alt` or `Super` are left alone, so niri's shortcuts and panels' own shortcuts (like `Ctrl+D` in the cheatsheet) still work. A horizontal key on something with `keyAdjust`, such as a slider, adjusts it instead of moving away. Everything else becomes a direction.
 
@@ -120,7 +120,7 @@ The list is built fresh on every key press. Nothing is registered or kept in syn
   }
 ```
 
-[`components/Island.qml:128-135`](../../config/quickshell/components/Island.qml#L128-L135)
+[`components/Island.qml:129-136`](../../config/quickshell/components/Island.qml#L129-L136)
 
 It wraps around at both ends. If nothing is focused yet, the first press lands on the first control.
 
@@ -136,11 +136,12 @@ It wraps around at both ends. If nothing is focused yet, the first press lands o
       if (target === from)
         continue;
       const center = centerOf(target);
-      const along = (center.x - origin.x) * dx + (center.y - origin.y) * dy;
-      if (along < 2)
+      if ((center.x - origin.x) * dx + (center.y - origin.y) * dy < 2)
         continue;
-      const across = Math.abs((center.x - origin.x) * dy) + Math.abs((center.y - origin.y) * dx);
-      const score = along + across * 3;
+      const box = target.mapToItem(panelArea, 0, 0);
+      const gapX = Math.max(0, box.x - origin.x, origin.x - box.x - target.width);
+      const gapY = Math.max(0, box.y - origin.y, origin.y - box.y - target.height);
+      const score = gapX * Math.abs(dx) + gapY * Math.abs(dy) + (gapX * Math.abs(dy) + gapY * Math.abs(dx)) * 3;
       if (score < bestScore) {
         best = target;
         bestScore = score;
@@ -148,11 +149,13 @@ It wraps around at both ends. If nothing is focused yet, the first press lands o
     }
 ```
 
-[`components/Island.qml:99-115`](../../config/quickshell/components/Island.qml#L99-L115)
+[`components/Island.qml:99-116`](../../config/quickshell/components/Island.qml#L99-L116)
 
-For each candidate, it takes the vector from the focused control's center to the candidate's center. `along` is how far it is in the direction you pressed, and anything not at least 2 pixels ahead is ignored. `across` is how far it is off to the side. The score adds them, with sideways distance counting three times as much, and the lowest score wins.
+A candidate whose center isn't at least 2 pixels ahead in the direction you pressed is ignored. For the rest, it measures the gap from the focused control's center to the candidate's edges, not its center. `gapX` and `gapY` are 0 when the center lines up with the candidate's span on that axis. The score adds the gap in the direction you pressed to the gap off to the side, with sideways distance counting three times as much, and the lowest score wins.
 
 The weight of 3 is what makes it feel right. Press `j` in a grid of wallpapers and you want the one directly below, even if a thumbnail diagonally below is a few pixels closer. Sideways drift is expensive, so straight down wins.
+
+Measuring to edges matters for wide rows with small buttons inside them. In the Wi-Fi panel, the switch sits in the top right and each network row has its delete button on the right. From the switch, `j` should land on the row below, not on the delete button. The row spans the whole width, so its sideways gap is 0, and its top edge is closer than the button's.
 
 `centerOf` maps each item's center into `panelArea`'s coordinates, so it doesn't matter how deeply a control is nested.
 
@@ -187,7 +190,7 @@ There's one more case. In a long list, the next row down may not exist yet, beca
     }
 ```
 
-[`components/Island.qml:120-124`](../../config/quickshell/components/Island.qml#L120-L124)
+[`components/Island.qml:121-125`](../../config/quickshell/components/Island.qml#L121-L125)
 
 `canScroll` is false on the retry, so it can't loop.
 
@@ -210,7 +213,7 @@ The wallpaper library is the one grid that opts out. Its tiles carry buttons on 
   }
 ```
 
-[`components/Island.qml:137-148`](../../config/quickshell/components/Island.qml#L137-L148)
+[`components/Island.qml:138-149`](../../config/quickshell/components/Island.qml#L138-L149)
 
 This is the other half of the contract from chapter 6. Most buttons only have a `clicked` signal, and `Enter` emits it exactly as a mouse click would, so the panel's `onClicked` handler runs either way. Components where a click means something more specific define `keyActivate`: the switch toggles, a choice group selects the focused option.
 
