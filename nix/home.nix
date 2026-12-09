@@ -155,6 +155,7 @@ in {
         Service = {
           ExecStart = ''${office}/bin/soffice --headless --invisible --nologo --norestore --nodefault -env:UserInstallation=file://%C/yurice/libreoffice "--accept=pipe,name=yurice-office;urp;"'';
           Restart = "on-failure";
+          TimeoutStopSec = 5;
         };
         Install.WantedBy = ["graphical-session.target"];
       };
