@@ -108,6 +108,16 @@ Singleton {
   readonly property int batteryCapHeight: 5
   readonly property int batteryBoltSize: 15
   readonly property int batteryLow: 20
+  readonly property var resourceLimits: ({
+      cpu: [80, 95],
+      gpu: [80, 95],
+      ram: [80, 90],
+      swap: [50, 80],
+      disk: [90, 95]
+    })
+  readonly property int resourcePoll: 2000
+  readonly property int resourceDiskPoll: 30000
+  readonly property int resourceHistory: 60
   readonly property int wsDot: 12
   readonly property int wsDotActive: 28
   readonly property int wsGap: 6

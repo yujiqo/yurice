@@ -199,6 +199,39 @@ The media service uses it to double-check which players are really alive on D-Bu
 
 A poller runs all the time, so it's the last resort. There's exactly one in yurice.
 
+#### A sampling loop
+
+CPU, memory, GPU and fan numbers only exist as counters you read again and again. Starting a new process for every read would cost more than the reading itself, so [`services/Resources.qml`](../../config/quickshell/services/Resources.qml) starts [`scripts/resources.sh`](../../config/quickshell/scripts/resources.sh) once and lets it loop. Every 2 seconds the script prints a block of lines (`/proc/stat`, `/proc/meminfo`, each GPU, each GPU client, each fan) and ends it with `end`. `df /` only runs every 15th block, because disk usage changes slowly. The service collects lines until `end`, parses the block and compares it with the block before:
+
+```qml
+  function collect(line) {
+    if (line !== "end") {
+      lines.push(line);
+      return;
+    }
+    const sample = parse(lines);
+    lines = [];
+    sample.disk = sample.disk ?? previous?.disk ?? null;
+    if (previous)
+      stats = summarize(previous, sample, stats);
+    previous = sample;
+  }
+
+  Process {
+    command: ["sh", Paths.scripts + "/resources.sh", String(Theme.resourcePoll / 1000), String(Math.round(Theme.resourceDiskPoll / Theme.resourcePoll))]
+    running: root.active
+    stdout: SplitParser {
+      onRead: line => root.collect(line)
+    }
+  }
+```
+
+[`services/Resources.qml:231-250`](../../config/quickshell/services/Resources.qml#L231-L250)
+
+`active` is `Islands.shown("resources")`, so nothing is read while the island is hidden, the same trick as caffeine below. Turning it off also clears the history, so old graphs don't come back.
+
+The counters only mean something as a difference. CPU usage is the share of non-idle time between two `/proc/stat` lines. GPU usage needs no root: every program that uses the GPU lists how many nanoseconds each engine (render, video, copy) spent on its work in `/proc/<pid>/fdinfo/<fd>`. The service adds up the growth per engine across all clients of one GPU, divides by the time between samples and the engine's capacity, and takes the busiest engine. Clients that started or stopped between two samples are skipped. AMD cards report `gpu_busy_percent` in sysfs instead, and NVIDIA cards are asked through `nvidia-smi`. A GPU whose `power/runtime_status` is `suspended` is never touched, because reading it would wake it up.
+
 #### A process as a state
 
 Caffeine keeps the laptop awake by holding a `systemd-inhibit` lock. The lock lasts as long as the process lives, so the process's `running` is simply bound to whether caffeine is on:
