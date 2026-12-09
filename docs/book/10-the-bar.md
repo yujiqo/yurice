@@ -68,13 +68,22 @@ A transparent window still catches clicks, though. Without help, the empty area 
 
 ```qml
   mask: Region {
-    item: root.onScreen ? workspaces : null
+    x: workspaces.x
+    y: workspaces.y + root.hideOffset
+    width: root.onScreen ? workspaces.width : 0
+    height: workspaces.height
 
     Region {
-      item: root.onScreen ? leftRow : null
+      x: leftRow.x
+      y: leftRow.y + root.hideOffset
+      width: root.onScreen ? leftRow.width : 0
+      height: leftRow.height
     }
     Region {
-      item: root.onScreen ? rightRow : null
+      x: rightRow.x
+      y: rightRow.y + root.hideOffset
+      width: root.onScreen ? rightRow.width : 0
+      height: rightRow.height
     }
     Region {
       x: toasts.x
@@ -85,9 +94,11 @@ A transparent window still catches clicks, though. Without help, the empty area 
   }
 ```
 
-[`modules/bar/Bar.qml:152-167`](../../config/quickshell/modules/bar/Bar.qml#L152-L167)
+[`modules/bar/Bar.qml:152-176`](../../config/quickshell/modules/bar/Bar.qml#L152-L176)
 
-A `Region` tells the compositor which parts of the window accept input. Everything else passes straight through to whatever is underneath. The region here is the union of the three groups of islands and the visible toasts, or nothing while the bar is hidden (see "Getting out of the way" below). Since the regions follow items, and an island grows into its panel, an open panel is clickable automatically and the mask shrinks again when it closes.
+A `Region` tells the compositor which parts of the window accept input. Everything else passes straight through to whatever is underneath. The region here is the union of the three groups of islands and the visible toasts, or nothing while the bar is hidden (see "Getting out of the way" below). Since the regions follow the groups' sizes, and an island grows into its panel, an open panel is clickable automatically and the mask shrinks again when it closes.
+
+`Region` also has an `item` property that follows an item by itself, but it doesn't work here. It places the region where the item ends up after its transforms, and the groups slide with a `Translate` when the bar hides. Quickshell only rebuilds the region when the item's position or size changes, not when a transform does. So when the bar slid back in after a fullscreen window, the region stayed where the bar was on the first frame, above the screen, and the bar only took clicks again once an island changed width. Adding `hideOffset` to `y` by hand makes the region move with every frame of the slide.
 
 ## Three groups
 
@@ -124,7 +135,7 @@ The bar has three groups of islands. The workspaces sit in the center, anchored 
     ...
 ```
 
-[`modules/bar/Bar.qml:194-220`](../../config/quickshell/modules/bar/Bar.qml#L194-L220)
+[`modules/bar/Bar.qml:203-229`](../../config/quickshell/modules/bar/Bar.qml#L203-L229)
 
 Every island gets `host: root`. That's how an island reaches the bar's `dropdown` and `request`, and it's the only thing an island knows about the bar.
 

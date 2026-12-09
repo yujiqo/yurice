@@ -150,13 +150,22 @@ PanelWindow {
   color: "transparent"
 
   mask: Region {
-    item: root.onScreen ? workspaces : null
+    x: workspaces.x
+    y: workspaces.y + root.hideOffset
+    width: root.onScreen ? workspaces.width : 0
+    height: workspaces.height
 
     Region {
-      item: root.onScreen ? leftRow : null
+      x: leftRow.x
+      y: leftRow.y + root.hideOffset
+      width: root.onScreen ? leftRow.width : 0
+      height: leftRow.height
     }
     Region {
-      item: root.onScreen ? rightRow : null
+      x: rightRow.x
+      y: rightRow.y + root.hideOffset
+      width: root.onScreen ? rightRow.width : 0
+      height: rightRow.height
     }
     Region {
       x: toasts.x
