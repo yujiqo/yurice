@@ -76,7 +76,7 @@ It holds two images, `a` and `b`, and cross-fades between them the same way `Dis
 
 Clearing `old.path` unloads the old image, so only one full-resolution wallpaper sits in memory per screen once the fade is done.
 
-Each image is a `CroppedImage` (see "Cropping" below). Without a crop it sets `sourceSize` to the screen's size in physical pixels. A 6000 pixel wide photo is decoded straight to screen size instead of at full size and then scaled down, which saves a lot of memory and time on a big image. If a pre-resized copy of the current wallpaper exists (see "The greeter copy" below), that's loaded instead of the original, which is faster still.
+Each image is a `CroppedImage` (see "Cropping" below). Without a crop its frame is the centered part that covers the screen, and `sourceSize` is just big enough to cover the screen in physical pixels. A 6000 pixel wide photo is decoded straight to screen size instead of at full size and then scaled down, which saves a lot of memory and time on a big image. If a pre-resized copy of the current wallpaper exists (see "The greeter copy" below), that's loaded instead of the original, which is faster still.
 
 ## The picker
 
@@ -199,29 +199,75 @@ A wallpaper rarely has the exact shape of your screen. By default every place th
 
 The frame always keeps the crop's height. A narrower screen gets a frame centered inside the crop. A wider screen grows it around its center, stopping at the image edges. If even the whole width isn't wide enough, `fitFrame` returns `null` and that screen falls back to the center crop. Since frames are worked out at draw time, a new monitor with another shape needs no new crop.
 
-[`components/CroppedImage.qml`](../../config/quickshell/components/CroppedImage.qml) draws it. It clips an `Image` that is bigger than the screen and shifted so the frame fills it:
+[`components/CroppedImage.qml`](../../config/quickshell/components/CroppedImage.qml) draws it. It clips an `Image` that is bigger than the screen and shifted so the frame fills it. `place` works out that rect and either jumps to it or animates to it:
 
 ```qml
+  function place() {
+    const animate = settled && placedFrame !== null && frame !== null;
+    placedFrame = frame;
+    const next = targetRect();
+    if (!animate) {
+      move.stop();
+      target = next;
+      shown = next;
+      decodeSize = frame ? frame.sourceSize : pixelSize;
+      return;
+    }
+    if (sameRect(next, target))
+      return;
+    target = next;
+    move.from = shown;
+    move.to = next;
+    move.restart();
+  }
+```
+
+[`components/CroppedImage.qml:37-54`](../../config/quickshell/components/CroppedImage.qml#L37-L54)
+
+`frameFor` returns a centered frame that covers the screen when a wallpaper has no crop, and `null` only while the image's size isn't known yet. In that case `targetRect` covers the screen from the decoded size, like `PreserveAspectCrop` would. `place` runs again whenever the frame, the item size or the decoded size changes.
+
+It animates only when the picture is `settled` and both the old and the new frame are real frames. `settled` is cleared by a new `source` and set on the next tick after `Ready`, so a newly picked wallpaper appears in place. The frame going from `null` to real happens when the size is measured after the picture already loaded, for example right after a reload, and that one jumps too. So the only thing that animates is a frame changing to another frame: saving or resetting a crop zooms and pans the desktop over `Theme.animWallpaper`.
+
+Saving a crop changes `frame` more than once. `set` writes the file, the file watcher reads it back, and each time `frameFor` returns a new object with the same numbers. `sameRect` drops those, because restarting the animation would start the easing again from zero speed and make it stutter.
+
+```qml
+  PropertyAnimation {
+    id: move
+    target: root
+    property: "shown"
+    duration: Theme.animWallpaper
+    easing.type: Theme.easeInOut
+    onFinished: root.decodeSize = root.frame ? root.frame.sourceSize : root.pixelSize
+  }
+
   Image {
     id: image
-    x: root.frame ? -root.frame.x * width : 0
-    y: root.frame ? -root.frame.y * height : 0
-    width: root.frame ? root.width / root.frame.w : root.width
-    height: root.frame ? root.height / root.frame.h : root.height
-    fillMode: root.frame ? Image.Stretch : Image.PreserveAspectCrop
-    sourceSize: root.frame ? root.frame.sourceSize : root.pixelSize
+    x: root.shown.x
+    y: root.shown.y
+    width: root.shown.width
+    height: root.shown.height
+    fillMode: Image.PreserveAspectCrop
+    sourceSize: root.decodeSize
     asynchronous: true
     cache: true
     retainWhileLoading: true
     smooth: true
+    onImplicitWidthChanged: root.place()
+    onImplicitHeightChanged: root.place()
+    onStatusChanged: {
+      if (status === Image.Ready)
+        Qt.callLater(() => root.settled = image.status === Image.Ready);
+    }
   }
 ```
 
-[`components/CroppedImage.qml:14-26`](../../config/quickshell/components/CroppedImage.qml#L14-L26)
+[`components/CroppedImage.qml:68-95`](../../config/quickshell/components/CroppedImage.qml#L68-L95)
 
-`WallpaperCrops.frameFor` adds a `sourceSize`, so the image is decoded just big enough for the frame to fill the screen, and never bigger than the file. `retainWhileLoading` keeps the old picture on screen while a changed crop decodes again, so saving a crop never flashes the desktop. The desktop, the lock screen and the session intro all draw with `CroppedImage`. The picker's full-size tile passes the same frame to its rounded-corner shader as `uvRect`, so closing the picker still shows no seam.
+A new crop also wants a new `sourceSize`. Changing it right away would decode the image again and upload a big texture in the middle of the animation, and with the `basic` render loop that upload blocks frames. So `decodeSize` only takes the new size when `move` finishes. The animation runs on the old picture, and `retainWhileLoading` keeps it on screen until the sharper one is ready, which also means saving a crop never flashes the desktop. While the size animates, its aspect can be off from the image's by a little, and `PreserveAspectCrop` cuts that sliver off instead of stretching the picture.
 
-Everything else goes through ImageMagick. `magickCrop` turns a crop into a `-crop` argument made of expressions like `%[fx:round(w*0.300000)]`, which ImageMagick works out against the image's own size, so the scripts never need it. Thumbnails are cut to the frame for the thumbnail size, the palette is made from the cropped area (see "From wallpaper to colors" above), and the greeter copy is the crop itself. Their cache keys include the crop, so changing it rebuilds them.
+`frameFor` sets `sourceSize`, so the image is decoded just big enough for the frame to fill the screen, and never bigger than the file. The desktop, the lock screen and the session intro all draw with `CroppedImage`. The picker's full-size tile passes the same frame to its rounded-corner shader as `uvRect`, so closing the picker still shows no seam.
+
+Everything else goes through ImageMagick. `magickCrop` turns a crop into a `-crop` argument made of expressions like `%[fx:round(w*0.300000)]`, which ImageMagick works out against the image's own size, so the scripts never need it. Thumbnails are cut to the frame for the thumbnail size, the palette is made from the cropped area (see "From wallpaper to colors" above), and the greeter copy is the crop itself. Their cache keys include the crop, so changing it rebuilds them. `Wallpapers` waits `Theme.animWallpaper` after a crop change before it starts the thumbnails and the palette, so new colors and the ImageMagick work don't land in the middle of the desktop's zoom. The greeter copy already waits for the 1 second debounce in `WallpaperPublish`.
 
 ### The editor
 

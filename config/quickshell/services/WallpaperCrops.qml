@@ -58,7 +58,9 @@ Singleton {
 
   function frameFor(path, pixelSize) {
     const image = Wallpapers.resolutions[path];
-    const frame = fitFrame(cropOf(path), image, pixelSize);
+    const measured = image?.w > 0 && image?.h > 0 && pixelSize.width > 0 && pixelSize.height > 0;
+    const crop = cropOf(path) ?? (measured ? placeFrame(image, pixelSize.width / pixelSize.height, 0.5, 0.5, 1) : null);
+    const frame = fitFrame(crop, image, pixelSize);
     if (!frame)
       return null;
     const scale = Math.min(pixelSize.width / (frame.w * image.w), 1);

@@ -94,16 +94,23 @@ Singleton {
 
   readonly property var crops: WallpaperCrops.crops
   onCropsChanged: {
-    if (!ready)
-      return;
-    thumbDebounce.restart();
-    syncPalette();
+    if (ready)
+      afterCropAnimation.restart();
   }
 
   Timer {
     id: thumbDebounce
     interval: 300
     onTriggered: root.makeThumbs()
+  }
+
+  Timer {
+    id: afterCropAnimation
+    interval: Theme.animWallpaper
+    onTriggered: {
+      root.makeThumbs();
+      root.syncPalette();
+    }
   }
 
   Process {

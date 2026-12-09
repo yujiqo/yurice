@@ -56,12 +56,17 @@ QtObject {
     const cropsBefore = WallpaperCrops.crops;
     const resolutionsBefore = Wallpapers.resolutions;
     Wallpapers.resolutions = {
-      "/w/a.jpg": image
+      "/w/a.jpg": image,
+      "/w/b.jpg": image
     };
     WallpaperCrops.crops = {
       "/w/a.jpg": crop
     };
-    t.eq(WallpaperCrops.frameFor("/w/none.jpg", Qt.size(1920, 1080)), null);
+    t.eq(WallpaperCrops.frameFor("/w/none.jpg", Qt.size(1920, 1080)), null, "no frame before the size is known");
+    const centered = WallpaperCrops.frameFor("/w/b.jpg", Qt.size(1920, 1080));
+    t.near(centered.x, (1 - 2000 * 16 / 9 / 4000) / 2, 0.0001, "no crop gives the centered cover frame");
+    t.eq(centered.y, 0);
+    t.eq(centered.h, 1);
     const small = WallpaperCrops.frameFor("/w/a.jpg", Qt.size(1920, 1080));
     t.near(small.sourceSize.width * small.w, 1920, 1, "decoded so the frame is screen sized");
     const big = WallpaperCrops.frameFor("/w/a.jpg", Qt.size(7680, 4320));
