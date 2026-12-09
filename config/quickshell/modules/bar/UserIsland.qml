@@ -43,19 +43,30 @@ Island {
     }
   }
 
+  Item {
+    width: Theme.pillIconGap + 2
+    height: 1
+  }
+
+  Label {
+    anchors.verticalCenter: parent.verticalCenter
+    text: Session.userName
+  }
+
   Reveal {
-    shown: root.expanded
-    leading: Theme.pillIconGap + 2
+    shown: root.expanded && SystemInfo.loaded
+    leading: 0
 
-    Row {
-      Label {
-        text: Session.userName
-      }
-
-      Item {
-        width: Theme.pillPadding - root.padding
-        height: 1
-      }
+    Label {
+      text: ` · up ${SystemInfo.uptime}`
+      color: Theme.textVariant
     }
   }
+
+  Item {
+    width: Theme.pillPadding - root.padding
+    height: 1
+  }
+
+  Component.onCompleted: SystemInfo.refresh()
 }

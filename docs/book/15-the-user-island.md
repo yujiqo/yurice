@@ -1,6 +1,6 @@
 # 15. The user island
 
-The leftmost island is your avatar, with your name on hover. Its panel is where yurice keeps everything about you and your machine: a little system info, and a settings page that writes `settings.json` for you. It also holds two editors big enough that the panel widens for them, one for your avatar and one for your monitors.
+The leftmost island is your avatar and your name, with the uptime sliding in on hover. It calls `SystemInfo.refresh()` once when it's created, so the uptime is known before the panel is ever opened. Its panel is where yurice keeps everything about you and your machine: a little system info, and a settings page that writes `settings.json` for you. It also holds two editors big enough that the panel widens for them, one for your avatar and one for your monitors.
 
 ## The panel
 
