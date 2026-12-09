@@ -530,6 +530,27 @@ Column {
   }
 
   Group {
+    title: "Resources"
+
+    Repeater {
+      model: Resources.metrics
+
+      SwitchRow {
+        required property string modelData
+
+        icon: Resources.icons[modelData]
+        label: Resources.names[modelData]
+        checked: Settings.resourcesPill.includes(modelData)
+        dimmed: !Islands.enabled("resources")
+        onToggled: {
+          if (!dimmed)
+            Resources.setInPill(modelData, !checked);
+        }
+      }
+    }
+  }
+
+  Group {
     title: "Dock"
 
     IdListModel {

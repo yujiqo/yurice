@@ -70,7 +70,7 @@ With those, the idle section is four lines per setting:
   }
 ```
 
-The page has sections for the profile picture, displays, which islands are on the bar, idle times, the clock, the weather (units and location) and folders. Every row writes through `Settings.set`, and nothing else. Since `Settings` watches its file, editing `settings.json` by hand updates the page live too.
+The page has sections for the profile picture, displays, which islands are on the bar, what the resources island shows, idle times, the clock, the weather (units and location) and folders. Every row writes through `Settings.set`, and nothing else. Since `Settings` watches its file, editing `settings.json` by hand updates the page live too.
 
 ### Folders
 

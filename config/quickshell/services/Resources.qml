@@ -36,6 +36,22 @@ Singleton {
   readonly property int fan: fans.reduce((most, fan) => Math.max(most, fan.rpm), 0)
   readonly property var history: stats.history
   readonly property var metrics: ["cpu", "gpu", "ram", "swap", "disk", "fan"]
+  readonly property var names: ({
+      cpu: "CPU",
+      gpu: "GPU",
+      ram: "RAM",
+      swap: "Swap",
+      disk: "Disk",
+      fan: "Fan"
+    })
+  readonly property var icons: ({
+      cpu: "memory",
+      gpu: "developer_board",
+      ram: "memory_alt",
+      swap: "swap_horiz",
+      disk: "hard_drive",
+      fan: "mode_fan"
+    })
   readonly property var pill: metrics.filter(id => Settings.resourcesPill.includes(id) && has(id))
 
   readonly property var vendors: ({
@@ -193,6 +209,11 @@ Singleton {
     if (id === "fan")
       return fans.length > 0;
     return metrics.includes(id);
+  }
+
+  function setInPill(id, on) {
+    const current = Settings.resourcesPill;
+    Settings.set("resourcesPill", metrics.filter(other => other === id ? on : current.includes(other)));
   }
 
   function percentOf(id) {

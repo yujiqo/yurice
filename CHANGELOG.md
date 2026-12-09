@@ -10,7 +10,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 - the new default cursor is rosé pine, with its light dawn variant installed too. pick any installed cursor theme and size under "cursor" in the user settings, and the login screen uses your cursor too. "add a cursor theme" installs a downloaded theme from an archive or folder, and themes you added can be renamed or removed again. each theme in the list shows its own pointer.
 - a crop editor for wallpapers that don't match your screen's shape. press `mod+ctrl+w` for the current wallpaper, or the crop button on a wallpaper in the library. it shows a frame for every screen shape you have, and the desktop, lock screen, login screen, wallpaper picker, thumbnails and colors all use the part you picked. the image file itself isn't changed.
 - `mod+shift+[` and `mod+shift+]` skip to the previous and next track.
-- a system resources island that shows cpu, gpu and ram usage, and swap, disk and fan speed if you want them. it's off by default: turn it on under "bar" in the user settings. pick what it shows with `resourcesPill` in `settings.json`. values turn red when they get high. click it for graphs of the last 2 minutes, a bar per cpu thread, every gpu, disk usage and fan speeds.
+- a system resources island that shows cpu, gpu and ram usage, and swap, disk and fan speed if you want them. it's off by default: turn it on under "bar" in the user settings. pick what it shows under "resources" in the same place. values turn red when they get high. click it for graphs of the last 2 minutes, a bar per cpu thread, every gpu, disk usage and fan speeds.
 
 ### Changed
 

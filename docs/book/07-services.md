@@ -226,7 +226,7 @@ CPU, memory, GPU and fan numbers only exist as counters you read again and again
   }
 ```
 
-[`services/Resources.qml:231-250`](../../config/quickshell/services/Resources.qml#L231-L250)
+[`services/Resources.qml:278-297`](../../config/quickshell/services/Resources.qml#L278-L297)
 
 `active` is `Islands.shown("resources")`, so nothing is read while the island is hidden, the same trick as caffeine below. Turning it off also clears the history, so old graphs don't come back.
 

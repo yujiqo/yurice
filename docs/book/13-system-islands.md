@@ -343,7 +343,7 @@ The values change every 2 seconds, and the island shouldn't change width every t
   }
 ```
 
-[`modules/bar/ResourcesIsland.qml:20-25`](../../config/quickshell/modules/bar/ResourcesIsland.qml#L20-L25)
+[`modules/bar/ResourcesIsland.qml:11-16`](../../config/quickshell/modules/bar/ResourcesIsland.qml#L11-L16)
 
 Each icon is `Theme.resources`, and `Resources.colorOf` turns it `Theme.warn` or `Theme.bad` when the value passes one of the two limits in `Theme.resourceLimits`, for example 80 and 95 percent for CPU. On a machine with two GPUs, the GPU segment follows the discrete one while it's awake and falls back to the integrated one when it sleeps.
 

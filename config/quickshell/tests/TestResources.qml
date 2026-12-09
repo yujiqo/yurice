@@ -96,6 +96,19 @@ QtObject {
     Settings.values = saved;
   }
 
+  function test_setInPill(t) {
+    const saved = Settings.values;
+    Settings.values = Object.assign({}, saved, {
+      resourcesPill: ["fan", "cpu"]
+    });
+    Resources.setInPill("disk", true);
+    t.eq(Settings.resourcesPill, ["cpu", "disk", "fan"]);
+    Resources.setInPill("cpu", false);
+    t.eq(Settings.resourcesPill, ["disk", "fan"]);
+    Settings.set("resourcesPill", saved.resourcesPill);
+    Settings.values = saved;
+  }
+
   function test_history(t) {
     const history = {};
     for (let i = 0; i < Theme.resourceHistory + 5; i++)

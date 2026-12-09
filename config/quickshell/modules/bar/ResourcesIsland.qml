@@ -8,15 +8,6 @@ import qs.services
 Island {
   id: root
 
-  readonly property var icons: ({
-      cpu: "memory",
-      gpu: "developer_board",
-      ram: "memory_alt",
-      swap: "swap_horiz",
-      disk: "hard_drive",
-      fan: "mode_fan"
-    })
-
   function valueText(id) {
     if (id === "fan")
       return Resources.ready ? String(Resources.fan).padStart(4) : "   –";
@@ -63,8 +54,8 @@ Island {
       }
 
       Segment {
-        icon: root.icons[metric.modelData]
-        label: metric.modelData.toUpperCase()
+        icon: Resources.icons[metric.modelData]
+        label: Resources.names[metric.modelData].toUpperCase()
         color: Resources.colorOf(metric.modelData, Resources.percentOf(metric.modelData))
         showLabel: root.expanded
       }
