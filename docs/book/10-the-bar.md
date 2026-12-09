@@ -155,7 +155,7 @@ Most islands can be hidden, either by you in the settings or by the current mode
   ]
 ```
 
-[`services/Islands.qml:9-83`](../../config/quickshell/services/Islands.qml#L9-L83)
+[`services/Islands.qml:9-82`](../../config/quickshell/services/Islands.qml#L9-L82)
 
 That list drives the settings page and the mode panel, so a new island added here shows up in both. Then each island is checked in one function:
 
@@ -175,11 +175,9 @@ That list drives the settings page and the mode panel, so a new island added her
   }
 ```
 
-[`services/Islands.qml:96-108`](../../config/quickshell/services/Islands.qml#L96-L108)
+[`services/Islands.qml:91-103`](../../config/quickshell/services/Islands.qml#L91-L103)
 
 The bar only ever reads `Islands.hidden`, the list of ids that fail that check. Note that the user and workspaces islands aren't in the list at all, so they can't be hidden.
-
-Islands are on by default, and turning one off adds its id to `hiddenIslands` in the settings. An entry with `optIn: true` works the other way around: it's off until its id is in `shownIslands`. The system resources island is the only one like that, since most people don't want CPU numbers on their bar. Keeping it in a separate list means that someone who already hid other islands doesn't suddenly get it after an update.
 
 `panels` maps each island to the panels it owns. That's what lets `Panels.open` refuse `Mod+N` when the connectivity island is hidden (chapter 9), and the bar closes an open panel the moment its island disappears:
 

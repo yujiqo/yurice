@@ -41,7 +41,7 @@ the system part:
 - network (wifi, eduroam and other enterprise networks, hidden networks, hotel sign-in pages) and bluetooth (pairing with codes and pins)
 - volume and brightness
 - battery, power profiles and caffeine
-- cpu, gpu, ram, swap, disk and fan usage (off by default, turn it on in the user settings)
+- cpu, gpu, ram, swap, disk and fan usage
 - date, time and calendar
 - media controls (shows up only when something is playing)
 - tray for apps that keep running in the background, like steam or telegram, with their menus

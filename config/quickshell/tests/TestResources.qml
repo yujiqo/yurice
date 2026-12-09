@@ -83,13 +83,16 @@ QtObject {
 
   function test_pill(t) {
     const saved = Settings.values;
-    t.ok(!Resources.ready);
-    t.eq(Resources.percentOf("cpu"), -1);
     Settings.values = Object.assign({}, saved, {
+      hiddenIslands: ["resources"],
       resourcesPill: undefined
     });
-    t.eq(Resources.pill, ["cpu", "ram"]);
+    t.ok(!Resources.active);
+    t.ok(!Resources.ready);
+    t.eq(Resources.percentOf("cpu"), -1);
+    t.eq(Resources.pill, ["cpu"]);
     Settings.values = Object.assign({}, saved, {
+      hiddenIslands: ["resources"],
       resourcesPill: ["disk", "fan", "cpu", "swap"]
     });
     t.eq(Resources.pill, ["cpu", "disk"]);

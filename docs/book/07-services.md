@@ -314,7 +314,7 @@ The file starts out empty, and only holds what you've changed. A broken file log
   }
 ```
 
-[`services/Settings.qml:52-57`](../../config/quickshell/services/Settings.qml#L52-L57)
+[`services/Settings.qml:51-56`](../../config/quickshell/services/Settings.qml#L51-L56)
 
 ### State: JsonAdapter both ways
 

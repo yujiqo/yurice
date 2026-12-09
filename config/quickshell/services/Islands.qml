@@ -53,8 +53,7 @@ Singleton {
       id: "resources",
       icon: "memory",
       label: "System resources",
-      panels: ["resources"],
-      optIn: true
+      panels: ["resources"]
     },
     {
       id: "connectivity",
@@ -85,12 +84,8 @@ Singleton {
   readonly property bool ready: WeebMode.loaded
   readonly property var hidden: list.map(island => island.id).filter(id => !shown(id))
 
-  function optIn(id) {
-    return list.find(island => island.id === id)?.optIn ?? false;
-  }
-
   function enabled(id) {
-    return optIn(id) ? Settings.shownIslands.includes(id) : !Settings.hiddenIslands.includes(id);
+    return !Settings.hiddenIslands.includes(id);
   }
 
   function shown(id) {
@@ -108,11 +103,6 @@ Singleton {
   }
 
   function setEnabled(id, on) {
-    if (optIn(id)) {
-      const others = Settings.shownIslands.filter(other => other !== id);
-      Settings.set("shownIslands", on ? others.concat([id]) : (others.length > 0 ? others : undefined));
-      return;
-    }
     const rest = Settings.hiddenIslands.filter(other => other !== id);
     Settings.set("hiddenIslands", on ? (rest.length > 0 ? rest : undefined) : rest.concat([id]));
   }

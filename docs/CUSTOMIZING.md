@@ -105,8 +105,7 @@ This is the one file the shell writes to. You normally change it through the use
 | `clock24h`            | `true`                      | 24-hour clock                                          |
 | `clockSeconds`        | `false`                     | Show seconds                                           |
 | `hiddenIslands`       | `[]`                        | Bar islands to hide (see below)                        |
-| `shownIslands`        | `[]`                        | Islands that are off by default to show: `resources`   |
-| `resourcesPill`       | `["cpu", "gpu", "ram"]`     | What the resources island shows (see below)            |
+| `resourcesPill`       | `["cpu", "gpu"]`            | What the resources island shows (see below)            |
 | `dockApps`            | `[]`                        | Desktop entry ids pinned to the dock, in order         |
 | `weatherLocation`     | auto (by IP)                | `{ "name", "latitude", "longitude" }`                  |
 | `weatherFahrenheit`   | `false`                     | °F instead of °C                                       |
@@ -117,9 +116,9 @@ This is the one file the shell writes to. You normally change it through the use
 
 Paths may start with `~`. Caffeine (`Mod+Shift+B`) pauses all four idle timers.
 
-Island ids for `hiddenIslands`: `media`, `theme`, `wallpapers`, `danbooru`, `weeb`, `weather`, `tray`, `connectivity`, `levels`, `battery`, `time`.
+Island ids for `hiddenIslands`: `media`, `theme`, `wallpapers`, `danbooru`, `weeb`, `weather`, `tray`, `resources`, `connectivity`, `levels`, `battery`, `time`.
 
-The system resources island is off until you add `resources` to `shownIslands`, or turn it on under Bar in the user settings. `resourcesPill` (the Resources section in the user settings) picks what it shows from `cpu`, `gpu`, `ram`, `swap`, `disk` and `fan`. They always appear in that order, and ones your machine doesn't have (no swap, no fan sensor) are skipped. With an empty list the island is just an icon.
+`resourcesPill` (the Resources section in the user settings) picks what it shows from `cpu`, `gpu`, `ram`, `swap`, `disk` and `fan`. They always appear in that order, and ones your machine doesn't have (no swap, no fan sensor) are skipped. With an empty list the island is just an icon.
 
 Display changes apply right away with a countdown, and go back to the old layout unless you press keep. When you keep a layout, the shell saves it to `outputs` and writes `custom/niri/outputs.kdl`, so niri uses it from the next login on. If you'd rather write output config by hand, put it in `custom/niri/config.kdl` and leave the display settings alone, otherwise the two will fight.
 
