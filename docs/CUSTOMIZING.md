@@ -161,15 +161,15 @@ Keys live in plain text files in `~/.config/yurice/`, outside `custom/`, the she
 
 ## Where things live
 
-| Path                              | What                                                                               | Safe to delete?                  |
-| --------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------- |
-| `~/.config/yurice/custom/`        | your overrides and `settings.json`                                                 | yes, the shell uses default then |
-| `~/.config/yurice/*.key`          | API keys                                                                           | yes, re-enter                    |
-| `~/.local/state/yurice/`          | what the shell remembers: wallpaper, theme, mode, launcher history, search filters | yes, resets                      |
-| `~/.local/state/yurice/installed` | `install.sh`'s log, used by `--uninstall`                                          | **no**                           |
-| `~/.local/state/yurice/backup/`   | files `install.sh` replaced                                                        | after uninstall                  |
-| `~/.cache/yurice/`                | generated colors, thumbnails, cursor previews                                      | yes, rebuilt                     |
-| `/var/lib/yurice/`                | the greeter's copy of each user's wallpaper, avatar, colors, clock and cursor      | rebuilt on login                 |
+| Path                              | What                                                                                             | Safe to delete?                  |
+| --------------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------- |
+| `~/.config/yurice/custom/`        | your overrides and `settings.json`                                                               | yes, the shell uses default then |
+| `~/.config/yurice/*.key`          | API keys                                                                                         | yes, re-enter                    |
+| `~/.local/state/yurice/`          | what the shell remembers: wallpaper and its crops, theme, mode, launcher history, search filters | yes, resets                      |
+| `~/.local/state/yurice/installed` | `install.sh`'s log, used by `--uninstall`                                                        | **no**                           |
+| `~/.local/state/yurice/backup/`   | files `install.sh` replaced                                                                      | after uninstall                  |
+| `~/.cache/yurice/`                | generated colors, thumbnails, cursor previews                                                    | yes, rebuilt                     |
+| `/var/lib/yurice/`                | the greeter's copy of each user's wallpaper, avatar, colors, clock and cursor                    | rebuilt on login                 |
 
 `$YURICE_STATE_ROOT` overrides `/var/lib/yurice`.
 

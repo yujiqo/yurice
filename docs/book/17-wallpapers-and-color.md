@@ -20,11 +20,11 @@ Part IV leaves the bar. This chapter follows the wallpaper: where the list comes
   }
 ```
 
-[`services/Wallpapers.qml:252-262`](../../config/quickshell/services/Wallpapers.qml#L252-L262)
+[`services/Wallpapers.qml:269-279`](../../config/quickshell/services/Wallpapers.qml#L269-L279)
 
 The folder is `~/Pictures/Wallpapers` unless you change it in settings. The model watches it, so copying a file in from a file manager or a terminal adds it to the picker straight away. `rebuild()` copies the paths and modification times into plain properties, since everything else in the shell wants arrays, not a model.
 
-Two background jobs run whenever the list changes. One measures every image's resolution with a single `magick identify -ping` run (`-ping` reads only the header, not the pixels), which the library uses to show sizes and offer upscaling. The other makes thumbnails with [`scripts/wallpaper-thumbs.sh`](../../config/quickshell/scripts/wallpaper-thumbs.sh) into `~/.cache/yurice/wallpaper-thumbs`. A thumbnail's file name is an MD5 of the path, the modification time and the thumbnail size, so editing a wallpaper or changing monitors makes a new thumbnail without any explicit cache invalidation.
+Two background jobs run whenever the list changes. One measures every image's resolution with a single `magick identify -ping` run (`-ping` reads only the header, not the pixels), which the library uses to show sizes and offer upscaling. The other makes thumbnails with [`scripts/wallpaper-thumbs.sh`](../../config/quickshell/scripts/wallpaper-thumbs.sh) into `~/.cache/yurice/wallpaper-thumbs`. A thumbnail's file name is an MD5 of the path, the modification time, the thumbnail size and, for a cropped wallpaper, its crop, so editing a wallpaper, changing its crop or changing monitors makes a new thumbnail without any explicit cache invalidation.
 
 ## What "current" means
 
@@ -76,7 +76,7 @@ It holds two images, `a` and `b`, and cross-fades between them the same way `Dis
 
 Clearing `old.path` unloads the old image, so only one full-resolution wallpaper sits in memory per screen once the fade is done.
 
-Each image sets `sourceSize` to the screen's size in physical pixels. A 6000 pixel wide photo is decoded straight to screen size instead of at full size and then scaled down, which saves a lot of memory and time on a big image. If a pre-resized copy of the current wallpaper exists (see "The greeter copy" below), that's loaded instead of the original, which is faster still.
+Each image is a `CroppedImage` (see "Cropping" below). Without a crop it sets `sourceSize` to the screen's size in physical pixels. A 6000 pixel wide photo is decoded straight to screen size instead of at full size and then scaled down, which saves a lot of memory and time on a big image. If a pre-resized copy of the current wallpaper exists (see "The greeter copy" below), that's loaded instead of the original, which is faster still.
 
 ## The picker
 
@@ -115,20 +115,24 @@ When `current` changes, `Wallpapers` runs matugen:
       pendingPalette = path;
       return;
     }
-    matugen.path = path;
+    const crop = WallpaperCrops.magickCrop(WallpaperCrops.cropOf(path));
+    const image = crop === "" ? path : paletteImage;
+    matugen.key = WallpaperCrops.key(path);
     matugen.mode = ThemeMode.mode;
-    matugen.command = ["matugen", "image", path, "-c", matugenConfig, "-m", matugen.mode, "--source-color-index", "0", "-q"];
+    matugen.command = ["sh", "-c", '[ -z "$1" ] || { mkdir -p "${3%/*}" && magick "$2[0]" -crop "$1" +repage -resize "1024x1024>" "$3"; } || exit 1; shift 2; exec matugen image "$@"', "sh", crop, path, image, "-c", matugenConfig, "-m", matugen.mode, "--source-color-index", "0", "-q"];
     matugen.running = true;
   }
 ```
 
-[`services/Wallpapers.qml:226-237`](../../config/quickshell/services/Wallpapers.qml#L226-L237)
+[`services/Wallpapers.qml:241-254`](../../config/quickshell/services/Wallpapers.qml#L241-L254)
 
 This is the brightness queue from chapter 7 again. Flicking through wallpapers quickly can't start ten matugen runs at once: one runs, the latest request waits, and the ones in between are dropped.
 
-When matugen finishes, the service records which wallpaper the palette was made from, tells `ThemeMode` which mode it was made for, and asks `Theme` to reload. matugen's post hooks have already told kitty, niri and the rest to reload their own files (chapter 3).
+Without a crop, the small `sh` script skips straight to `matugen image` on the wallpaper. With a crop, it first cuts the cropped area into `~/.cache/yurice/wallpaper-palette.jpg`, at most 1024 pixels on a side, and runs matugen on that. The colors then come from the part of the image you actually see.
 
-On startup, `checkPalette()` runs `test -f` on `colors.json` and generates it if it's missing, so a fresh install gets colors on its first run. `syncPalette()` regenerates when the remembered palette doesn't match the current wallpaper, which covers changing the wallpaper by editing `wallpaper.json` by hand, or the shell being killed mid-run.
+When matugen finishes, the service records which wallpaper and crop the palette was made from (`WallpaperCrops.key`, the path plus the crop), tells `ThemeMode` which mode it was made for, and asks `Theme` to reload. matugen's post hooks have already told kitty, niri and the rest to reload their own files (chapter 3).
+
+On startup, `checkPalette()` runs `test -f` on `colors.json` and generates it if it's missing, so a fresh install gets colors on its first run. `syncPalette()` regenerates when the remembered palette doesn't match the current wallpaper and its crop, which covers changing the wallpaper by editing `wallpaper.json` by hand, changing a crop, or the shell being killed mid-run. `Wallpapers.ready` waits for the crops to load, so startup doesn't make an uncropped palette first and a cropped one right after.
 
 ## Light and dark
 
@@ -162,23 +166,86 @@ Wallpapers from the internet are often smaller than your screen. The wallpaper l
 
 Upscales run one at a time from a queue, since each one uses the GPU heavily. The service picks the smallest factor that reaches 4K (2×, 3× or 4×) and runs `realesrgan-ncnn-vulkan` with the `realesr-animevideov3` model, which is made for drawn art. Progress comes from the tool's stderr, where it prints lines like `42.50%`, and the wallpaper island shows it as its label.
 
-The script is careful with your files. It works in a temporary folder, checks the result isn't much darker than the input, which would mean the output is corrupted, resizes down to 4K if the model overshot, and only then moves the original to a hidden `.originals` folder next to it and puts the new PNG in its place. If anything fails, the original stays untouched. When it succeeds, the safe mark moves to the new file, and if it was the current wallpaper, the new one is set.
+The script is careful with your files. It works in a temporary folder, checks the result isn't much darker than the input, which would mean the output is corrupted, resizes down to 4K if the model overshot, and only then moves the original to a hidden `.originals` folder next to it and puts the new PNG in its place. If anything fails, the original stays untouched. When it succeeds, the safe mark and the crop move to the new file, and if it was the current wallpaper, the new one is set.
 
-Deleting a wallpaper from the library moves it to the trash with [`scripts/trash.sh`](../../config/quickshell/scripts/trash.sh), following the freedesktop trash format, so your file manager can restore it.
+Deleting a wallpaper from the library moves it to the trash with [`scripts/trash.sh`](../../config/quickshell/scripts/trash.sh), following the freedesktop trash format, so your file manager can restore it. Its crop is removed.
+
+## Cropping
+
+A wallpaper rarely has the exact shape of your screen. By default every place that draws one cuts it around the center, like `PreserveAspectCrop`. The crop editor lets you pick the part you want instead.
+
+[`services/WallpaperCrops.qml`](../../config/quickshell/services/WallpaperCrops.qml) keeps the crops in `~/.local/state/yurice/wallpaper-crops.json`, one rectangle per path, in fractions of the image (`x`, `y`, `w` and `h` from 0 to 1). Nothing is written to the image itself. The rectangle has the ratio of your widest screen, and each screen works out its own frame from it when it draws:
+
+```qml
+  function fitFrame(crop, image, screen) {
+    if (!(crop?.w > 0 && crop?.h > 0 && image?.w > 0 && image?.h > 0 && screen.width > 0 && screen.height > 0))
+      return null;
+    const cropWidth = crop.w * image.w;
+    const frameWidth = crop.h * image.h * screen.width / screen.height;
+    if (frameWidth > image.w)
+      return null;
+    const left = crop.x * image.w + (cropWidth - frameWidth) / 2;
+    const x = Math.min(Math.max(left, 0), image.w - frameWidth);
+    return {
+      x: x / image.w,
+      y: crop.y,
+      w: frameWidth / image.w,
+      h: crop.h
+    };
+  }
+```
+
+[`services/WallpaperCrops.qml:42-57`](../../config/quickshell/services/WallpaperCrops.qml#L42-L57)
+
+The frame always keeps the crop's height. A narrower screen gets a frame centered inside the crop. A wider screen grows it around its center, stopping at the image edges. If even the whole width isn't wide enough, `fitFrame` returns `null` and that screen falls back to the center crop. Since frames are worked out at draw time, a new monitor with another shape needs no new crop.
+
+[`components/CroppedImage.qml`](../../config/quickshell/components/CroppedImage.qml) draws it. It clips an `Image` that is bigger than the screen and shifted so the frame fills it:
+
+```qml
+  Image {
+    id: image
+    x: root.frame ? -root.frame.x * width : 0
+    y: root.frame ? -root.frame.y * height : 0
+    width: root.frame ? root.width / root.frame.w : root.width
+    height: root.frame ? root.height / root.frame.h : root.height
+    fillMode: root.frame ? Image.Stretch : Image.PreserveAspectCrop
+    sourceSize: root.frame ? root.frame.sourceSize : root.pixelSize
+    asynchronous: true
+    cache: true
+    retainWhileLoading: true
+    smooth: true
+  }
+```
+
+[`components/CroppedImage.qml:14-26`](../../config/quickshell/components/CroppedImage.qml#L14-L26)
+
+`WallpaperCrops.frameFor` adds a `sourceSize`, so the image is decoded just big enough for the frame to fill the screen, and never bigger than the file. `retainWhileLoading` keeps the old picture on screen while a changed crop decodes again, so saving a crop never flashes the desktop. The desktop, the lock screen and the session intro all draw with `CroppedImage`. The picker's full-size tile passes the same frame to its rounded-corner shader as `uvRect`, so closing the picker still shows no seam.
+
+Everything else goes through ImageMagick. `magickCrop` turns a crop into a `-crop` argument made of expressions like `%[fx:round(w*0.300000)]`, which ImageMagick works out against the image's own size, so the scripts never need it. Thumbnails are cut to the frame for the thumbnail size, the palette is made from the cropped area (see "From wallpaper to colors" above), and the greeter copy is the crop itself. Their cache keys include the crop, so changing it rebuilds them.
+
+### The editor
+
+`Mod+Ctrl+W` crops the current wallpaper. In the library, hovering or focusing a tile shows a column of buttons on its right edge: crop, upscale, mark safe and delete. Each button shows only its icon and grows to show its label when you hover or focus it. Clicking the tile itself sets it as the wallpaper. Both ways set `WallpaperCrops.editing`, and from a script `qs ipc call wallpaper crop ""` does the same for the current wallpaper, or `qs ipc call wallpaper crop <path>` for another one.
+
+[`modules/wallpaper/WallpaperEditor.qml`](../../config/quickshell/modules/wallpaper/WallpaperEditor.qml) opens on the screen you're using, over a translucent scrim. It shows the whole image, dims everything outside the crop, and draws one outline per screen ratio, labeled with the ratio and the outputs that use it, like "16:9 · DP-2, eDP-1". Ratios within 1% of each other count as one. Common ratios get their usual names from `ratioLabel`, and anything else is shown as a decimal like "2.39:1". The widest outline is the crop itself.
+
+Drag the frame or use the arrows or `hjkl` to move it, scroll or press `+` and `-` to zoom, `r` to reset, `Enter` to save and `Esc` to cancel. The crop's size in pixels shows under the image, in the warning color when it's shorter than your tallest screen, since the wallpaper would then be scaled up. Saving the centered, largest frame removes the entry instead of storing it.
+
+Like the picker, the editor's window never unmaps. It sits in its own `LazyLoader` that waits for displays to settle, and while closed its input mask is empty. The image fades and scales in only once it has decoded, and on close it stays loaded until the fade-out ends.
 
 ## The greeter copy
 
 The login screen runs before you've logged in, as a different user, and can't read your home folder. [`services/WallpaperPublish.qml`](../../config/quickshell/services/WallpaperPublish.qml) copies what it needs to `/var/lib/yurice/users/$USER/`, a folder the installer creates for you, readable by everyone and writable by you:
 
 ```qml
-    publisher.command = ["sh", Paths.scripts + "/publish-wallpaper.sh", Wallpapers.current, avatar, Theme.paletteFile, `${size.width}x${size.height}`, cacheFile, publishDir, clockJson, cursorJson, cursorSource];
+    publisher.command = ["sh", Paths.scripts + "/publish-wallpaper.sh", Wallpapers.current, avatar, Theme.paletteFile, `${size.width}x${size.height}`, cacheFile, publishDir, clockJson, cursorJson, cursorSource, WallpaperCrops.magickCrop(WallpaperCrops.cropOf(Wallpapers.current))];
 ```
 
-[`services/WallpaperPublish.qml:38`](../../config/quickshell/services/WallpaperPublish.qml#L38)
+[`services/WallpaperPublish.qml:42`](../../config/quickshell/services/WallpaperPublish.qml#L42)
 
-[`scripts/publish-wallpaper.sh`](../../config/quickshell/scripts/publish-wallpaper.sh) resizes the wallpaper to your screen size, saves that as `~/.cache/yurice/wallpaper-cache.jpg`, and copies it, a 256 pixel avatar, `colors.json`, `clock.json` (your 12 or 24 hour and seconds settings) and `cursor.json` (your cursor theme and size) into the shared folder. When your cursor theme isn't the default and doesn't live in a system icons folder, `Cursor.greeterSource` is its folder, and the script also copies it to `icons/<name>` there. A `.source` file next to it records the folder and its modification time, so later runs skip the copy unless the theme changed. A system theme removes the `icons` folder again. Each file is written under a temporary name and then renamed, so the greeter never reads half a file.
+[`scripts/publish-wallpaper.sh`](../../config/quickshell/scripts/publish-wallpaper.sh) cuts the wallpaper to its crop if it has one, resizes it to your screen size, saves that as `~/.cache/yurice/wallpaper-cache.jpg`, and copies it, a 256 pixel avatar, `colors.json`, `clock.json` (your 12 or 24 hour and seconds settings) and `cursor.json` (your cursor theme and size) into the shared folder. When your cursor theme isn't the default and doesn't live in a system icons folder, `Cursor.greeterSource` is its folder, and the script also copies it to `icons/<name>` there. A `.source` file next to it records the folder and its modification time, so later runs skip the copy unless the theme changed. A system theme removes the `icons` folder again. Each file is written under a temporary name and then renamed, so the greeter never reads half a file.
 
-It runs one second after the last change to the wallpaper, the avatar, the colors, the clock settings or the cursor, so a burst of changes publishes once. The resized cache is reused by the wallpaper windows and the session intro, since a JPEG at screen size loads much faster than the original. A path file next to it remembers which wallpaper it was made from, so it's only rebuilt when the wallpaper changes.
+It runs one second after the last change to the wallpaper, the avatar, the colors, the clock settings or the cursor, so a burst of changes publishes once. The resized cache is reused by the wallpaper windows and the session intro, since a JPEG at screen size loads much faster than the original. A path file next to it remembers which wallpaper and crop it was made from, so it's only rebuilt when one of them changes. `WallpaperPublish.fileFor` only hands out the cache when it was made without a crop. A cropped copy can't be cut again into another screen's frame, so cropped wallpapers load from the original. The greeter shows the cropped copy with `PreserveAspectCrop`, which centers it the same way `fitFrame` centers a narrower screen's frame.
 
 ## The session intro and outro
 

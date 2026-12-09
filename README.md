@@ -49,7 +49,7 @@ the system part:
 and the external things:
 
 - weather (no account or api key needed)
-- wallpapers: your library, wallhaven search, ai upscaling
+- wallpapers: your library, wallhaven search, ai upscaling, and a crop editor (`Mod+Ctrl+W`) for wallpapers that don't match your screen's shape
 - danbooru art search with tag suggestions
 - light/dark theme, manual or on a schedule.
 - your user profile: system info and settings, including your cursor theme and size (rosé pine by default, the login screen uses it too)

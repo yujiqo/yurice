@@ -8,12 +8,14 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 - `programs.yurice.wallpaperSync.enable` for the home-manager module on macos. a launchd agent regenerates the matugen palette whenever you change the wallpaper, so kitty and the rest of the terminal follow it like they do on linux. run `yurice-sync --force` to regenerate by hand.
 - the new default cursor is rosé pine, with its light dawn variant installed too. pick any installed cursor theme and size under "cursor" in the user settings, and the login screen uses your cursor too. "add a cursor theme" installs a downloaded theme from an archive or folder, and themes you added can be renamed or removed again. each theme in the list shows its own pointer.
+- a crop editor for wallpapers that don't match your screen's shape. press `mod+ctrl+w` for the current wallpaper, or the crop button on a wallpaper in the library. it shows a frame for every screen shape you have, and the desktop, lock screen, login screen, wallpaper picker, thumbnails and colors all use the part you picked. the image file itself isn't changed.
 
 ### Changed
 
 - `fastfetch` now shows the arch, debian and nixos logos as 3D ASCII art that tumbles around two axes, instead of a flat picture. it runs in the background, so the prompt is ready right away, and the screen clears as soon as you start typing the next command, resize the window or change the font size.
 - the launcher opens with `alt+space` again, so `mod+space` is free for switching keyboard layouts with `grp:win_space_toggle`. if firefox opens its menu bar when you press alt+space, set `ui.key.menuAccessKeyFocuses` to `false` in `about:config`.
 - with the home-manager module and a live checkout as `configDir`, `~/.config/yurice/custom` now links to the checkout's gitignored `config/custom/`. this also happens with only `terminal.enable`, so your fish and kitty overrides load on macos too. in store mode it's still an empty folder you fill yourself.
+- in the wallpaper library, clicking a wallpaper sets it. its actions (crop, upscale, mark safe, delete) show as icons on its right edge when you hover or focus it, with labels on hover. the tick for the current wallpaper moved to the top-left corner, and `hjkl` move through the grid like the arrows.
 
 ### Fixed
 

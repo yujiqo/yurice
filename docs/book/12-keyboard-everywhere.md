@@ -191,6 +191,8 @@ There's one more case. In a long list, the next row down may not exist yet, beca
 
 `canScroll` is false on the retry, so it can't loop.
 
+The wallpaper library is the one grid that opts out. Its tiles carry buttons on their right edge (chapter 17), and `l` from a tile would score the tile's own button closer than the next tile. So the library's `GridView` handles `hjkl` itself, the same way it already handles the arrows: `moveCurrentIndexRight()` and friends, which also scroll with the view's own animation instead of jumping `contentY`. A key that doesn't move the index, like `k` on the top row, isn't accepted, so it falls through to `Island` and moves focus up to the tabs. The buttons are reached with `Tab`.
+
 ## Activating
 
 ```qml

@@ -14,7 +14,7 @@ Everything in it is driven by one number, `reveal`, from 0 to 1:
   readonly property real lockScale: 1 + Theme.lockZoom * (1 - reveal)
 ```
 
-[`modules/lock/LockSurface.qml:35`](../../config/quickshell/modules/lock/LockSurface.qml#L35)
+[`modules/lock/LockSurface.qml:36`](../../config/quickshell/modules/lock/LockSurface.qml#L36)
 
 The wallpaper, avatar and name fade in with `reveal` and settle from 125% to 100% scale. The pattern is chapter 5's, one number and everything derived from it, just with a fixed-length `NumberAnimation` of 550 ms instead of a spring, since locking is never interrupted halfway.
 
@@ -111,7 +111,7 @@ Locking starts by closing any open panel, launcher, power menu or picker, and wa
   }
 ```
 
-[`modules/lock/LockSurface.qml:178-185`](../../config/quickshell/modules/lock/LockSurface.qml#L178-L185)
+[`modules/lock/LockSurface.qml:177-184`](../../config/quickshell/modules/lock/LockSurface.qml#L177-L184)
 
 Like the screenshot overlays, the snapshot windows exist all the time, one per screen, with an empty input mask. Only the `ScreencopyView` inside is loaded, and only during `capturing`. So locking doesn't create a new surface on every screen just to take a picture.
 
