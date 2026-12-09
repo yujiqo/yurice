@@ -21,6 +21,7 @@ binds {
   Mod+Shift+N repeat=false hotkey-overlay-title="Bluetooth" { spawn "qs" "ipc" "call" "panel" "toggle" "bluetooth"; }
   Mod+Shift+W repeat=false hotkey-overlay-title="Wallpapers" { spawn "qs" "ipc" "call" "panel" "toggle" "wallpapers"; }
   Mod+Alt+W repeat=false hotkey-overlay-title="Danbooru" { spawn "qs" "ipc" "call" "panel" "toggle" "danbooru"; }
+  Mod+Ctrl+W repeat=false hotkey-overlay-title="Crop wallpaper" { spawn "qs" "ipc" "call" "wallpaper" "crop" ""; }
   Mod+S repeat=false hotkey-overlay-title="Theme panel" { spawn "qs" "ipc" "call" "panel" "toggle" "theme"; }
   Mod+Shift+S repeat=false hotkey-overlay-title="Switch theme" { spawn "qs" "ipc" "call" "theme" "toggle"; }
   Mod+Z repeat=false hotkey-overlay-title="Mode panel" { spawn "qs" "ipc" "call" "panel" "toggle" "weeb"; }
