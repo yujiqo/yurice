@@ -56,6 +56,7 @@ Singleton {
   }
   property var modified: ({})
   property var thumbs: ({})
+  property var thumbJobs: ({})
   property bool thumbsDirty: false
 
   function thumbCrop(path) {
@@ -72,7 +73,10 @@ Singleton {
     if (!path)
       return "";
     const file = thumbPath(path);
-    return thumbs[file] ? Paths.fileUrl(file) : "";
+    if (thumbs[file])
+      return Paths.fileUrl(file);
+    const previous = Object.keys(thumbs).find(other => thumbs[other] === path);
+    return previous ? Paths.fileUrl(previous) : "";
   }
 
   function makeThumbs() {
@@ -83,14 +87,13 @@ Singleton {
       return;
     }
     const args = [];
-    const kept = {};
+    const jobs = {};
     for (const p of allWallpapers) {
       const file = thumbPath(p);
       args.push(p, file, thumbCrop(p));
-      if (thumbs[file])
-        kept[file] = true;
+      jobs[file] = p;
     }
-    thumbs = kept;
+    thumbJobs = jobs;
     thumbGen.command = ["sh", Paths.scripts + "/wallpaper-thumbs.sh", `${thumbSize.width}x${thumbSize.height}`, thumbDir].concat(args);
     thumbGen.running = true;
   }
@@ -126,11 +129,17 @@ Singleton {
         if (line === "")
           return;
         const next = Object.assign({}, root.thumbs);
-        next[line] = true;
+        next[line] = root.thumbJobs[line];
         root.thumbs = next;
       }
     }
     onExited: () => {
+      const kept = {};
+      for (const file in root.thumbs) {
+        if (root.thumbJobs[file])
+          kept[file] = root.thumbs[file];
+      }
+      root.thumbs = kept;
       if (root.thumbsDirty) {
         root.thumbsDirty = false;
         root.makeThumbs();

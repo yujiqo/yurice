@@ -363,21 +363,68 @@ PanelWindow {
     Item {
       anchors.fill: parent
 
-      Image {
-        id: backdropImage
+      Item {
+        id: backdrop
+
+        property url shownSource: ""
+
+        function showLoaded() {
+          if (backdropImage.status !== Image.Ready)
+            return;
+          shownSource = backdropImage.source;
+          if (backdropPrevious.source != "")
+            backdropFade.restart();
+        }
+
         width: root.tileW
         height: root.tileH
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        source: Wallpapers.thumbFor(root.backdropPath)
-        sourceSize: Qt.size(width * Theme.pickerBlurScale, height * Theme.pickerBlurScale)
-        onStatusChanged: Qt.callLater(root.tryStart, false)
+
+        Image {
+          id: backdropImage
+          anchors.fill: parent
+          fillMode: Image.PreserveAspectCrop
+          asynchronous: true
+          retainWhileLoading: true
+          source: Wallpapers.thumbFor(root.backdropPath)
+          sourceSize: Qt.size(width * Theme.pickerBlurScale, height * Theme.pickerBlurScale)
+          onSourceChanged: {
+            if (root.shown && backdrop.shownSource != "" && backdrop.shownSource != source) {
+              backdropFade.stop();
+              backdropPrevious.source = backdrop.shownSource;
+              backdropPrevious.opacity = 1;
+            }
+            backdrop.showLoaded();
+          }
+          onStatusChanged: {
+            backdrop.showLoaded();
+            Qt.callLater(root.tryStart, false);
+          }
+        }
+
+        Image {
+          id: backdropPrevious
+          anchors.fill: parent
+          fillMode: Image.PreserveAspectCrop
+          asynchronous: true
+          sourceSize: backdropImage.sourceSize
+          opacity: 0
+        }
+
+        NumberAnimation {
+          id: backdropFade
+          target: backdropPrevious
+          property: "opacity"
+          to: 0
+          duration: Theme.animWallpaper
+          easing.type: Theme.easeOut
+          onFinished: backdropPrevious.source = ""
+        }
       }
 
       Blur {
-        width: backdropImage.width
-        height: backdropImage.height
-        source: backdropImage
+        width: backdrop.width
+        height: backdrop.height
+        source: backdrop
         levels: Theme.pickerBlurLevels
       }
 
@@ -432,6 +479,7 @@ PanelWindow {
             anchors.fill: parent
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
+            retainWhileLoading: true
             mipmap: true
             source: Wallpapers.thumbFor(tile.modelData)
             sourceSize: Wallpapers.thumbSize

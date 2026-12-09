@@ -54,14 +54,21 @@ QtObject {
     t.eq(Wallpapers.thumbFor("/w/a.jpg"), "", "no preview until generated");
     t.eq(Wallpapers.thumbFor(""), "");
     Wallpapers.thumbs = {
-      [file]: true
+      [file]: "/w/a.jpg"
     };
     t.eq(Wallpapers.thumbFor("/w/a.jpg"), Paths.fileUrl(file));
     Wallpapers.modified = {
       "/w/a.jpg": 2
     };
     t.ok(Wallpapers.thumbPath("/w/a.jpg") !== file, "edits invalidate the preview");
-    t.eq(Wallpapers.thumbFor("/w/a.jpg"), "");
+    t.eq(Wallpapers.thumbFor("/w/a.jpg"), Paths.fileUrl(file), "old preview stays until the new one exists");
+    t.eq(Wallpapers.thumbFor("/w/b.jpg"), "", "never another wallpaper's preview");
+    const fresh = Wallpapers.thumbPath("/w/a.jpg");
+    Wallpapers.thumbs = {
+      [file]: "/w/a.jpg",
+      [fresh]: "/w/a.jpg"
+    };
+    t.eq(Wallpapers.thumbFor("/w/a.jpg"), Paths.fileUrl(fresh), "new preview wins once it exists");
     Wallpapers.thumbs = before;
     Wallpapers.modified = modifiedBefore;
   }
