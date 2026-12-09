@@ -42,6 +42,12 @@ ShellRoot {
     WallpaperPicker {}
   }
 
+  LazyLoader {
+    active: !Displays.outputsSettling
+
+    WallpaperEditor {}
+  }
+
   LockScreen {}
 
   SessionIntro {}

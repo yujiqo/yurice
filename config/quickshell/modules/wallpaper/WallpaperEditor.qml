@@ -1,0 +1,338 @@
+pragma ComponentBehavior: Bound
+import Quickshell
+import Quickshell.Wayland
+import QtQuick
+import qs.theme
+import qs.components
+import qs.services
+
+PanelWindow {
+  id: root
+
+  property ShellScreen targetScreen: Quickshell.screens[0] ?? null
+  property string path: ""
+  property real centerX: 0.5
+  property real centerY: 0.5
+  property real zoom: 1
+  readonly property real minZoom: 0.1
+
+  readonly property bool shown: path !== ""
+  readonly property real dpr: targetScreen?.devicePixelRatio ?? 1
+  readonly property var image: Wallpapers.resolutions[path] ?? null
+  readonly property bool measured: (image?.w ?? 0) > 0
+  readonly property var screenSizes: Quickshell.screens.map(s => ({
+        name: s.name,
+        width: s.width * s.devicePixelRatio,
+        height: s.height * s.devicePixelRatio
+      }))
+  readonly property var ratios: WallpaperCrops.screenRatios(screenSizes)
+  readonly property real ratio: ratios[0]?.ratio ?? 16 / 9
+  readonly property var crop: measured ? WallpaperCrops.placeFrame(image, ratio, centerX, centerY, zoom) : null
+  readonly property int cropWidth: crop ? Math.round(crop.w * image.w) : 0
+  readonly property int cropHeight: crop ? Math.round(crop.h * image.h) : 0
+  readonly property bool soft: crop !== null && cropHeight < Math.max(...screenSizes.map(s => s.height))
+
+  screen: targetScreen
+  visible: true
+  anchors {
+    top: true
+    bottom: true
+    left: true
+    right: true
+  }
+  exclusionMode: ExclusionMode.Ignore
+  WlrLayershell.layer: WlrLayer.Overlay
+  WlrLayershell.namespace: "yurice-wallpaper-editor"
+  WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  color: "transparent"
+  mask: Region {
+    item: root.shown ? content : null
+  }
+
+  Component.onDestruction: WallpaperCrops.editing = ""
+
+  Connections {
+    target: WallpaperCrops
+    function onEditingChanged() {
+      if (WallpaperCrops.editing !== "")
+        root.open(WallpaperCrops.editing);
+      else
+        root.path = "";
+    }
+  }
+
+  function open(file) {
+    targetScreen = Quickshell.screens.find(s => s.name === Niri.activeOutput) ?? targetScreen;
+    path = file;
+    reset();
+    const saved = WallpaperCrops.cropOf(file);
+    if (saved && measured) {
+      const largest = WallpaperCrops.largestFrame(image, ratio);
+      place(saved.x + saved.w / 2, saved.y + saved.h / 2, Math.sqrt(saved.w * saved.h / (largest.w * largest.h)));
+    }
+    content.forceActiveFocus();
+  }
+
+  function close() {
+    WallpaperCrops.editing = "";
+  }
+
+  function reset() {
+    centerX = 0.5;
+    centerY = 0.5;
+    zoom = 1;
+  }
+
+  function place(x, y, s) {
+    zoom = Math.min(1, Math.max(minZoom, s));
+    if (!measured) {
+      centerX = x;
+      centerY = y;
+      return;
+    }
+    const frame = WallpaperCrops.placeFrame(image, ratio, x, y, zoom);
+    centerX = frame.x + frame.w / 2;
+    centerY = frame.y + frame.h / 2;
+  }
+
+  function move(dx, dy) {
+    if (crop)
+      place(centerX + dx * crop.w, centerY + dy * crop.h, zoom);
+  }
+
+  function save() {
+    if (!crop)
+      return;
+    WallpaperCrops.set(path, WallpaperCrops.isDefault(crop, image, ratio) ? null : crop);
+    close();
+  }
+
+  function handleKey(event) {
+    const step = 0.05;
+    switch (event.key) {
+    case Qt.Key_Escape:
+      close();
+      break;
+    case Qt.Key_Return:
+    case Qt.Key_Enter:
+      save();
+      break;
+    case Qt.Key_R:
+      reset();
+      break;
+    case Qt.Key_Left:
+    case Qt.Key_H:
+      move(-step, 0);
+      break;
+    case Qt.Key_Right:
+    case Qt.Key_L:
+      move(step, 0);
+      break;
+    case Qt.Key_Up:
+    case Qt.Key_K:
+      move(0, -step);
+      break;
+    case Qt.Key_Down:
+    case Qt.Key_J:
+      move(0, step);
+      break;
+    case Qt.Key_Plus:
+    case Qt.Key_Equal:
+      place(centerX, centerY, zoom / 1.1);
+      break;
+    case Qt.Key_Minus:
+      place(centerX, centerY, zoom * 1.1);
+      break;
+    default:
+      return;
+    }
+    event.accepted = true;
+  }
+
+  Item {
+    id: content
+
+    anchors.fill: parent
+    opacity: root.shown ? 1 : 0
+    focus: true
+    Keys.onPressed: event => root.handleKey(event)
+
+    Behavior on opacity {
+      NumberAnimation {
+        duration: Theme.animMove
+        easing.type: Theme.easeOut
+      }
+    }
+
+    Rectangle {
+      anchors.fill: parent
+      color: Theme.surface
+    }
+
+    Item {
+      id: viewport
+
+      anchors.fill: parent
+      anchors.margins: Theme.cropEditorMargin
+      anchors.bottomMargin: Theme.cropEditorMargin + controls.height + Theme.panelPadding * 2
+
+      Image {
+        id: picture
+        anchors.fill: parent
+        fillMode: Image.PreserveAspectFit
+        source: root.shown ? Paths.fileUrl(root.path) : ""
+        sourceSize: Qt.size(width * root.dpr, height * root.dpr)
+        asynchronous: true
+        smooth: true
+        mipmap: true
+      }
+
+      Spinner {
+        anchors.centerIn: parent
+        visible: root.shown && (picture.status === Image.Loading || !root.measured)
+      }
+
+      Item {
+        id: area
+
+        x: (viewport.width - picture.paintedWidth) / 2
+        y: (viewport.height - picture.paintedHeight) / 2
+        width: picture.paintedWidth
+        height: picture.paintedHeight
+        visible: picture.status === Image.Ready && root.crop !== null
+        clip: true
+
+        Rectangle {
+          readonly property real thickness: Math.max(area.width, area.height)
+
+          x: (root.crop?.x ?? 0) * area.width - thickness
+          y: (root.crop?.y ?? 0) * area.height - thickness
+          width: (root.crop?.w ?? 0) * area.width + thickness * 2
+          height: (root.crop?.h ?? 0) * area.height + thickness * 2
+          color: "transparent"
+          border.width: thickness
+          border.color: Qt.alpha(Theme.scrim, Theme.cropDim)
+        }
+
+        Repeater {
+          model: root.ratios
+
+          delegate: Item {
+            id: frameItem
+
+            required property var modelData
+            required property int index
+            readonly property var frame: WallpaperCrops.fitFrame(root.crop, root.image, Qt.size(modelData.ratio * 1000, 1000))
+
+            visible: frame !== null
+            x: (frame?.x ?? 0) * area.width
+            y: (frame?.y ?? 0) * area.height
+            width: (frame?.w ?? 0) * area.width
+            height: (frame?.h ?? 0) * area.height
+
+            Rectangle {
+              anchors.fill: parent
+              color: "transparent"
+              border.width: frameItem.index === 0 ? 2 : 1
+              border.color: frameItem.index === 0 ? Theme.primary : Theme.text
+            }
+
+            Rectangle {
+              x: 6
+              y: 6 + frameItem.index * (height + 4)
+              width: label.implicitWidth + 12
+              height: label.implicitHeight + 6
+              radius: height / 2
+              color: Theme.surfaceContainerHigh
+
+              Text {
+                id: label
+                anchors.centerIn: parent
+                text: `${frameItem.modelData.label} · ${frameItem.modelData.names.join(", ")}`
+                color: frameItem.index === 0 ? Theme.primary : Theme.text
+                font.family: Theme.labelFont
+                font.pixelSize: Theme.menuSubtitleSize - 1
+              }
+            }
+          }
+        }
+
+        MouseArea {
+          property real grabX: 0
+          property real grabY: 0
+
+          anchors.fill: parent
+          cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+          onPressed: mouse => {
+            const x = mouse.x / area.width;
+            const y = mouse.y / area.height;
+            const c = root.crop;
+            if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) {
+              grabX = x - root.centerX;
+              grabY = y - root.centerY;
+            } else {
+              grabX = 0;
+              grabY = 0;
+              root.place(x, y, root.zoom);
+            }
+          }
+          onPositionChanged: mouse => {
+            if (pressed)
+              root.place(mouse.x / area.width - grabX, mouse.y / area.height - grabY, root.zoom);
+          }
+          onWheel: wheel => root.place(root.centerX, root.centerY, root.zoom * Math.pow(1.1, -wheel.angleDelta.y / 120))
+        }
+      }
+    }
+
+    Column {
+      id: controls
+
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.bottom: parent.bottom
+      anchors.bottomMargin: Theme.cropEditorMargin
+      spacing: Theme.panelPadding
+
+      Text {
+        anchors.horizontalCenter: parent.horizontalCenter
+        text: root.crop ? `${root.cropWidth}×${root.cropHeight}${root.soft ? " · smaller than your screen, it will look soft" : ""}` : ""
+        color: root.soft ? Theme.warn : Theme.text
+        font.family: Theme.labelFont
+        font.pixelSize: Theme.menuSubtitleSize
+      }
+
+      Text {
+        anchors.horizontalCenter: parent.horizontalCenter
+        text: "Drag or arrows to move · scroll or +/- to zoom · R to reset"
+        color: Theme.textVariant
+        font.family: Theme.labelFont
+        font.pixelSize: Theme.menuSubtitleSize - 1
+      }
+
+      Row {
+        anchors.horizontalCenter: parent.horizontalCenter
+        spacing: 8
+
+        Chip {
+          icon: "restart_alt"
+          text: "Reset"
+          onClicked: root.reset()
+        }
+
+        Chip {
+          icon: "close"
+          text: "Cancel"
+          onClicked: root.close()
+        }
+
+        Chip {
+          icon: "check"
+          text: "Save"
+          selected: true
+          available: root.crop !== null
+          onClicked: root.save()
+        }
+      }
+    }
+  }
+}

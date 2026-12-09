@@ -92,12 +92,10 @@ Singleton {
   onThumbSizeChanged: thumbDebounce.restart()
   onResolutionsChanged: thumbDebounce.restart()
 
-  Connections {
-    target: WallpaperCrops
-    function onCropsChanged() {
-      thumbDebounce.restart();
-      root.syncPalette();
-    }
+  readonly property var crops: WallpaperCrops.crops
+  onCropsChanged: {
+    thumbDebounce.restart();
+    syncPalette();
   }
 
   Timer {
@@ -366,6 +364,9 @@ Singleton {
     }
     function set(path: string): void {
       root.set(path);
+    }
+    function crop(path: string): void {
+      WallpaperCrops.editing = Paths.expand(path) || root.current;
     }
     function regenerate(): void {
       root.generatePalette(root.current);

@@ -97,4 +97,58 @@ QtObject {
     WallpaperCrops.crops = cropsBefore;
     Wallpapers.resolutions = resolutionsBefore;
   }
+
+  function test_ratioLabel(t) {
+    t.eq(WallpaperCrops.ratioLabel(1920 / 1080), "16:9");
+    t.eq(WallpaperCrops.ratioLabel(1366 / 768), "16:9");
+    t.eq(WallpaperCrops.ratioLabel(1920 / 1200), "16:10");
+    t.eq(WallpaperCrops.ratioLabel(3440 / 1440), "2.39:1");
+    t.eq(WallpaperCrops.ratioLabel(1080 / 1920), "9:16");
+  }
+
+  function test_screenRatios(t) {
+    const groups = WallpaperCrops.screenRatios([
+      {
+        name: "eDP-1",
+        width: 1920,
+        height: 1080
+      },
+      {
+        name: "DP-1",
+        width: 3440,
+        height: 1440
+      },
+      {
+        name: "DP-2",
+        width: 2560,
+        height: 1440
+      },
+      {
+        name: "off",
+        width: 0,
+        height: 0
+      }
+    ]);
+    t.eq(groups.length, 2);
+    t.eq(groups[0].label, "2.39:1", "widest first");
+    t.eq(groups[1].names, ["eDP-1", "DP-2"], "same ratios share a frame");
+  }
+
+  function test_placeFrame(t) {
+    const largest = WallpaperCrops.largestFrame(image, 16 / 9);
+    t.eq(largest.h, 1, "a wide image fits the full height");
+    t.near(largest.w, 2000 * 16 / 9 / 4000, 0.0001);
+    const centered = WallpaperCrops.placeFrame(image, 16 / 9, 0.5, 0.5, 1);
+    t.ok(WallpaperCrops.isDefault(centered, image, 16 / 9));
+    const edge = WallpaperCrops.placeFrame(image, 16 / 9, 0, 0, 0.5);
+    t.eq(edge.x, 0, "clamped inside the image");
+    t.eq(edge.y, 0);
+    t.near(edge.h, 0.5, 0.0001);
+    t.ok(!WallpaperCrops.isDefault(edge, image, 16 / 9));
+    const tall = WallpaperCrops.largestFrame({
+      w: 1000,
+      h: 2000
+    }, 16 / 9);
+    t.eq(tall.w, 1, "a tall image fits the full width");
+  }
 }

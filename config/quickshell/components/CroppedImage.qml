@@ -21,6 +21,7 @@ Item {
     sourceSize: root.frame ? root.frame.sourceSize : root.pixelSize
     asynchronous: true
     cache: true
+    retainWhileLoading: true
     smooth: true
   }
 }

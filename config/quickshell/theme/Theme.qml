@@ -125,6 +125,8 @@ Singleton {
   readonly property int pickerGap: 24
   readonly property int pickerRadius: 14
   readonly property int pickerBorder: 3
+  readonly property int cropEditorMargin: 48
+  readonly property real cropDim: 0.6
   readonly property int panelWidth: 360
   readonly property int toastWidth: 380
   readonly property int toastAreaHeight: 420

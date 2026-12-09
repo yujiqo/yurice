@@ -9,6 +9,8 @@ Singleton {
 
   property var crops: ({})
   property bool loaded: false
+  property string editing: ""
+  readonly property var knownRatios: [[16, 9], [16, 10], [4, 3], [5, 4], [3, 2], [32, 9], [1, 1], [9, 16], [10, 16], [3, 4], [4, 5], [2, 3]]
 
   function cropOf(path) {
     return crops[path] ?? null;
@@ -62,6 +64,58 @@ Singleton {
     const scale = Math.min(pixelSize.width / (frame.w * image.w), 1);
     frame.sourceSize = Qt.size(Math.round(image.w * scale), Math.round(image.h * scale));
     return frame;
+  }
+
+  function ratioLabel(ratio) {
+    const known = knownRatios.find(([w, h]) => Math.abs(w / h - ratio) / ratio < 0.01);
+    if (known)
+      return `${known[0]}:${known[1]}`;
+    return ratio >= 1 ? `${ratio.toFixed(2)}:1` : `1:${(1 / ratio).toFixed(2)}`;
+  }
+
+  function screenRatios(screens) {
+    const sorted = screens.filter(s => s.width > 0 && s.height > 0).map(s => ({
+          name: s.name,
+          ratio: s.width / s.height
+        })).sort((a, b) => b.ratio - a.ratio);
+    const groups = [];
+    for (const s of sorted) {
+      const last = groups[groups.length - 1];
+      if (last && (last.ratio - s.ratio) / last.ratio < 0.01)
+        last.names.push(s.name);
+      else
+        groups.push({
+          ratio: s.ratio,
+          label: ratioLabel(s.ratio),
+          names: [s.name]
+        });
+    }
+    return groups;
+  }
+
+  function largestFrame(image, ratio) {
+    return {
+      w: Math.min(1, image.h * ratio / image.w),
+      h: Math.min(1, image.w / (ratio * image.h))
+    };
+  }
+
+  function placeFrame(image, ratio, centerX, centerY, scale) {
+    const largest = largestFrame(image, ratio);
+    const w = largest.w * scale;
+    const h = largest.h * scale;
+    return {
+      x: Math.min(Math.max(centerX - w / 2, 0), 1 - w),
+      y: Math.min(Math.max(centerY - h / 2, 0), 1 - h),
+      w: w,
+      h: h
+    };
+  }
+
+  function isDefault(crop, image, ratio) {
+    const largest = largestFrame(image, ratio);
+    const near = (a, b) => Math.abs(a - b) < 0.001;
+    return near(crop.w, largest.w) && near(crop.h, largest.h) && near(crop.x, (1 - crop.w) / 2) && near(crop.y, (1 - crop.h) / 2);
   }
 
   function magickCrop(frame) {
