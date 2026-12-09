@@ -13,6 +13,7 @@ yurice is a desktop for niri built with quickshell (QML), themed by matugen, plu
 - `install.sh` and `deps/{arch,debian}/*.txt`: the Arch and Debian installer and its package lists.
 - `flake.nix` and `nix/`: the NixOS and home-manager modules, with `nix/packages.nix` as the Nix package list.
 - `dist/`: greeter, systemd units and other files the installers place.
+- `tools/`: scripts you run by hand while developing, like `fastfetch-ascii.py`, which renders the fastfetch logos.
 - `docs/`: README-level docs, and the book in `docs/book/`.
 
 ## Rules
@@ -41,7 +42,7 @@ config/quickshell/tests/lint.sh     # advisory: no new warnings
 nix fmt                             # if Nix files changed
 ```
 
-Add a `Test*.qml` file with `test_` functions in `config/quickshell/tests/` for new parsing or logic. If you change a shader, rebuild it with `config/quickshell/shaders/build.sh` and keep the `.qsb`.
+Add a `Test*.qml` file with `test_` functions in `config/quickshell/tests/` for new parsing or logic. If you change a shader, rebuild it with `config/quickshell/shaders/build.sh` and keep the `.qsb`. If you change a logo in `config/fastfetch/images/`, render its frames again with `tools/fastfetch-ascii.py` (see the fastfetch section of chapter 22).
 
 ## Docs
 

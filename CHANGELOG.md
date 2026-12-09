@@ -11,6 +11,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ### Changed
 
+- `fastfetch` now shows the arch, debian and nixos logos as 3D ASCII art that tumbles around two axes, instead of a flat picture. it runs in the background, so the prompt is ready right away, and the screen clears as soon as you start typing the next command, resize the window or change the font size.
 - the launcher opens with `alt+space` again, so `mod+space` is free for switching keyboard layouts with `grp:win_space_toggle`. if firefox opens its menu bar when you press alt+space, set `ui.key.menuAccessKeyFocuses` to `false` in `about:config`.
 - with the home-manager module and a live checkout as `configDir`, `~/.config/yurice/custom` now links to the checkout's gitignored `config/custom/`. this also happens with only `terminal.enable`, so your fish and kitty overrides load on macos too. in store mode it's still an empty folder you fill yourself.
 
