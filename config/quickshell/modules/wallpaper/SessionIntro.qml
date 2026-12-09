@@ -100,14 +100,12 @@ Scope {
         color: Theme.scrim
         opacity: root.cover
 
-        Image {
+        CroppedImage {
           id: image
           anchors.fill: parent
           source: Wallpapers.ready && WallpaperPublish.displayFile !== "" ? Paths.fileUrl(WallpaperPublish.displayFile) : ""
-          sourceSize: Utility.pixelSize(window.modelData)
-          fillMode: Image.PreserveAspectCrop
-          asynchronous: true
-          cache: true
+          frame: WallpaperCrops.frameFor(Wallpapers.current, image.pixelSize)
+          pixelSize: Utility.pixelSize(window.modelData)
           visible: false
           onStatusChanged: {
             if (status === Image.Ready || status === Image.Error)

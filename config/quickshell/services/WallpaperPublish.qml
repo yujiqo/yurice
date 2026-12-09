@@ -12,7 +12,7 @@ Singleton {
   readonly property string publishDir: `${Paths.shared}/users/${Session.userName}`
   readonly property string avatar: WeebMode.avatar
   readonly property string cachedFor: cachePath.text().trim()
-  readonly property string displayFile: Wallpapers.current !== "" && Wallpapers.current === cachedFor ? cacheFile : Wallpapers.current
+  readonly property string displayFile: Wallpapers.current !== "" && Wallpapers.current === cachedFor && !WallpaperCrops.cropOf(Wallpapers.current) ? cacheFile : Wallpapers.current
   readonly property string clockJson: JSON.stringify({
     clock24h: Settings.clock24h,
     clockSeconds: Settings.clockSeconds

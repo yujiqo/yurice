@@ -83,6 +83,7 @@ Singleton {
           Wallpapers.forgetResolution(job.src);
           const wasCurrent = Wallpapers.current === job.src;
           Wallpapers.moveSafe(job.src, job.dst);
+          WallpaperCrops.move(job.src, job.dst);
           if (wasCurrent)
             Wallpapers.set(job.dst);
         } else {
@@ -122,6 +123,7 @@ Singleton {
         if (code === 0) {
           Wallpapers.forgetResolution(proc.path);
           Wallpapers.setSafe(proc.path, false);
+          WallpaperCrops.set(proc.path, null);
         } else
           console.warn("WallpaperTools: trash failed", proc.path);
         proc.destroy();

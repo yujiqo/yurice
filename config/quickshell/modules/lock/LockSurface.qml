@@ -9,6 +9,7 @@ Item {
 
   property string wallpaper: ""
   property size imageSize: Qt.size(0, 0)
+  property var wallpaperFrame: null
   property url snapshot
   property real reveal: 1
   property bool interactive: true
@@ -155,15 +156,12 @@ Item {
     scale: root.lockScale
   }
 
-  Image {
+  CroppedImage {
     id: wallpaperImage
     anchors.fill: parent
     source: root.imageSize.width > 0 ? Paths.fileUrl(root.wallpaper) : ""
-    sourceSize: root.imageSize
-    fillMode: Image.PreserveAspectCrop
-    asynchronous: true
-    cache: true
-    smooth: true
+    frame: root.wallpaperFrame
+    pixelSize: root.imageSize
     opacity: root.reveal
     scale: root.lockScale
   }

@@ -39,7 +39,7 @@ PanelWindow {
     }
     if (path === "" || front.path === path)
       return;
-    back.file = path === WallpaperPublish.cachedFor ? WallpaperPublish.cacheFile : path;
+    back.file = path === WallpaperPublish.cachedFor && !WallpaperCrops.cropOf(path) ? WallpaperPublish.cacheFile : path;
     back.path = path;
     startFade(back);
   }
@@ -85,7 +85,7 @@ PanelWindow {
     onFinished: root.swap()
   }
 
-  component WallpaperImage: Image {
+  component WallpaperImage: CroppedImage {
     id: image
 
     property string path: ""
@@ -93,11 +93,8 @@ PanelWindow {
     source: path === "" ? "" : Paths.fileUrl(file)
     anchors.fill: parent
     opacity: 0
-    fillMode: Image.PreserveAspectCrop
-    sourceSize: root.imageSize
-    asynchronous: true
-    cache: true
-    smooth: true
+    frame: WallpaperCrops.frameFor(image.path, root.imageSize)
+    pixelSize: root.imageSize
     onStatusChanged: root.startFade(image)
   }
 

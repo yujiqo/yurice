@@ -1,0 +1,83 @@
+pragma Singleton
+pragma ComponentBehavior: Bound
+import Quickshell
+import Quickshell.Io
+import QtQuick
+
+Singleton {
+  id: root
+
+  property var crops: ({})
+
+  function cropOf(path) {
+    return crops[path] ?? null;
+  }
+
+  function set(path, crop) {
+    const next = Object.assign({}, crops);
+    if (crop)
+      next[path] = {
+        x: crop.x,
+        y: crop.y,
+        w: crop.w,
+        h: crop.h
+      };
+    else
+      delete next[path];
+    crops = next;
+    cropFile.setText(JSON.stringify(next, null, 2));
+  }
+
+  function move(from, to) {
+    const crop = cropOf(from);
+    if (!crop)
+      return;
+    set(from, null);
+    set(to, crop);
+  }
+
+  function fitFrame(crop, image, screen) {
+    if (!(crop?.w > 0 && crop?.h > 0 && image?.w > 0 && image?.h > 0 && screen.width > 0 && screen.height > 0))
+      return null;
+    const cropWidth = crop.w * image.w;
+    const frameWidth = crop.h * image.h * screen.width / screen.height;
+    if (frameWidth > image.w)
+      return null;
+    const left = crop.x * image.w + (cropWidth - frameWidth) / 2;
+    const x = Math.min(Math.max(left, 0), image.w - frameWidth);
+    return {
+      x: x / image.w,
+      y: crop.y,
+      w: frameWidth / image.w,
+      h: crop.h
+    };
+  }
+
+  function frameFor(path, pixelSize) {
+    const image = Wallpapers.resolutions[path];
+    const frame = fitFrame(cropOf(path), image, pixelSize);
+    if (!frame)
+      return null;
+    const scale = Math.min(pixelSize.width / (frame.w * image.w), 1);
+    frame.sourceSize = Qt.size(Math.round(image.w * scale), Math.round(image.h * scale));
+    return frame;
+  }
+
+  function readCrops() {
+    try {
+      crops = JSON.parse(cropFile.text()) ?? {};
+    } catch (e) {
+      crops = {};
+    }
+  }
+
+  FileView {
+    id: cropFile
+    path: Paths.state + "/wallpaper-crops.json"
+    blockWrites: true
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: root.readCrops()
+  }
+}

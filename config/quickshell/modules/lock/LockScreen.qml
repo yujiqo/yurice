@@ -27,6 +27,7 @@ Scope {
         imageSize: Utility.pixelSize(surface.screen)
         onReady: SessionLock.surfaceReady(surface.screen?.name)
         wallpaper: WallpaperPublish.displayFile
+        wallpaperFrame: WallpaperCrops.frameFor(Wallpapers.current, Utility.pixelSize(surface.screen))
         snapshot: SessionLock.snapshots[surface.screen?.name] ?? ""
         reveal: SessionLock.reveal
         interactive: SessionLock.phase === "locked"
