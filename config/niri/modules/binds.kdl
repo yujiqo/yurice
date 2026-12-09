@@ -11,6 +11,8 @@ binds {
   // section: Panels
   Mod+P repeat=false hotkey-overlay-title="Media" { spawn "qs" "ipc" "call" "panel" "toggle" "media"; }
   Mod+Shift+P repeat=false hotkey-overlay-title="Play / pause media" { spawn-sh "playerctl play-pause"; }
+  Mod+Shift+BracketLeft repeat=false hotkey-overlay-title="Previous track" { spawn-sh "playerctl previous"; }
+  Mod+Shift+BracketRight repeat=false hotkey-overlay-title="Next track" { spawn-sh "playerctl next"; }
   Mod+Y repeat=false hotkey-overlay-title="Clipboard" { spawn "qs" "ipc" "call" "launcher" "toggleClipboard"; }
   Mod+A repeat=false hotkey-overlay-title="Volume" { spawn "qs" "ipc" "call" "panel" "toggle" "volume"; }
   Mod+Shift+A repeat=false hotkey-overlay-title="Mute output" { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
