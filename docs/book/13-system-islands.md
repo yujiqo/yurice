@@ -330,31 +330,31 @@ While plugged in, a filled `bolt` icon fades in over the middle of the body, dra
 
 ## System resources
 
-[`ResourcesIsland.qml`](../../config/quickshell/modules/bar/ResourcesIsland.qml) is off by default (`optIn` in chapter 10). It shows the numbers from `Resources` (chapter 7): CPU, GPU, RAM, swap, disk and fan, whichever `resourcesPill` in the settings asks for. `Resources.pill` keeps them in that fixed order and drops the ones the machine doesn't have, and a `Repeater` over a `ScriptModel` turns each id into a segment with a value next to it. On hover the segments reveal their names (`CPU`, `GPU`), like the other islands.
+[`ResourcesIsland.qml`](../../config/quickshell/modules/bar/ResourcesIsland.qml) is off by default (`optIn` in chapter 10). It shows the numbers from `Resources` (chapter 7): CPU, GPU, RAM, swap, disk and fan, whichever `resourcesPill` in the settings asks for. `Resources.pill` keeps them in that fixed order and drops the ones the machine doesn't have. A `Repeater` makes a segment with a value for every metric, wrapped in a `Reveal` with `shown: Resources.pill.includes(modelData)`. The segments are never destroyed, so turning one on or off in the settings slides it in or out instead of popping. The gap in front of a segment only exists when an earlier metric is shown, and it animates too, so the first visible segment never starts with a gap. On hover the segments reveal their names (`CPU`, `GPU`), like the other islands.
 
 The values change every 2 seconds, and jumping from 9 to 12 percent looks twitchy. So each segment doesn't show the number itself: a `Spring` (chapter 5) follows it, and the label shows the spring's rounded value, so the number counts up or down to the new one. When it gains or loses a digit, the width follows a second spring instead of snapping, and the island grows or shrinks smoothly:
 
 ```qml
-      Item {
-        anchors.verticalCenter: parent.verticalCenter
-        implicitWidth: valueWidth.value
-        implicitHeight: value.implicitHeight
-        clip: valueWidth.running
+        Item {
+          anchors.verticalCenter: parent.verticalCenter
+          implicitWidth: valueWidth.value
+          implicitHeight: value.implicitHeight
+          clip: valueWidth.running
 
-        Label {
-          id: value
-          text: metric.current < 0 ? "–" : Math.round(counter.value) + (metric.isFan ? "" : "%")
-        }
+          Label {
+            id: value
+            text: metric.current < 0 ? "–" : Math.round(counter.value) + (metric.isFan ? "" : "%")
+          }
 
-        Spring {
-          id: valueWidth
-          target: value.implicitWidth
-          Component.onCompleted: snap()
+          Spring {
+            id: valueWidth
+            target: value.implicitWidth
+            Component.onCompleted: snap()
+          }
         }
-      }
 ```
 
-[`modules/bar/ResourcesIsland.qml:68-84`](../../config/quickshell/modules/bar/ResourcesIsland.qml#L68-L84)
+[`modules/bar/ResourcesIsland.qml:74-90`](../../config/quickshell/modules/bar/ResourcesIsland.qml#L74-L90)
 
 `Label` has a `smooth` mode that springs its width too, but it also fades the text in on every change, and a counting number changes on every frame.
 
