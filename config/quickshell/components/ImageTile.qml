@@ -13,7 +13,7 @@ Item {
   property bool busy: false
   property bool dimmed: busy
   property bool showResolution: hovered && !busy
-  readonly property bool hovered: mouse.containsMouse
+  readonly property bool hovered: hover.hovered
   readonly property alias frame: frame
   default property alias overlay: frame.data
 
@@ -33,8 +33,12 @@ Item {
       target: root
     }
 
-    scale: mouse.pressed ? Theme.pressScale : mouse.containsMouse ? Theme.hoverScale : 1
-    z: mouse.containsMouse ? 1 : 0
+    scale: mouse.pressed ? Theme.pressScale : root.hovered ? Theme.hoverScale : 1
+    z: root.hovered ? 1 : 0
+
+    HoverHandler {
+      id: hover
+    }
 
     Behavior on scale {
       NumberAnimation {
@@ -83,20 +87,25 @@ Item {
       }
     }
 
-    Badge {
-      anchors.right: parent.right
-      color: Theme.primary
-      shown: root.checked
-      icon: "check"
-      iconColor: Theme.textOnPrimary
-    }
-
-    Badge {
+    Row {
+      anchors.top: parent.top
       anchors.left: parent.left
-      color: Qt.alpha(Theme.surface, 0.8)
-      shown: root.badged
-      icon: "verified_user"
-      iconColor: Theme.primary
+      anchors.margins: 6
+      spacing: 4
+
+      Badge {
+        color: Theme.primary
+        shown: root.checked
+        icon: "check"
+        iconColor: Theme.textOnPrimary
+      }
+
+      Badge {
+        color: Qt.alpha(Theme.surface, 0.8)
+        shown: root.badged
+        icon: "verified_user"
+        iconColor: Theme.primary
+      }
     }
 
     Spinner {
@@ -120,8 +129,6 @@ Item {
     property alias icon: badgeIcon.text
     property alias iconColor: badgeIcon.color
 
-    anchors.top: parent.top
-    anchors.margins: 6
     width: 24
     height: 24
     radius: 12

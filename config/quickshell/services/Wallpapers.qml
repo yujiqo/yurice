@@ -94,6 +94,8 @@ Singleton {
 
   readonly property var crops: WallpaperCrops.crops
   onCropsChanged: {
+    if (!ready)
+      return;
     thumbDebounce.restart();
     syncPalette();
   }
