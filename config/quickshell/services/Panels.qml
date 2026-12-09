@@ -7,7 +7,7 @@ import QtQuick
 Singleton {
   id: root
 
-  readonly property var names: ["user", "media", "wallpapers", "danbooru", "theme", "weeb", "weather", "tray", "wifi", "bluetooth", "volume", "brightness", "battery", "calendar", "hotkeys", "dock"]
+  readonly property var names: ["user", "media", "wallpapers", "danbooru", "theme", "weeb", "weather", "tray", "resources", "wifi", "bluetooth", "volume", "brightness", "battery", "calendar", "hotkeys", "dock"]
 
   property string name: ""
   property string output: ""

@@ -17,6 +17,14 @@ QtObject {
     Panels.close();
   }
 
+  function test_resourcesPanel(t) {
+    Panels.close();
+    Panels.open("resources");
+    t.eq(Panels.name, "resources");
+    t.eq(Islands.owner("resources"), "resources");
+    Panels.close();
+  }
+
   function test_sessionToggle(t) {
     Session.close();
     Session.toggle();
