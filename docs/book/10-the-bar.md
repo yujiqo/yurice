@@ -91,7 +91,7 @@ A `Region` tells the compositor which parts of the window accept input. Everythi
 
 ## Three groups
 
-The bar has three groups of islands. The workspaces sit in the center, anchored to the top. The left `Row` holds the user island, media, theme, wallpapers, danbooru, mode and weather. The right `Row` holds the tray, connectivity, levels (volume and brightness), battery and the clock.
+The bar has three groups of islands. The workspaces sit in the center, anchored to the top. The left `Row` holds the user island, media, theme, wallpapers, danbooru, mode, weather and the tray. The right `Row` holds connectivity, levels (volume and brightness), battery and the clock.
 
 ```qml
   Row {

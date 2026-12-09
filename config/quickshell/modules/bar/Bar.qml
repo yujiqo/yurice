@@ -258,6 +258,14 @@ PanelWindow {
         host: root
       }
     }
+    BarSlot {
+      shown: !Islands.hidden.includes("tray")
+      animate: Islands.ready
+
+      TrayIsland {
+        host: root
+      }
+    }
   }
 
   Row {
@@ -276,14 +284,6 @@ PanelWindow {
       id: rightHover
     }
 
-    BarSlot {
-      shown: !Islands.hidden.includes("tray")
-      animate: Islands.ready
-
-      TrayIsland {
-        host: root
-      }
-    }
     BarSlot {
       shown: !Islands.hidden.includes("connectivity")
       animate: Islands.ready
