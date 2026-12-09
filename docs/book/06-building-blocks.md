@@ -96,6 +96,25 @@ The "unify section titles and key rows" commit changed a handful of these files,
 
 [`SectionTitle`](../../config/quickshell/components/SectionTitle.qml) is the small, spaced-out, uppercase heading above a group of rows. [`EmptyState`](../../config/quickshell/components/EmptyState.qml) is the centered icon and message shown when a list has nothing in it.
 
+## Meters and graphs
+
+[`Meter`](../../config/quickshell/components/Meter.qml) is a bar that shows how full something is: a `surfaceContainerHighest` track with a `fill`-colored part for `value` (0 to 1) that slides when the value changes. The battery panel uses it for the charge and the resources panel for the disk. Children go on top of the track, which is how the battery panel draws its tick at the charge limit.
+
+[`Sparkline`](../../config/quickshell/components/Sparkline.qml) draws a short history of percentages as a line with a faint fill under it, with QtQuick.Shapes. It always has room for `capacity` points (60 by default), and the newest is at the right edge, so a fresh graph grows in from the right instead of stretching:
+
+```qml
+  readonly property var points: {
+    const step = width / Math.max(1, capacity - 1);
+    const start = capacity - values.length;
+    const span = height - inset * 2;
+    return values.map((value, index) => Qt.point((start + index) * step, inset + span * (1 - Math.max(0, Math.min(100, value)) / 100)));
+  }
+```
+
+[`components/Sparkline.qml:14-19`](../../config/quickshell/components/Sparkline.qml#L14-L19)
+
+`inset` is half the stroke width, so a line at 0 or 100 percent isn't cut in half by the edge.
+
 ## Inputs
 
 ### Switch
@@ -201,7 +220,7 @@ Column {
     }
   }
 
-  Item { ... the charge bar, with a tick at the charge limit ... }
+  Item { ... a Meter for the charge, with a tick at the charge limit ... }
 
   Card {
     InfoRow {
@@ -232,7 +251,7 @@ Column {
 
 [`modules/bar/BatteryPanel.qml`](../../config/quickshell/modules/bar/BatteryPanel.qml)
 
-Notice what's missing. There are no colors except roles and `Battery.color`, no font sizes, radii or hover handling, no key handling, and no animation code apart from the charge bar's width `Behavior`.
+Notice what's missing. There are no colors except roles and `Battery.color`, no font sizes, radii or hover handling, no key handling, and no animation code.
 
 The panel says what to show, and the building blocks decide how it looks and behaves. The caffeine chip, the info rows and the power profile buttons are all keyboard-reachable without the panel writing a line for it.
 

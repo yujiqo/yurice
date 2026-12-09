@@ -212,6 +212,10 @@ Singleton {
     return percent >= limits[1] ? 2 : percent >= limits[0] ? 1 : 0;
   }
 
+  function colorOf(id, percent) {
+    return [Theme.resources, Theme.warn, Theme.bad][level(id, percent)];
+  }
+
   function extend(history, key, value) {
     if (value === null || value === undefined || value < 0)
       return;

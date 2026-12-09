@@ -119,6 +119,12 @@ Singleton {
   readonly property int resourcePoll: 2000
   readonly property int resourceDiskPoll: 30000
   readonly property int resourceHistory: 60
+  readonly property int sparklineHeight: 36
+  readonly property int sparklineStroke: 2
+  readonly property real sparklineFill: 0.18
+  readonly property int coreBarsHeight: 24
+  readonly property int coreBarGap: 2
+  readonly property int meterHeight: 8
   readonly property int wsDot: 12
   readonly property int wsDotActive: 28
   readonly property int wsGap: 6

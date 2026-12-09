@@ -53,7 +53,7 @@ Singleton {
       id: "resources",
       icon: "memory",
       label: "System resources",
-      panels: [],
+      panels: ["resources"],
       optIn: true
     },
     {

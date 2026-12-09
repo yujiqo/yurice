@@ -343,9 +343,11 @@ The values change every 2 seconds, and the island shouldn't change width every t
   }
 ```
 
-[`modules/bar/ResourcesIsland.qml:21-26`](../../config/quickshell/modules/bar/ResourcesIsland.qml#L21-L26)
+[`modules/bar/ResourcesIsland.qml:20-25`](../../config/quickshell/modules/bar/ResourcesIsland.qml#L20-L25)
 
-Each icon is `Theme.resources`, and turns `Theme.warn` or `Theme.bad` when `Resources.level` says the value passed one of the two limits in `Theme.resourceLimits`, for example 80 and 95 percent for CPU. On a machine with two GPUs, the GPU segment follows the discrete one while it's awake and falls back to the integrated one when it sleeps.
+Each icon is `Theme.resources`, and `Resources.colorOf` turns it `Theme.warn` or `Theme.bad` when the value passes one of the two limits in `Theme.resourceLimits`, for example 80 and 95 percent for CPU. On a machine with two GPUs, the GPU segment follows the discrete one while it's awake and falls back to the integrated one when it sleeps.
+
+Clicking the island opens [`ResourcesPanel.qml`](../../config/quickshell/modules/bar/ResourcesPanel.qml), a stack of `Card`s with an `InfoRow` per metric. CPU, each GPU, RAM and swap get a `Sparkline` (chapter 6) of the last 2 minutes, and disk gets a `Meter`. A sleeping GPU says "Off" and hides its graph. Under the CPU graph is one thin bar per thread, `Resources.cores` in a `Repeater`, each in the same warning colors as the total. Swap only appears when the machine has swap, and fans only when a driver reports them.
 
 ## Tray
 

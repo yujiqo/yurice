@@ -51,28 +51,14 @@ Column {
     width: parent.width
     height: 14
 
-    Rectangle {
+    Meter {
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.leftMargin: 10
       anchors.rightMargin: 10
       anchors.verticalCenter: parent.verticalCenter
-      height: 8
-      radius: height / 2
-      color: Theme.surfaceContainerHighest
-
-      Rectangle {
-        width: parent.width * Math.min(1, Battery.percent / 100)
-        height: parent.height
-        radius: height / 2
-        color: Battery.color
-        Behavior on width {
-          NumberAnimation {
-            duration: Theme.animSlide
-            easing.type: Theme.easeOut
-          }
-        }
-      }
+      value: Battery.percent / 100
+      fill: Battery.color
 
       Rectangle {
         visible: Battery.limit > 0 && Battery.limit < 100

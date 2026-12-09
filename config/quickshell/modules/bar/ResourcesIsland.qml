@@ -16,7 +16,6 @@ Island {
       disk: "hard_drive",
       fan: "mode_fan"
     })
-  readonly property var colors: [Theme.resources, Theme.warn, Theme.bad]
 
   function valueText(id) {
     if (id === "fan")
@@ -25,7 +24,19 @@ Island {
     return (percent < 0 ? "–" : Math.round(percent) + "%").padStart(3);
   }
 
+  panels: ({
+      resources: resourcesPanel
+    })
+  panelWidth: 340
   spacing: 0
+  clickable: true
+  onClicked: request("resources")
+
+  Component {
+    id: resourcesPanel
+
+    ResourcesPanel {}
+  }
 
   Segment {
     visible: Resources.pill.length === 0
@@ -54,7 +65,7 @@ Island {
       Segment {
         icon: root.icons[metric.modelData]
         label: metric.modelData.toUpperCase()
-        color: root.colors[Resources.level(metric.modelData, Resources.percentOf(metric.modelData))]
+        color: Resources.colorOf(metric.modelData, Resources.percentOf(metric.modelData))
         showLabel: root.expanded
       }
 
