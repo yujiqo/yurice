@@ -204,8 +204,11 @@ The frame always keeps the crop's height. A narrower screen gets a frame centere
 ```qml
   function place() {
     const sizeForgotten = placedFrame !== null && frame === null;
-    const animate = settled && placedFrame !== null && frame !== null;
+    const sameSize = placedSize.width === width && placedSize.height === height && placedPixelSize.width === pixelSize.width && placedPixelSize.height === pixelSize.height;
+    const animate = settled && placedFrame !== null && frame !== null && sameSize;
     placedFrame = frame;
+    placedSize = Qt.size(width, height);
+    placedPixelSize = pixelSize;
     if (sizeForgotten)
       return;
     const next = targetRect();
@@ -225,11 +228,11 @@ The frame always keeps the crop's height. A narrower screen gets a frame centere
   }
 ```
 
-[`components/CroppedImage.qml:37-57`](../../config/quickshell/components/CroppedImage.qml#L37-L57)
+[`components/CroppedImage.qml:39-62`](../../config/quickshell/components/CroppedImage.qml#L39-L62)
 
 `frameFor` returns a centered frame that covers the screen when a wallpaper has no crop, and `null` only while the image's size isn't known yet. In that case `targetRect` covers the screen from the decoded size, like `PreserveAspectCrop` would. `place` runs again whenever the frame, the item size or the decoded size changes. A frame that goes back to `null` for the same source means the size was forgotten, which happens when you delete the wallpaper that is still fading out on the desktop. `place` leaves the picture alone then, because reloading it would open a file that is already in the trash.
 
-It animates only when the picture is `settled` and both the old and the new frame are real frames. `settled` is cleared by a new `source` and set on the next tick after `Ready`, so a newly picked wallpaper appears in place. The frame going from `null` to real happens when the size is measured after the picture already loaded, for example right after a reload, and that one jumps too. So the only thing that animates is a frame changing to another frame: saving or resetting a crop zooms and pans the desktop over `Theme.animWallpaper`.
+It animates only when the picture is `settled` and both the old and the new frame are real frames. `settled` is cleared by a new `source` and set on the next tick after `Ready`, so a newly picked wallpaper appears in place. The frame going from `null` to real happens when the size is measured after the picture already loaded, for example right after a reload, and that one jumps too. It also jumps when the item size or `pixelSize` differs from the last time `place` ran. Those change the frame too, but they come from the screen: suspending or closing the lid makes niri turn outputs off and resize the window, width and height arrive one at a time, and animating each step makes the wallpaper zoom around. So the only thing that animates is a frame changing to another frame on a screen of the same size: saving or resetting a crop zooms and pans the desktop over `Theme.animWallpaper`.
 
 Saving a crop changes `frame` more than once. `set` writes the file, the file watcher reads it back, and each time `frameFor` returns a new object with the same numbers. `sameRect` drops those, because restarting the animation would start the easing again from zero speed and make it stutter.
 
@@ -264,7 +267,7 @@ Saving a crop changes `frame` more than once. `set` writes the file, the file wa
   }
 ```
 
-[`components/CroppedImage.qml:71-98`](../../config/quickshell/components/CroppedImage.qml#L71-L98)
+[`components/CroppedImage.qml:76-103`](../../config/quickshell/components/CroppedImage.qml#L76-L103)
 
 A new crop also wants a new `sourceSize`. Changing it right away would decode the image again and upload a big texture in the middle of the animation, and with the `basic` render loop that upload blocks frames. So `decodeSize` only takes the new size when `move` finishes. The animation runs on the old picture, and `retainWhileLoading` keeps it on screen until the sharper one is ready, which also means saving a crop never flashes the desktop. While the size animates, its aspect can be off from the image's by a little, and `PreserveAspectCrop` cuts that sliver off instead of stretching the picture.
 

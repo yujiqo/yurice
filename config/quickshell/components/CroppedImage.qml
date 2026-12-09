@@ -12,6 +12,8 @@ Item {
 
   property bool settled: false
   property var placedFrame: null
+  property size placedSize: Qt.size(0, 0)
+  property size placedPixelSize: Qt.size(0, 0)
   property rect shown: Qt.rect(0, 0, 0, 0)
   property rect target: Qt.rect(0, 0, 0, 0)
   property size decodeSize: frame ? frame.sourceSize : pixelSize
@@ -36,8 +38,11 @@ Item {
 
   function place() {
     const sizeForgotten = placedFrame !== null && frame === null;
-    const animate = settled && placedFrame !== null && frame !== null;
+    const sameSize = placedSize.width === width && placedSize.height === height && placedPixelSize.width === pixelSize.width && placedPixelSize.height === pixelSize.height;
+    const animate = settled && placedFrame !== null && frame !== null && sameSize;
     placedFrame = frame;
+    placedSize = Qt.size(width, height);
+    placedPixelSize = pixelSize;
     if (sizeForgotten)
       return;
     const next = targetRect();
