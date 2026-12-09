@@ -23,6 +23,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 - `mod+w` opens the wallpaper picker again after a monitor is unplugged or every screen turns off, like on lid close or resume. before, the picker stayed gone until the shell restarted.
 - the dock no longer wraps its last icon onto a second row when you have a lot of apps. once the dock reaches its widest, the icons shrink so they all fit on one row.
 - in panels, `j` and `k` move to the row above or below instead of jumping to a small button inside it. in the wi-fi panel, `j` from the switch now lands on the first network, not on its delete button.
+- the connectivity island now grows and shrinks smoothly when a network loses or gets back its internet, instead of jumping to the new width.
 
 ## [1.3.0] - 2026-12-04
 

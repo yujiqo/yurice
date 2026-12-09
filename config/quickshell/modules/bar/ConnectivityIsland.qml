@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell
 import Quickshell.Bluetooth
 import qs.theme
 import qs.components
@@ -14,17 +15,24 @@ Island {
     })
   spacing: 0
 
-  readonly property var networkSegments: {
+  readonly property var networkKinds: {
     const result = [];
-    const problem = Network.portal ? "Sign in" : Network.limited ? "No internet" : "";
-    const ethernetProblem = problem !== "" && !Network.wifi;
     if (Network.ethernet)
-      result.push(ethernetProblem ? Utility.seg(Network.portal ? "captive_portal" : "settings_ethernet", `Wired · ${problem}`, Theme.warn) : Utility.seg("settings_ethernet", "Wired", Theme.ethernet));
+      result.push("ethernet");
     if (Network.wifi)
-      result.push(problem !== "" ? Utility.seg(Network.portal ? "captive_portal" : "signal_wifi_bad", `${Network.wifiSsid} · ${problem}`, Theme.warn) : Utility.seg(Network.signalIcon(Network.wifiSignal), Network.wifiSsid, Theme.wifi));
+      result.push("wifi");
     if (result.length === 0)
-      result.push(Utility.seg("wifi_off", "Offline", Theme.off));
+      result.push("offline");
     return result;
+  }
+
+  function networkSegment(kind) {
+    const problem = Network.portal ? "Sign in" : Network.limited ? "No internet" : "";
+    if (kind === "ethernet")
+      return problem !== "" && !Network.wifi ? Utility.seg(Network.portal ? "captive_portal" : "settings_ethernet", `Wired · ${problem}`, Theme.warn) : Utility.seg("settings_ethernet", "Wired", Theme.ethernet);
+    if (kind === "wifi")
+      return problem !== "" ? Utility.seg(Network.portal ? "captive_portal" : "signal_wifi_bad", `${Network.wifiSsid} · ${problem}`, Theme.warn) : Utility.seg(Network.signalIcon(Network.wifiSignal), Network.wifiSsid, Theme.wifi);
+    return Utility.seg("wifi_off", "Offline", Theme.off);
   }
 
   readonly property var bluetoothSegment: {
@@ -42,13 +50,16 @@ Island {
   }
 
   Repeater {
-    model: root.networkSegments
+    model: ScriptModel {
+      values: root.networkKinds
+    }
 
     Row {
       id: network
 
-      required property var modelData
+      required property string modelData
       required property int index
+      readonly property var segment: root.networkSegment(modelData)
 
       Item {
         width: network.index > 0 ? Theme.pillSegmentGap : 0
@@ -56,10 +67,11 @@ Island {
       }
 
       Segment {
-        icon: network.modelData.icon
-        label: network.modelData.label
-        color: network.modelData.color
+        icon: network.segment.icon
+        label: network.segment.label
+        color: network.segment.color
         showLabel: root.expanded
+        smoothLabel: true
         clickable: true
         onClicked: root.request("wifi")
         onPressedChanged: root.held = pressed
