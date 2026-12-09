@@ -16,7 +16,8 @@ PanelWindow {
   property real zoom: 1
   readonly property real minZoom: 0.1
 
-  readonly property bool shown: path !== ""
+  property bool shown: false
+  readonly property bool ready: picture.status === Image.Ready && measured
   readonly property real dpr: targetScreen?.devicePixelRatio ?? 1
   readonly property var image: Wallpapers.resolutions[path] ?? null
   readonly property bool measured: (image?.w ?? 0) > 0
@@ -57,13 +58,20 @@ PanelWindow {
       if (WallpaperCrops.editing !== "")
         root.open(WallpaperCrops.editing);
       else
-        root.path = "";
+        root.shown = false;
     }
+  }
+
+  Timer {
+    interval: Theme.animMove
+    running: !root.shown && root.path !== ""
+    onTriggered: root.path = ""
   }
 
   function open(file) {
     targetScreen = Quickshell.screens.find(s => s.name === Niri.activeOutput) ?? targetScreen;
     path = file;
+    shown = true;
     reset();
     const saved = WallpaperCrops.cropOf(file);
     if (saved && measured) {
@@ -166,7 +174,12 @@ PanelWindow {
 
     Rectangle {
       anchors.fill: parent
-      color: Theme.surface
+      color: Qt.alpha(Theme.scrim, Theme.cropDim)
+    }
+
+    Spinner {
+      anchors.centerIn: viewport
+      visible: root.shown && !root.ready
     }
 
     Item {
@@ -175,21 +188,31 @@ PanelWindow {
       anchors.fill: parent
       anchors.margins: Theme.cropEditorMargin
       anchors.bottomMargin: Theme.cropEditorMargin + controls.height + Theme.panelPadding * 2
+      opacity: root.shown && root.ready ? 1 : 0
+      scale: root.shown && root.ready ? 1 : Theme.enterScale
+
+      Behavior on opacity {
+        NumberAnimation {
+          duration: Theme.animMove
+          easing.type: Theme.easeOut
+        }
+      }
+      Behavior on scale {
+        NumberAnimation {
+          duration: Theme.animMove
+          easing.type: Theme.easeOut
+        }
+      }
 
       Image {
         id: picture
         anchors.fill: parent
         fillMode: Image.PreserveAspectFit
-        source: root.shown ? Paths.fileUrl(root.path) : ""
+        source: root.path !== "" ? Paths.fileUrl(root.path) : ""
         sourceSize: Qt.size(width * root.dpr, height * root.dpr)
         asynchronous: true
         smooth: true
         mipmap: true
-      }
-
-      Spinner {
-        anchors.centerIn: parent
-        visible: root.shown && (picture.status === Image.Loading || !root.measured)
       }
 
       Item {
