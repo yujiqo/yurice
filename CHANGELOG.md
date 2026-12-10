@@ -4,6 +4,8 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-10
+
 ### Added
 
 - `programs.yurice.wallpaperSync.enable` for the home-manager module on macos. a launchd agent regenerates the matugen palette whenever you change the wallpaper, so kitty and the rest of the terminal follow it like they do on linux. run `yurice-sync --force` to regenerate by hand.
@@ -113,7 +115,8 @@ the first release. everything below is new.
 - installer for arch and debian 13 with uninstall, and nixos and home-manager modules.
 - docs: a book on how every part is built, plus customizing, keybinds, troubleshooting, philosophy and contributing guides.
 
-[Unreleased]: https://github.com/yujiqo/yurice/compare/v1.3.0...dev
+[Unreleased]: https://github.com/yujiqo/yurice/compare/v1.4.0...dev
+[1.4.0]: https://github.com/yujiqo/yurice/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/yujiqo/yurice/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/yujiqo/yurice/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/yujiqo/yurice/compare/v1.0.0...v1.1.0
