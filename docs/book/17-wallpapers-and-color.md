@@ -281,7 +281,7 @@ Everything else goes through ImageMagick. `magickCrop` turns a crop into a `-cro
 
 [`modules/wallpaper/WallpaperEditor.qml`](../../config/quickshell/modules/wallpaper/WallpaperEditor.qml) opens on the screen you're using, over a translucent scrim. It shows the whole image, dims everything outside the crop, and draws one outline per screen ratio, labeled with the ratio and the outputs that use it, like "16:9 · DP-2, eDP-1". Ratios within 1% of each other count as one. Common ratios get their usual names from `ratioLabel`, and anything else is shown as a decimal like "2.39:1". The widest outline is the crop itself.
 
-Drag the frame or use the arrows or `hjkl` to move it, scroll or press `+` and `-` to zoom, `r` to reset, `Enter` to save and `Esc` to cancel. The crop's size in pixels shows under the image, in the warning color when it's shorter than your tallest screen, since the wallpaper would then be scaled up. Saving the centered, largest frame removes the entry instead of storing it.
+Drag the frame or use the arrows or `hjkl` to move it, holding `Shift` for steps ten times smaller, scroll or press `+` and `-` to zoom, `r` to reset, `Enter` to save and `Esc` to cancel. The crop's size in pixels shows under the image, in the warning color when it's shorter than your tallest screen, since the wallpaper would then be scaled up. Saving the centered, largest frame removes the entry instead of storing it.
 
 Like the picker, the editor's window never unmaps. It sits in its own `LazyLoader` that waits for displays to settle, and while closed its input mask is empty. The image fades and scales in only once it has decoded, and on close it stays loaded until the fade-out ends.
 

@@ -116,7 +116,7 @@ PanelWindow {
   }
 
   function handleKey(event) {
-    const step = 0.05;
+    const step = event.modifiers & Qt.ShiftModifier ? 0.005 : 0.05;
     switch (event.key) {
     case Qt.Key_Escape:
       close();
@@ -326,7 +326,7 @@ PanelWindow {
 
       Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        text: "Drag or arrows to move · scroll or +/- to zoom · R to reset"
+        text: "Drag or arrows to move, Shift for small steps · scroll or +/- to zoom · R to reset"
         color: Theme.textVariant
         font.family: Theme.labelFont
         font.pixelSize: Theme.menuSubtitleSize - 1
