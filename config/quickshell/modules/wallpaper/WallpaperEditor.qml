@@ -32,6 +32,14 @@ PanelWindow {
   readonly property int cropWidth: crop ? Math.round(crop.w * image.w) : 0
   readonly property int cropHeight: crop ? Math.round(crop.h * image.h) : 0
   readonly property bool soft: crop !== null && cropHeight < Math.max(...screenSizes.map(s => s.height))
+  property bool smoothCrop: false
+  property rect shownRect: crop ? Qt.rect(crop.x, crop.y, crop.w, crop.h) : Qt.rect(0, 0, 0, 0)
+  readonly property var shownCrop: crop ? {
+    x: shownRect.x,
+    y: shownRect.y,
+    w: shownRect.width,
+    h: shownRect.height
+  } : null
 
   screen: targetScreen
   visible: true
@@ -68,8 +76,17 @@ PanelWindow {
     onTriggered: root.path = ""
   }
 
+  Behavior on shownRect {
+    enabled: root.smoothCrop
+    PropertyAnimation {
+      duration: Theme.animMove
+      easing.type: Theme.easeOut
+    }
+  }
+
   function open(file) {
     targetScreen = Quickshell.screens.find(s => s.name === Niri.activeOutput) ?? targetScreen;
+    smoothCrop = false;
     path = file;
     shown = true;
     reset();
@@ -117,6 +134,7 @@ PanelWindow {
 
   function handleKey(event) {
     const step = event.modifiers & Qt.ShiftModifier ? 0.005 : 0.05;
+    smoothCrop = true;
     switch (event.key) {
     case Qt.Key_Escape:
       close();
@@ -228,10 +246,10 @@ PanelWindow {
         Rectangle {
           readonly property real thickness: Math.max(area.width, area.height)
 
-          x: (root.crop?.x ?? 0) * area.width - thickness
-          y: (root.crop?.y ?? 0) * area.height - thickness
-          width: (root.crop?.w ?? 0) * area.width + thickness * 2
-          height: (root.crop?.h ?? 0) * area.height + thickness * 2
+          x: (root.shownCrop?.x ?? 0) * area.width - thickness
+          y: (root.shownCrop?.y ?? 0) * area.height - thickness
+          width: (root.shownCrop?.w ?? 0) * area.width + thickness * 2
+          height: (root.shownCrop?.h ?? 0) * area.height + thickness * 2
           color: "transparent"
           border.width: thickness
           border.color: Qt.alpha(Theme.scrim, Theme.cropDim)
@@ -245,7 +263,7 @@ PanelWindow {
 
             required property var modelData
             required property int index
-            readonly property var frame: WallpaperCrops.fitFrame(root.crop, root.image, Qt.size(modelData.ratio * 1000, 1000))
+            readonly property var frame: WallpaperCrops.fitFrame(root.shownCrop, root.image, Qt.size(modelData.ratio * 1000, 1000))
 
             visible: frame !== null
             x: (frame?.x ?? 0) * area.width
@@ -287,6 +305,7 @@ PanelWindow {
           anchors.fill: parent
           cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
           onPressed: mouse => {
+            root.smoothCrop = false;
             const x = mouse.x / area.width;
             const y = mouse.y / area.height;
             const c = root.crop;
@@ -303,7 +322,10 @@ PanelWindow {
             if (pressed)
               root.place(mouse.x / area.width - grabX, mouse.y / area.height - grabY, root.zoom);
           }
-          onWheel: wheel => root.place(root.centerX, root.centerY, root.zoom * Math.pow(1.1, -wheel.angleDelta.y / 120))
+          onWheel: wheel => {
+            root.smoothCrop = false;
+            root.place(root.centerX, root.centerY, root.zoom * Math.pow(1.1, -wheel.angleDelta.y / 120));
+          }
         }
       }
     }
@@ -316,12 +338,35 @@ PanelWindow {
       anchors.bottomMargin: Theme.cropEditorMargin
       spacing: Theme.panelPadding
 
-      Text {
+      Row {
         anchors.horizontalCenter: parent.horizontalCenter
-        text: root.crop ? `${root.cropWidth}×${root.cropHeight}${root.soft ? " · smaller than your screen, it will look soft" : ""}` : ""
-        color: root.soft ? Theme.warn : Theme.text
-        font.family: Theme.labelFont
-        font.pixelSize: Theme.menuSubtitleSize
+
+        Text {
+          id: cropSize
+          text: root.crop ? `${root.cropWidth}×${root.cropHeight}` : ""
+          color: root.soft ? Theme.warn : Theme.text
+          font.family: Theme.labelFont
+          font.pixelSize: Theme.menuSubtitleSize
+
+          Behavior on color {
+            ColorAnimation {
+              duration: Theme.animColor
+            }
+          }
+        }
+
+        Reveal {
+          shown: root.soft
+          leading: 0
+          implicitHeight: cropSize.implicitHeight
+
+          Text {
+            text: " · smaller than your screen, it will look blurry"
+            color: Theme.warn
+            font.family: Theme.labelFont
+            font.pixelSize: Theme.menuSubtitleSize
+          }
+        }
       }
 
       Text {

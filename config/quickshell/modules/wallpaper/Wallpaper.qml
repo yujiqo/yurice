@@ -39,7 +39,6 @@ PanelWindow {
     }
     if (path === "" || front.path === path)
       return;
-    back.file = WallpaperPublish.fileFor(path);
     back.path = path;
     startFade(back);
   }
@@ -89,8 +88,7 @@ PanelWindow {
     id: image
 
     property string path: ""
-    property string file: ""
-    source: path === "" ? "" : Paths.fileUrl(file)
+    source: path === "" ? "" : Paths.fileUrl(WallpaperPublish.fileFor(path))
     anchors.fill: parent
     opacity: 0
     frame: WallpaperCrops.frameFor(image.path, root.imageSize)

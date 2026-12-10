@@ -4,6 +4,14 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ## [Unreleased]
 
+### Fixed
+
+- cropping the same wallpaper a second time no longer jumps back to the first crop after the desktop finishes zooming.
+
+### Changed
+
+- in the crop editor, the frame glides when you move or zoom it with the keyboard, and the warning about a small crop slides in instead of popping up, and now says the wallpaper will look blurry instead of soft.
+
 ## [1.4.0] - 2026-12-10
 
 ### Added
