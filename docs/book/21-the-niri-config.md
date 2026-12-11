@@ -92,10 +92,16 @@ New windows open at half the screen width, and `Mod+R` cycles through a third, a
 
 `background-color "transparent"` lets the wallpaper show through between windows. The wallpaper isn't drawn by niri at all, it's the quickshell window on the background layer from chapter 17.
 
-The focus ring and border are both off. The border's colors are still defined, though, and matugen's `niri-colors.kdl` fills them from the wallpaper:
+The focus ring is on and the border is off. The focus ring is a 1.5 pixel line drawn only around the focused window, outside it, so it doesn't change the window's size. matugen's `niri-colors.kdl` gives it the wallpaper's `primary` color, `outline_variant` on the focused window of a monitor that isn't focused, and `error` on urgent windows. The border's colors are themed too:
 
 ```kdl
 layout {
+  focus-ring {
+    active-color "{{colors.primary.default.hex}}"
+    inactive-color "{{colors.outline_variant.default.hex}}"
+    urgent-color "{{colors.error.default.hex}}"
+  }
+
   border {
     active-gradient from="{{colors.primary.default.hex}}" to="{{colors.tertiary.default.hex}}" angle=45
     inactive-color "{{colors.outline_variant.default.hex}}"
@@ -106,7 +112,7 @@ layout {
 
 [`config/matugen/templates/niri.kdl`](../../config/matugen/templates/niri.kdl)
 
-So if you turn borders on in your custom config, they're already in your wallpaper's colors.
+To turn the focus ring off or borders on, put `layout { focus-ring { off; } }` or `layout { border { on; } }` in `~/.config/yurice/custom/niri/config.kdl`. Borders already use your wallpaper's colors.
 
 The overview's backdrop is black and workspace shadows are off.
 

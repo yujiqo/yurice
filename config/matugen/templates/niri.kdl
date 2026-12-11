@@ -1,4 +1,10 @@
 layout {
+  focus-ring {
+    active-color "{{colors.primary.default.hex}}"
+    inactive-color "{{colors.outline_variant.default.hex}}"
+    urgent-color "{{colors.error.default.hex}}"
+  }
+
   border {
     active-gradient from="{{colors.primary.default.hex}}" to="{{colors.tertiary.default.hex}}" angle=45
     inactive-color "{{colors.outline_variant.default.hex}}"

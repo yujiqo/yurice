@@ -23,25 +23,25 @@ layout {
   default-column-width { proportion 0.5; }
 
   focus-ring {
-    off
-    width 3
+    on
+    width 1.8
 
     // active-color "#ff6363"
     // inactive-color "#8563ff"
 
-    active-gradient from="#ff6363" to="#8563ff" angle=45
+    // active-gradient from="#ff6363" to="#8563ff" angle=45
     // inactive-gradient from="#505050" to="#808080" angle=45 relative-to="workspace-view"
   }
 
   border {
     off
-    width 3
+    width 1.8
 
     // active-color "#ff6363"
-    inactive-color "#a8a8a8"
-    urgent-color "#9b0000"
+    // inactive-color "#a8a8a8"
+    // urgent-color "#9b0000"
 
-    active-gradient from="#ff6363" to="#8563ff" angle=45
+    // active-gradient from="#ff6363" to="#8563ff" angle=45
   }
 
   shadow {
