@@ -139,7 +139,7 @@ The layer rule matches the wallpaper window by the namespace chapter 17 gave it,
 
 The window rule rounds every window's corners to 10 pixels and clips the content to that shape, so windows match the shell's rounded islands.
 
-The rest are app fixes: OBS opens maximized, and Steam's main window doesn't open fullscreen, while its news and notification popups float, with toasts in the bottom right corner and without stealing focus.
+The rest are app fixes: OBS opens maximized, and Steam's main window doesn't open fullscreen, while its news and notification popups float, with toasts in the bottom right corner and without stealing focus. The Nautilus file preview (sushi, app id `org.gnome.NautilusPreviewer`) opens at 60% of the screen width and 75% of its height, because on its own it picks a small size.
 
 ## Startup and misc
 

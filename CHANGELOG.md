@@ -11,6 +11,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 ### Changed
 
 - the focused window now has a thin ring in your wallpaper's colors. to turn it off, put `layout { focus-ring { off; } }` in `~/.config/yurice/custom/niri/config.kdl`.
+- the nautilus file preview (sushi, opened with space) is bigger: 60% of the screen width and 75% of its height.
 - in the crop editor, the frame glides when you move or zoom it with the keyboard, and the warning about a small crop slides in instead of popping up, and now says the wallpaper will look blurry instead of soft.
 
 ## [1.4.0] - 2026-12-10
