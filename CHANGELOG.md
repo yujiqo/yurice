@@ -10,6 +10,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ### Changed
 
+- `Mod+E` opens a new nautilus window each time you press it. the battery panel moved to `Mod+Shift+Q`, next to the power menu on `Mod+Q`, and system resources moved to `Mod+G` (were `Mod+E` and `Mod+Shift+E`).
 - power off and reboot from the power menu now fade the screens to dark first, like log out does.
 - the lock screen and login screen start with the clock in the middle, without a box behind it and over a dimmed wallpaper, and your avatar and name small at the bottom. press any key or click and the clock moves up, your avatar slides into the middle and the password field opens. the key you pressed is already typed in.
 - the focused window now has a thin ring in your wallpaper's colors. to turn it off, put `layout { focus-ring { off; } }` in `~/.config/yurice/custom/niri/config.kdl`.
