@@ -303,6 +303,6 @@ It runs one second after the last change to the wallpaper, the avatar, the color
 
 When you log in, [`SessionIntro.qml`](../../config/quickshell/modules/wallpaper/SessionIntro.qml) covers every screen with a blurred, slightly zoomed-in copy of your wallpaper. Once the wallpaper has loaded on every screen, it sharpens and settles to its normal size, and then the cover fades away. It runs once per login. A marker file in `$XDG_RUNTIME_DIR` stops it from replaying when you reload the shell.
 
-[`SessionOutro.qml`](../../config/quickshell/modules/wallpaper/SessionOutro.qml) is the reverse for logging out: a scrim fades in over every screen, and only when it's fully dark does `Session` tell niri to quit. Chapter 20 covers the greeter and lock screen that share this look.
+[`SessionOutro.qml`](../../config/quickshell/modules/wallpaper/SessionOutro.qml) is the reverse for logging out, powering off and rebooting from the power menu: a scrim fades in over every screen, and only when it's fully dark does `Session` quit niri or call `systemctl`. Chapter 20 covers the greeter and lock screen that share this look.
 
 Next are the panels that drop down from the middle of the bar.

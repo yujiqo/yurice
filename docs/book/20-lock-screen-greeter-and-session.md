@@ -309,6 +309,6 @@ The greeter remembers the user, plays the reveal backwards, and when the animati
 
 ## Logging out
 
-Logging out is the shortest path of all: `Session.logout()` fades a scrim over every screen (the outro from chapter 17), and when it's fully dark, runs `niri msg action quit --skip-confirmation`. niri exits, greetd sees the session end, and starts the greeter again.
+Logging out is the shortest path of all: `Session.leave("logout")` fades a scrim over every screen (the outro from chapter 17), and when it's fully dark, runs `niri msg action quit --skip-confirmation`. niri exits, greetd sees the session end, and starts the greeter again.
 
 That's the end of Part IV. The shell is complete. Part V is about the rest of the desktop that yurice configures: niri itself and the terminal.

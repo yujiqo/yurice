@@ -6,7 +6,7 @@ import qs.theme
 import qs.services
 
 Variants {
-  model: Session.loggingOut ? Quickshell.screens : []
+  model: Session.leaving ? Quickshell.screens : []
 
   PanelWindow {
     required property ShellScreen modelData

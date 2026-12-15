@@ -53,10 +53,8 @@ Item {
     armed = "";
     if (action.id === "suspend")
       SessionLock.lockAndSuspend();
-    else if (action.id === "logout")
-      Session.logout();
     else
-      Session.run(action.id);
+      Session.leave(action.id);
   }
 
   function move(delta) {

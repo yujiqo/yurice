@@ -125,10 +125,8 @@ The first three ask for confirmation, and they do it without a dialog:
     armed = "";
     if (action.id === "suspend")
       SessionLock.lockAndSuspend();
-    else if (action.id === "logout")
-      Session.logout();
     else
-      Session.run(action.id);
+      Session.leave(action.id);
   }
 ```
 
@@ -136,7 +134,7 @@ The first three ask for confirmation, and they do it without a dialog:
 
 The first press "arms" the button: it turns the error color and its label changes to "Press again". The second press within three seconds runs it. Moving to another button disarms it. So `Mod+Q`, `←`, `Enter`, `Enter` reboots, and a stray `Enter` never does.
 
-Suspend locks the screen first and only suspends once the lock is confirmed (chapter 20). Log out plays the outro from chapter 17 and then quits niri. Power off and reboot go through [`Session.run`](../../config/quickshell/services/Session.qml), which calls `systemctl`. On machines with UEFI, the lock screen's power menu also offers rebooting into firmware setup.
+Suspend locks the screen first and only suspends once the lock is confirmed (chapter 20). Power off, reboot and log out go through [`Session.leave`](../../config/quickshell/services/Session.qml), which plays the outro from chapter 17 and then runs `systemctl poweroff`, `systemctl reboot` or quits niri. If `systemctl` fails, for example because something inhibits shutdown, the scrim goes away again. On machines with UEFI, the lock screen's power menu also offers rebooting into firmware setup.
 
 Caffeine needs one more step before any kind of sleep. Its `systemd-inhibit` lock blocks sleep, which is the point while you're working, but it would also block a suspend you asked for. So `Session.run` first asks caffeine to let go:
 
@@ -147,7 +145,7 @@ Caffeine needs one more step before any kind of sleep. Its `systemd-inhibit` loc
       start();
 ```
 
-[`services/Session.qml:42-45`](../../config/quickshell/services/Session.qml#L42-L45)
+[`services/Session.qml:43-46`](../../config/quickshell/services/Session.qml#L43-L46)
 
 `release` stops the inhibitor process, waits until it has actually exited, then runs the callback. After resume, caffeine takes the lock again by itself.
 

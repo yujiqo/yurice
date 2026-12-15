@@ -10,7 +10,8 @@ Singleton {
 
   property bool isOpen: false
   property string output: ""
-  property bool loggingOut: false
+  property bool leaving: false
+  property var leaveCommand: []
   property real outro: 0
   property bool firmwareAvailable: false
   readonly property string userName: Quickshell.env("USER")
@@ -52,11 +53,12 @@ Singleton {
       run(action);
   }
 
-  function logout() {
+  function leave(action) {
     close();
-    if (loggingOut)
+    if (leaving)
       return;
-    loggingOut = true;
+    leaveCommand = action === "logout" ? ["niri", "msg", "action", "quit", "--skip-confirmation"] : ["systemctl", action];
+    leaving = true;
     outroAnim.start();
   }
 
@@ -67,7 +69,18 @@ Singleton {
     to: 1
     duration: Theme.animLock
     easing.type: Theme.easeInOut
-    onFinished: Quickshell.execDetached(["niri", "msg", "action", "quit", "--skip-confirmation"])
+    onFinished: leaver.running = true
+  }
+
+  Process {
+    id: leaver
+    command: root.leaveCommand
+    onExited: code => {
+      if (code === 0)
+        return;
+      root.leaving = false;
+      root.outro = 0;
+    }
   }
 
   Process {
