@@ -24,7 +24,6 @@ Singleton {
   property bool cursorPending: false
   property int selected: Math.max(0, users.indexOf(lastUser.text().trim()))
   property var readySurfaces: ({})
-  property int pendingSwitch: 0
 
   readonly property var users: {
     const list = [];
@@ -37,10 +36,13 @@ Singleton {
     }
     return list.sort();
   }
+  readonly property var profiles: users.map(name => ({
+        name: name,
+        avatar: `${Paths.shared}/users/${name}/avatar.jpg`
+      }))
   readonly property string userName: users[selected] ?? ""
   readonly property string userDir: `${Paths.shared}/users/${userName}`
   readonly property string wallpaper: userName === "" ? "" : `${userDir}/wallpaper.jpg`
-  readonly property string avatar: userName === "" ? "" : `${userDir}/avatar.jpg`
   readonly property var clockSettings: parseJson(clockFile.text())
   readonly property string timeFormat: Utility.timeFormat(clockSettings.clock24h ?? true, clockSettings.clockSeconds ?? false)
   readonly property var cursorSettings: parseJson(cursorFile.text())
@@ -115,13 +117,11 @@ Singleton {
       Greetd.cancelSession();
   }
 
-  function switchUser(delta) {
-    if (phase !== "ready" || authenticating || users.length < 2)
+  function selectUser(index) {
+    if (phase !== "ready" || authenticating || index === selected || index < 0 || index >= users.length)
       return;
     closePrompt();
-    pendingSwitch = delta;
-    phase = "switching";
-    animate(0);
+    selected = index;
   }
 
   function submit(password) {
@@ -197,11 +197,6 @@ Singleton {
         root.phase = "ready";
       } else if (root.phase === "leaving") {
         Greetd.launch(root.sessionCommand);
-      } else if (root.phase === "switching") {
-        root.selected = (root.selected + root.pendingSwitch + root.users.length) % root.users.length;
-        root.readySurfaces = {};
-        root.phase = "waiting";
-        readyTimeout.restart();
       }
     }
   }

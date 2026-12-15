@@ -32,8 +32,12 @@ Scope {
         reveal: SessionLock.reveal
         interactive: SessionLock.phase === "locked"
         primary: surface.screen?.name === SessionLock.promptOutput
-        avatar: WeebMode.avatar
-        userName: Session.userName
+        users: [
+          {
+            name: Session.userName,
+            avatar: WeebMode.avatar
+          }
+        ]
         promptOpen: SessionLock.promptOpen
         busy: SessionLock.authenticating
         error: SessionLock.error

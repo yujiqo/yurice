@@ -177,6 +177,12 @@ Singleton {
   readonly property int lockClockShadowBlur: 3
   readonly property real lockWallpaperDim: 0.35
   readonly property real lockUserIdleScale: 0.6
+  readonly property real lockUserRowScale: 0.45
+  readonly property int lockUserGap: 16
+  readonly property int lockUserWidth: 340
+  readonly property int lockUserSpacing: 14
+  readonly property int lockAvatarSize: 128
+  readonly property int lockNameHeight: 40
   readonly property int lockHintHeight: 34
   readonly property int lockMediaLabelWidth: 260
   readonly property int equalizerSize: 14

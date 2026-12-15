@@ -51,7 +51,7 @@ yurice's tokens fall into groups, marked by the only comments in the codebase:
   readonly property real springDamping: 1.0
 ```
 
-[`theme/Theme.qml:94-194`](../../config/quickshell/theme/Theme.qml#L94-L194)
+[`theme/Theme.qml:95-221`](../../config/quickshell/theme/Theme.qml#L95-L221)
 
 The animation durations are tokens too, which is how motion stays consistent: every hover takes `animHover` milliseconds and every press takes `animPress`. Curves and scales are tokens as well: `easeOut`, `easeIn`, `easeInOut` and `easePop` are the only easing curves in the shell, a pressed button shrinks to `pressScale` (or `pressScaleLarge` for whole islands and toasts), a hovered tile grows to `hoverScale`, and things that appear start at `enterScale`. Chapter 5 explains `animSlowdown`, the spring values, and which animation to use where.
 

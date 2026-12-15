@@ -6,7 +6,7 @@ This is also the part of the shell where a bug costs the most. A broken panel is
 
 ## The shared face
 
-[`modules/lock/LockSurface.qml`](../../config/quickshell/modules/lock/LockSurface.qml) draws the screen and knows nothing about authentication. It takes the wallpaper, avatar, user name, error text, clock text, battery state, Caps Lock and keyboard layout as plain properties, and reports what you do as signals: `promptRequested`, `submitted(password)`, `powerRequested(action)`, `userSwitchRequested(delta)`. The lock screen and the greeter each wire it to their own service.
+[`modules/lock/LockSurface.qml`](../../config/quickshell/modules/lock/LockSurface.qml) draws the screen and knows nothing about authentication. It takes the wallpaper, the list of users with their avatars, which user is selected, error text, clock text, battery state, Caps Lock and keyboard layout as plain properties, and reports what you do as signals: `promptRequested`, `submitted(password)`, `powerRequested(action)`, `userSelected(index)`. The lock screen and the greeter each wire it to their own service.
 
 Everything in it is driven by one number, `reveal`, from 0 to 1:
 
@@ -14,13 +14,17 @@ Everything in it is driven by one number, `reveal`, from 0 to 1:
   readonly property real lockScale: 1 + Theme.lockZoom * (1 - reveal)
 ```
 
-[`modules/lock/LockSurface.qml:36`](../../config/quickshell/modules/lock/LockSurface.qml#L36)
+[`modules/lock/LockSurface.qml:35`](../../config/quickshell/modules/lock/LockSurface.qml#L35)
 
 The wallpaper, avatar and name fade in with `reveal` and settle from 125% to 100% scale. The pattern is chapter 5's, one number and everything derived from it, just with a fixed-length `NumberAnimation` of 550 ms instead of a spring, since locking is never interrupted halfway.
 
 The password field sits in a `Collapse` and only opens on one screen, the one where you pressed a key or clicked. Below it, reboot and power off (and firmware setup on UEFI machines) use the same press-twice arming as the power menu in chapter 18.
 
-The screen has two layouts, driven by a second number: a `Spring` called `stage` that goes to 1 while the prompt is open and back to 0 when it closes. While idle, the time and date sit in the middle of the screen, and the avatar and name sit small at the bottom, above the power buttons. When the prompt opens, the clock moves up near the top, and the avatar and name grow to full size and slide into the center, with the password field under them. Both positions are lerps between two `y` values, and the user part scales from `Theme.lockUserIdleScale` to 1, so pressing `Esc` halfway reverses the motion from where it is. Any key opens the prompt, except modifiers, `Esc` and shortcuts with `Ctrl`, `Alt` or `Super`. A printable key is kept in `pendingText` and becomes the first character in the field, so the key you started with isn't lost. In the greeter with more than one user, the arrows and `h`/`l` switch users instead.
+The screen has two layouts, driven by a second number: a `Spring` called `stage` that goes to 1 while the prompt is open and back to 0 when it closes. While idle, the time and date sit in the middle of the screen, and the users sit small in a row at the bottom, above the power buttons. The lock screen passes only you, so its row has one avatar. When the prompt opens, the clock moves up near the top, and the selected user grows to full size and slides into the center, with the password field under them. The other users stay at the bottom. The clock's position is a lerp between two `y` values, so pressing `Esc` halfway reverses the motion from where it is.
+
+Each user in the row has two springs of its own. `emphasis` goes to 1 for the selected user and scales it from `Theme.lockUserRowScale` up to `Theme.lockUserIdleScale`, so the selected one is a bit bigger than the others. `lift` goes to 1 while the prompt is open for the selected user, and moves it from its place in the row to the center while it scales to 1. Its slot in the row shrinks to nothing as it lifts, so the others close the gap. The slots are in a `Row` only to measure where each user sits. The avatar and name set `parent: content`, because a `Row` doesn't draw an item whose width is 0, and that would hide the lifted user along with its empty slot.
+
+Any key opens the prompt, except modifiers, `Esc` and shortcuts with `Ctrl`, `Alt` or `Super`. A printable key is kept in `pendingText` and becomes the first character in the field, so the key you started with isn't lost. With more than one user, `←` and `→` select the previous or next user instead, and clicking a user selects it and opens the prompt.
 
 The clock has no card behind it. For contrast on bright wallpapers, the wallpaper is covered by a `Theme.surface` layer at `Theme.lockWallpaperDim` opacity, which darkens it with dark colors and lightens it with light ones, so it always moves away from the text color. On top of that, a copy of the time and date in `Theme.surface` sits a few pixels lower and goes through `Blur`, which gives a soft shadow without `MultiEffect`. The weather in `dateExtras` can't be in two places, so the copy reserves its width with an empty item instead.
 
@@ -115,7 +119,7 @@ Locking starts by closing any open panel, launcher, power menu or picker, and wa
   }
 ```
 
-[`modules/lock/LockSurface.qml:183-190`](../../config/quickshell/modules/lock/LockSurface.qml#L183-L190)
+[`modules/lock/LockSurface.qml:241-248`](../../config/quickshell/modules/lock/LockSurface.qml#L241-L248)
 
 Like the screenshot overlays, the snapshot windows exist all the time, one per screen, with an empty input mask. Only the `ScreencopyView` inside is loaded, and only during `capturing`. So locking doesn't create a new surface on every screen just to take a picture.
 
@@ -274,9 +278,9 @@ On NixOS the module does the same setup with Nix (chapter 23), and `greeter.niri
   }
 ```
 
-[`services/GreeterSession.qml:29-39`](../../config/quickshell/services/GreeterSession.qml#L29-L39)
+[`services/GreeterSession.qml:28-38`](../../config/quickshell/services/GreeterSession.qml#L28-L38)
 
-Real users have ids from 1000 up and a real login shell. System accounts are skipped. The last user who logged in is remembered in `/var/lib/yurice/greeter/last-user` and selected first. With more than one user, arrows appear beside the name, and `h`/`l` or `←`/`→` switch users with the reveal animation played out and back in.
+Real users have ids from 1000 up and a real login shell. System accounts are skipped. The last user who logged in is remembered in `/var/lib/yurice/greeter/last-user` and selected first. `profiles` turns each name into the name and avatar path the row shows. `←`/`→` change `selected` right away. The lock surface keeps two wallpaper layers, and when the selected user changes, it loads that user's wallpaper into the hidden layer and crossfades to it over `Theme.animWallpaper` once it's loaded, like the desktop wallpaper in chapter 17. A user who has never logged in has no wallpaper yet, so the crossfade goes to the plain background.
 
 Each user's look comes from the files their own session published (chapter 17): `/var/lib/yurice/users/<name>/wallpaper.jpg`, `avatar.jpg`, `colors.json`, `clock.json` and `cursor.json`. The greeter points `Theme.paletteFile` at that `colors.json`, so the login screen is in your colors, and switching users switches the whole palette. `clock.json` holds your `clock24h` and `clockSeconds` settings, because the greeter runs as its own user and can't read your `settings.json`. Without it, the clock is 24 hour.
 

@@ -16,6 +16,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 - the focused window now has a thin ring in your wallpaper's colors. to turn it off, put `layout { focus-ring { off; } }` in `~/.config/yurice/custom/niri/config.kdl`.
 - the keyboard layout and caps lock indicators on the lock screen and login screen now sit inside the password field, so the "wrong password" message no longer covers them.
 - the nautilus file preview (sushi, opened with space) is bigger: 60% of the screen width and 75% of its height.
+- with more than one user, the login screen shows everyone in a row at the bottom, with the selected user a bit bigger. `←` and `→` pick a user and the wallpaper crossfades to theirs, and any other key or a click opens the password field while the other users stay at the bottom. `h` and `l` no longer switch users, so they type into the field like any other letter.
 - in the crop editor, the frame glides when you move or zoom it with the keyboard, and the warning about a small crop slides in instead of popping up, and now says the wallpaper will look blurry instead of soft.
 
 ## [1.4.0] - 2026-12-10

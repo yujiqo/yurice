@@ -14,15 +14,14 @@ Item {
   property real reveal: 1
   property bool interactive: true
   property bool primary: true
-  property string avatar: ""
-  property string userName: ""
+  property var users: []
+  property int selected: 0
   property bool promptOpen: false
   property bool busy: false
   property string error: ""
   property bool firmwareAvailable: false
   property string armed: ""
   property string placeholder: "Password"
-  property bool canSwitchUser: false
   property string timeText: ""
   property string dateText: ""
   property bool batteryAvailable: false
@@ -57,14 +56,18 @@ Item {
     return list;
   }
 
-  readonly property bool wallpaperReady: wallpaper === "" || wallpaperImage.status === Image.Ready || wallpaperImage.status === Image.Error
+  property CroppedImage wallpaperFront: wallpaperA
+  readonly property CroppedImage wallpaperBack: wallpaperFront === wallpaperA ? wallpaperB : wallpaperA
+  readonly property url wallpaperUrl: imageSize.width > 0 && wallpaper !== "" ? Paths.fileUrl(wallpaper) : ""
+  property real wallpaperMix: 0
+  readonly property bool wallpaperReady: wallpaper === "" || wallpaperFront.status === Image.Ready || wallpaperFront.status === Image.Error
 
   signal ready
   signal promptRequested
   signal promptDismissed
   signal submitted(string password)
   signal powerRequested(string action)
-  signal userSwitchRequested(int delta)
+  signal userSelected(int index)
 
   property string pendingText: ""
   readonly property var ignoredKeys: [Qt.Key_Escape, Qt.Key_Shift, Qt.Key_Control, Qt.Key_Alt, Qt.Key_AltGr, Qt.Key_Meta, Qt.Key_Super_L, Qt.Key_Super_R, Qt.Key_Hyper_L, Qt.Key_Hyper_R, Qt.Key_CapsLock, Qt.Key_NumLock, Qt.Key_ScrollLock]
@@ -79,8 +82,9 @@ Item {
     }
     if (!root.interactive)
       return;
-    if (root.canSwitchUser && [Qt.Key_Left, Qt.Key_Right, Qt.Key_H, Qt.Key_L].includes(event.key)) {
-      root.userSwitchRequested(event.key === Qt.Key_Left || event.key === Qt.Key_H ? -1 : 1);
+    if (root.users.length > 1 && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
+      const step = event.key === Qt.Key_Left ? -1 : 1;
+      root.userSelected((root.selected + step + root.users.length) % root.users.length);
       return;
     }
     if (root.promptOpen)
@@ -99,9 +103,38 @@ Item {
   focus: true
   onWallpaperReadyChanged: reportReady()
   onImageSizeChanged: reportReady()
+  onWallpaperUrlChanged: loadWallpaper()
   Component.onCompleted: {
     forceActiveFocus();
+    loadWallpaper();
     reportReady();
+  }
+
+  function loadWallpaper() {
+    if (wallpaperFade.running) {
+      wallpaperFade.stop();
+      swapWallpaper();
+    }
+    if (wallpaperFront.source.toString() === wallpaperUrl.toString())
+      return;
+    if (wallpaperFront.source.toString() === "") {
+      wallpaperFront.source = wallpaperUrl;
+      return;
+    }
+    wallpaperBack.source = wallpaperUrl;
+    fadeWallpaper(wallpaperBack);
+  }
+
+  function fadeWallpaper(image) {
+    if (image === wallpaperBack && image.source.toString() === wallpaperUrl.toString() && image.status !== Image.Loading)
+      wallpaperFade.restart();
+  }
+
+  function swapWallpaper() {
+    const old = wallpaperFront;
+    wallpaperFront = wallpaperBack;
+    wallpaperMix = 0;
+    old.source = "";
   }
 
   onPromptOpenChanged: {
@@ -148,6 +181,27 @@ Item {
     onTriggered: root.armed = ""
   }
 
+  NumberAnimation {
+    id: wallpaperFade
+    target: root
+    property: "wallpaperMix"
+    from: 0
+    to: 1
+    duration: Theme.animWallpaper
+    easing.type: Theme.easeInOut
+    onFinished: root.swapWallpaper()
+  }
+
+  component WallpaperLayer: CroppedImage {
+    id: wallpaperLayer
+
+    anchors.fill: parent
+    frame: root.wallpaperFrame
+    pixelSize: root.imageSize
+    opacity: root.wallpaperFront === wallpaperLayer ? 1 - root.wallpaperMix : root.wallpaperMix
+    onStatusChanged: root.fadeWallpaper(wallpaperLayer)
+  }
+
   Rectangle {
     anchors.fill: parent
     color: Theme.surfaceContainerHigh
@@ -155,14 +209,18 @@ Item {
     scale: root.lockScale
   }
 
-  CroppedImage {
-    id: wallpaperImage
+  Item {
     anchors.fill: parent
-    source: root.imageSize.width > 0 ? Paths.fileUrl(root.wallpaper) : ""
-    frame: root.wallpaperFrame
-    pixelSize: root.imageSize
     opacity: root.reveal
     scale: root.lockScale
+
+    WallpaperLayer {
+      id: wallpaperA
+    }
+
+    WallpaperLayer {
+      id: wallpaperB
+    }
   }
 
   Rectangle {
@@ -190,6 +248,12 @@ Item {
   }
 
   Item {
+    id: content
+
+    readonly property real cardHeight: Theme.lockAvatarSize + Theme.lockUserSpacing + Theme.lockNameHeight
+    readonly property real rowBottom: height - Theme.lockEdgeMargin * 2 - Theme.lockPillHeight
+    readonly property real promptTop: (height - cardHeight - promptBlock.height) / 2
+
     anchors.fill: parent
     enabled: root.interactive
     opacity: root.reveal
@@ -287,119 +351,140 @@ Item {
       }
     }
 
-    Column {
-      id: user
+    Row {
+      id: userRow
+      x: (parent.width - width) / 2
 
-      readonly property real idleScale: Theme.lockUserIdleScale
-      readonly property real idleY: parent.height - Theme.lockEdgeMargin * 2 - Theme.lockPillHeight - (avatar.height + spacing + userRow.height) * idleScale
-      readonly property real promptY: (parent.height - height) / 2
+      Repeater {
+        model: root.users
 
-      anchors.horizontalCenter: parent.horizontalCenter
-      y: idleY + (promptY - idleY) * stage.value
-      width: 340
-      spacing: 14
-      transformOrigin: Item.Top
-      scale: idleScale + (1 - idleScale) * stage.value
+        Item {
+          id: slot
 
-      Avatar {
-        id: avatar
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: 128
-        height: 128
-        path: root.avatar
-        fallbackColor: Theme.surfaceContainerHigh
-        iconColor: Theme.textVariant
-        iconSize: 64
+          required property var modelData
+          required property int index
+          readonly property bool isSelected: index === root.selected
+          readonly property real rowScale: Theme.lockUserRowScale + (Theme.lockUserIdleScale - Theme.lockUserRowScale) * emphasis.value
+          readonly property real rowTop: content.rowBottom - card.height * rowScale
+          readonly property real rowCenterX: userRow.x + x + width / 2
 
-        MouseArea {
-          anchors.fill: parent
-          cursorShape: Qt.PointingHandCursor
-          onClicked: root.promptRequested()
-        }
-      }
+          width: (card.width * rowScale + Theme.lockUserGap) * (1 - lift.progress)
+          height: card.height
 
-      Column {
-        width: parent.width
-
-        Row {
-          id: userRow
-          anchors.horizontalCenter: parent.horizontalCenter
-          spacing: 6
-
-          IconButton {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: root.canSwitchUser
-            activeFocusOnTab: false
-            color: Theme.surface
-            icon: "chevron_left"
-            onClicked: root.userSwitchRequested(-1)
+          Spring {
+            id: emphasis
+            target: slot.isSelected ? 1 : 0
+            Component.onCompleted: snap()
           }
 
-          Rectangle {
-            width: userLabel.implicitWidth + 32
-            height: 40
-            radius: height / 2
-            color: Theme.surface
-
-            Label {
-              id: userLabel
-              anchors.centerIn: parent
-              text: root.userName
-              pixelSize: Theme.menuTitleSize + 3
-            }
+          Spring {
+            id: lift
+            target: slot.isSelected && root.promptOpen ? 1 : 0
+            Component.onCompleted: snap()
           }
 
-          IconButton {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: root.canSwitchUser
-            activeFocusOnTab: false
-            color: Theme.surface
-            icon: "chevron_right"
-            onClicked: root.userSwitchRequested(1)
-          }
-        }
+          Item {
+            id: card
 
-        Collapse {
-          width: parent.width
-          leading: 14
-          shown: root.promptOpen && root.primary
+            parent: content
+            z: lift.value > 0 ? 1 : 0
+            x: slot.rowCenterX + (content.width / 2 - slot.rowCenterX) * lift.value - width / 2
+            y: slot.rowTop + (content.promptTop - slot.rowTop) * lift.value
+            width: cardColumn.implicitWidth
+            height: cardColumn.implicitHeight
+            transformOrigin: Item.Top
+            scale: slot.rowScale + (1 - slot.rowScale) * lift.value
 
-          PasswordField {
-            id: field
-            width: parent.width
-            placeholder: root.placeholder
-            onAccepted: text => root.submitted(text)
-            onCanceled: root.promptDismissed()
-            trailing: [
-              Reveal {
-                shown: root.layoutName !== ""
-                leading: 0
+            Column {
+              id: cardColumn
+              spacing: Theme.lockUserSpacing
+
+              Avatar {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Theme.lockAvatarSize
+                height: Theme.lockAvatarSize
+                path: slot.modelData.avatar
+                fallbackColor: Theme.surfaceContainerHigh
+                iconColor: Theme.textVariant
+                iconSize: Theme.lockAvatarSize / 2
+              }
+
+              Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: nameLabel.implicitWidth + 32
+                height: Theme.lockNameHeight
+                radius: height / 2
+                color: Theme.surface
 
                 Label {
-                  text: root.layoutName
-                  smooth: true
-                  color: Theme.textVariant
-                  pixelSize: Theme.menuTitleSize
-                }
-              },
-              Reveal {
-                shown: root.capsLock
-                leading: root.layoutName !== "" ? Theme.pillIconGap : 0
-
-                Icon {
-                  text: "keyboard_capslock"
-                  color: Theme.warn
-                  size: Theme.menuIconSize
-                  fill: 1
+                  id: nameLabel
+                  anchors.centerIn: parent
+                  text: slot.modelData.name
+                  pixelSize: Theme.menuTitleSize + 3
                 }
               }
-            ]
+            }
+
+            MouseArea {
+              anchors.fill: parent
+              cursorShape: Qt.PointingHandCursor
+              onClicked: {
+                if (!slot.isSelected)
+                  root.userSelected(slot.index);
+                root.promptRequested();
+              }
+            }
           }
+        }
+      }
+    }
+
+    Column {
+      id: promptBlock
+      anchors.horizontalCenter: parent.horizontalCenter
+      y: content.promptTop + content.cardHeight
+      width: Theme.lockUserWidth
+      spacing: Theme.lockUserSpacing
+
+      Collapse {
+        width: parent.width
+        leading: Theme.lockUserSpacing
+        shown: root.promptOpen && root.primary
+
+        PasswordField {
+          id: field
+          width: parent.width
+          placeholder: root.placeholder
+          onAccepted: text => root.submitted(text)
+          onCanceled: root.promptDismissed()
+          trailing: [
+            Reveal {
+              shown: root.layoutName !== ""
+              leading: 0
+
+              Label {
+                text: root.layoutName
+                smooth: true
+                color: Theme.textVariant
+                pixelSize: Theme.menuTitleSize
+              }
+            },
+            Reveal {
+              shown: root.capsLock
+              leading: root.layoutName !== "" ? Theme.pillIconGap : 0
+
+              Icon {
+                text: "keyboard_capslock"
+                color: Theme.warn
+                size: Theme.menuIconSize
+                fill: 1
+              }
+            }
+          ]
         }
       }
 
       Item {
-        anchors.horizontalCenter: parent.horizontalCenter
         width: parent.width
         height: Theme.lockHintHeight
         visible: root.primary

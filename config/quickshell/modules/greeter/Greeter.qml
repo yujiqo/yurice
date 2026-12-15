@@ -38,14 +38,13 @@ Scope {
         reveal: GreeterSession.reveal
         interactive: GreeterSession.phase === "ready"
         primary: window.modelData.name === GreeterSession.promptOutput
-        avatar: GreeterSession.avatar
-        userName: GreeterSession.userName
+        users: GreeterSession.profiles
+        selected: GreeterSession.selected
         promptOpen: GreeterSession.promptOpen
         placeholder: GreeterSession.placeholder
         busy: GreeterSession.authenticating
         error: GreeterSession.error
         firmwareAvailable: Session.firmwareAvailable
-        canSwitchUser: GreeterSession.users.length > 1
         timeText: Qt.formatDateTime(Clock.date, GreeterSession.timeFormat)
         dateText: Qt.formatDateTime(Clock.date, "dddd, d MMMM")
         batteryAvailable: Battery.available
@@ -59,7 +58,7 @@ Scope {
         onPromptDismissed: GreeterSession.closePrompt()
         onSubmitted: password => GreeterSession.submit(password)
         onPowerRequested: action => Session.power(action)
-        onUserSwitchRequested: delta => GreeterSession.switchUser(delta)
+        onUserSelected: index => GreeterSession.selectUser(index)
       }
     }
   }
