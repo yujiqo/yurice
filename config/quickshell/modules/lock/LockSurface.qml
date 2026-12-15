@@ -66,28 +66,29 @@ Item {
   signal powerRequested(string action)
   signal userSwitchRequested(int delta)
 
-  Keys.onTabPressed: event => event.accepted = true
-  Keys.onBacktabPressed: event => event.accepted = true
-  Keys.onLeftPressed: {
-    if (root.interactive && root.canSwitchUser)
-      root.userSwitchRequested(-1);
-  }
-  Keys.onRightPressed: {
-    if (root.interactive && root.canSwitchUser)
-      root.userSwitchRequested(1);
-  }
+  property string pendingText: ""
+  readonly property var ignoredKeys: [Qt.Key_Escape, Qt.Key_Shift, Qt.Key_Control, Qt.Key_Alt, Qt.Key_AltGr, Qt.Key_Meta, Qt.Key_Super_L, Qt.Key_Super_R, Qt.Key_Hyper_L, Qt.Key_Hyper_R, Qt.Key_CapsLock, Qt.Key_NumLock, Qt.Key_ScrollLock]
+
   Keys.onPressed: event => {
-    if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
-      return;
-    if (event.key !== Qt.Key_H && event.key !== Qt.Key_L)
-      return;
     event.accepted = true;
-    if (root.interactive && root.canSwitchUser)
-      root.userSwitchRequested(event.key === Qt.Key_H ? -1 : 1);
-  }
-  Keys.onSpacePressed: {
-    if (root.interactive)
-      root.promptRequested();
+    if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
+      return;
+    if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier) || root.ignoredKeys.includes(event.key)) {
+      event.accepted = false;
+      return;
+    }
+    if (!root.interactive)
+      return;
+    if (root.canSwitchUser && [Qt.Key_Left, Qt.Key_Right, Qt.Key_H, Qt.Key_L].includes(event.key)) {
+      root.userSwitchRequested(event.key === Qt.Key_Left || event.key === Qt.Key_H ? -1 : 1);
+      return;
+    }
+    if (root.promptOpen)
+      return;
+    const typed = event.text.length === 1 && event.text >= " " && event.key !== Qt.Key_Space ? event.text : "";
+    root.pendingText = typed;
+    root.promptRequested();
+    root.pendingText = "";
   }
 
   function reportReady() {
@@ -103,18 +104,10 @@ Item {
     reportReady();
   }
 
-  Keys.onReturnPressed: {
-    if (root.interactive)
-      root.promptRequested();
-  }
-  Keys.onEnterPressed: {
-    if (root.interactive)
-      root.promptRequested();
-  }
-
   onPromptOpenChanged: {
     if (promptOpen)
-      field.text = "";
+      field.text = pendingText;
+    pendingText = "";
     if (promptOpen && primary)
       field.focusInput();
     else
@@ -143,6 +136,12 @@ Item {
     root.powerRequested(action);
   }
 
+  Spring {
+    id: stage
+    target: root.promptOpen ? 1 : 0
+    Component.onCompleted: snap()
+  }
+
   Timer {
     id: disarm
     interval: 3000
@@ -163,6 +162,13 @@ Item {
     frame: root.wallpaperFrame
     pixelSize: root.imageSize
     opacity: root.reveal
+    scale: root.lockScale
+  }
+
+  Rectangle {
+    anchors.fill: parent
+    color: Theme.surface
+    opacity: Theme.lockWallpaperDim * root.reveal
     scale: root.lockScale
   }
 
@@ -194,26 +200,63 @@ Item {
       onClicked: root.promptRequested()
     }
 
-    Rectangle {
-      anchors.horizontalCenter: parent.horizontalCenter
-      anchors.top: parent.top
-      anchors.topMargin: parent.height * Theme.lockClockTop
-      visible: root.timeText !== ""
-      width: Math.max(timeLabel.implicitWidth, dateRow.implicitWidth) + Theme.lockEdgeMargin * 2
-      height: clockColumn.implicitHeight + Theme.lockEdgeMargin
-      radius: Theme.panelRadius
-      color: Theme.surface
+    Item {
+      id: clock
 
-      Behavior on width {
-        NumberAnimation {
-          duration: Theme.animMove
-          easing.type: Theme.easeOut
+      readonly property real idleY: (parent.height - height) / 2
+      readonly property real promptY: parent.height * Theme.lockClockTop + Theme.lockEdgeMargin / 2
+
+      anchors.horizontalCenter: parent.horizontalCenter
+      y: idleY + (promptY - idleY) * stage.value
+      width: clockColumn.implicitWidth
+      height: clockColumn.implicitHeight
+      visible: root.timeText !== ""
+
+      Item {
+        id: clockShadow
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: Theme.lockClockShadowOffset
+        width: parent.width + Theme.lockEdgeMargin * 2
+        height: parent.height + Theme.lockEdgeMargin * 2
+
+        Column {
+          anchors.centerIn: parent
+
+          Label {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: root.timeText
+            color: Theme.surface
+            pixelSize: Theme.lockClockSize
+          }
+
+          Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: dateRow.spacing
+
+            Label {
+              anchors.verticalCenter: parent.verticalCenter
+              text: root.dateText
+              color: Theme.surface
+              pixelSize: Theme.lockDateSize
+            }
+
+            Item {
+              width: dateSlot.width
+              height: 1
+              visible: dateSlot.visible
+            }
+          }
         }
+      }
+
+      Blur {
+        anchors.fill: clockShadow
+        source: clockShadow
+        levels: Theme.lockClockShadowBlur
       }
 
       Column {
         id: clockColumn
-        anchors.centerIn: parent
 
         Label {
           id: timeLabel
@@ -245,11 +288,21 @@ Item {
     }
 
     Column {
-      anchors.centerIn: parent
+      id: user
+
+      readonly property real idleScale: Theme.lockUserIdleScale
+      readonly property real idleY: parent.height - Theme.lockEdgeMargin * 2 - Theme.lockPillHeight - (avatar.height + spacing + userRow.height) * idleScale
+      readonly property real promptY: (parent.height - height) / 2
+
+      anchors.horizontalCenter: parent.horizontalCenter
+      y: idleY + (promptY - idleY) * stage.value
       width: 340
       spacing: 14
+      transformOrigin: Item.Top
+      scale: idleScale + (1 - idleScale) * stage.value
 
       Avatar {
+        id: avatar
         anchors.horizontalCenter: parent.horizontalCenter
         width: 128
         height: 128
@@ -269,6 +322,7 @@ Item {
         width: parent.width
 
         Row {
+          id: userRow
           anchors.horizontalCenter: parent.horizontalCenter
           spacing: 6
 

@@ -173,6 +173,10 @@ Singleton {
   readonly property int lockEdgeMargin: 24
   readonly property int lockPillHeight: 44
   readonly property real lockClockTop: 0.1
+  readonly property int lockClockShadowOffset: 3
+  readonly property int lockClockShadowBlur: 3
+  readonly property real lockWallpaperDim: 0.35
+  readonly property real lockUserIdleScale: 0.6
   readonly property int lockHintHeight: 34
   readonly property int lockMediaLabelWidth: 260
   readonly property int equalizerSize: 14
