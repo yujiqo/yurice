@@ -51,7 +51,7 @@ yurice's tokens fall into groups, marked by the only comments in the codebase:
   readonly property real springDamping: 1.0
 ```
 
-[`theme/Theme.qml:95-221`](../../config/quickshell/theme/Theme.qml#L95-L221)
+[`theme/Theme.qml:272-399`](../../config/quickshell/theme/Theme.qml#L272-L399)
 
 The animation durations are tokens too, which is how motion stays consistent: every hover takes `animHover` milliseconds and every press takes `animPress`. Curves and scales are tokens as well: `easeOut`, `easeIn`, `easeInOut` and `easePop` are the only easing curves in the shell, a pressed button shrinks to `pressScale` (or `pressScaleLarge` for whole islands and toasts), a hovered tile grows to `hoverScale`, and things that appear start at `enterScale`. Chapter 5 explains `animSlowdown`, the spring values, and which animation to use where.
 
@@ -78,6 +78,7 @@ quickshell reads files with `FileView`, and maps JSON keys onto properties with 
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
+    onLoaded: shown.animated = true
 
     JsonAdapter {
       id: palette
@@ -94,24 +95,50 @@ quickshell reads files with `FileView`, and maps JSON keys onto properties with 
   }
 ```
 
-[`theme/Theme.qml:62-91`](../../config/quickshell/theme/Theme.qml#L62-L91)
+[`theme/Theme.qml:240-270`](../../config/quickshell/theme/Theme.qml#L240-L270)
 
 `watchChanges: true` plus `onFileChanged: reload()` means that when matugen rewrites the file, the adapter's properties update a moment later. They're ordinary properties, so every binding that reads them runs again.
 
-## Step 3: fallbacks
+## Step 3: fallbacks and the fade
 
-The file might not exist yet, for example on the very first start before any wallpaper is set. So every color reads its palette entry or falls back to a built-in default:
+The file might not exist yet, for example on the very first start before any wallpaper is set. So every color reads its palette entry or falls back to a built-in default. Those colors live in a private object, `shown`, and each one has a `Behavior` that fades it to its new value:
 
 ```qml
-  readonly property color surface: palette.surface || "#040e0d"
-  readonly property color text: palette.onSurface || "#f5e2c5"
-  ...
-  readonly property color primary: palette.primary || "#80d5cb"
+  QtObject {
+    id: shown
+    property bool animated: false
+    property color surface: palette.surface || "#040e0d"
+    ...
+    property color text: palette.onSurface || "#f5e2c5"
+    ...
+
+    Behavior on surface {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+    ...
+  }
 ```
 
-[`theme/Theme.qml:33-53`](../../config/quickshell/theme/Theme.qml#L33-L53)
+[`theme/Theme.qml:64-238`](../../config/quickshell/theme/Theme.qml#L64-L238)
 
 An empty string is falsy in JavaScript, so `||` falls through to the default. The shell always has some theme, even with matugen missing entirely.
+
+The public tokens read from `shown`, so they stay `readonly`:
+
+```qml
+  readonly property color surface: shown.surface
+  readonly property color text: shown.text
+  ...
+  readonly property color primary: shown.primary
+```
+
+[`theme/Theme.qml:35-55`](../../config/quickshell/theme/Theme.qml#L35-L55)
+
+When a new palette arrives, the 19 colors in `shown` fade over `animTheme`, and every token and binding built on them follows frame by frame. That's the whole shell changing color smoothly from 19 animations. The `on…` names from matugen become `text…` names in `shown`, because a property called `onSurface` next to one called `surface` reads as a signal handler. `animated` turns on in `onLoaded`, after the first load, so starting or reloading the shell shows the palette right away instead of fading in from the defaults.
 
 ## Step 4: roles, not colors
 
@@ -143,12 +170,12 @@ Roles are still a bit abstract when you're drawing a wifi icon, so Theme adds on
   ...
   readonly property color volume: secondary
   readonly property color brightness: secondary
-  readonly property color good: palette.good || "#7bd88f"
+  readonly property color good: shown.good
   readonly property color charging: good
   readonly property color warn: error
 ```
 
-[`theme/Theme.qml:16-30`](../../config/quickshell/theme/Theme.qml#L16-L30)
+[`theme/Theme.qml:16-32`](../../config/quickshell/theme/Theme.qml#L16-L32)
 
 The wifi island uses `Theme.wifi`, not `Theme.primary`. If you later decide wifi should be `tertiary`, you change one line here and nowhere else.
 
@@ -166,7 +193,7 @@ matugen.command = ["sh", "-c", '[ -z "$1" ] || { mkdir -p "${3%/*}" && magick "$
 
 The `sh` part only matters for a cropped wallpaper: it cuts out the cropped area first, so the colors come from what you see (chapter 17). Otherwise it runs `matugen image` on the wallpaper directly. `-m` is `dark` or `light`, from the theme mode (chapter 17). `--source-color-index 0` always picks the image's dominant color, so you're never asked to choose one.
 
-matugen then reads [`config/matugen/config.toml`](../../config/matugen/config.toml) and fills every template, `colors.json` among them. `Theme`'s `FileView` sees the file change and reloads. Every `palette.*` property changes, then every token built on them, then every binding anywhere that reads a token.
+matugen then reads [`config/matugen/config.toml`](../../config/matugen/config.toml) and fills every template, `colors.json` among them. `Theme`'s `FileView` sees the file change and reloads. Every `palette.*` property changes, the colors in `shown` start fading toward them, and every token and every binding that reads a token follows on each frame.
 
 No component ever asked to be recolored. They just are `Theme.surface`, and `Theme.surface` changed.
 

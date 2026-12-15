@@ -22,37 +22,37 @@ Singleton {
   readonly property color off: outline
   readonly property color volume: secondary
   readonly property color brightness: secondary
-  readonly property color good: palette.good || "#7bd88f"
+  readonly property color good: shown.good
   readonly property color charging: good
   readonly property color warn: error
-  readonly property color bad: palette.bad || "#ff6b6b"
+  readonly property color bad: shown.bad
   readonly property color balanced: secondary
   readonly property color weather: primary
   readonly property color wallpaper: secondary
   readonly property color resources: primary
 
   // --- Surfaces / text ---
-  readonly property color surface: palette.surface || "#040e0d"
-  readonly property color surfaceHover: palette.surfaceContainerHigh || "#0d1f1d"
-  readonly property color divider: palette.outlineVariant || "#3a4a48"
-  readonly property color text: palette.onSurface || "#f5e2c5"
-  readonly property color textVariant: palette.onSurfaceVariant || "#bec9c6"
-  readonly property color surfaceContainer: palette.surfaceContainer || "#0a1a18"
-  readonly property color surfaceContainerHigh: palette.surfaceContainerHigh || "#0d1f1d"
-  readonly property color surfaceContainerHighest: palette.surfaceContainerHighest || "#2a3634"
-  readonly property color outline: palette.outline || "#5c6664"
+  readonly property color surface: shown.surface
+  readonly property color surfaceHover: shown.surfaceContainerHigh
+  readonly property color divider: shown.outlineVariant
+  readonly property color text: shown.text
+  readonly property color textVariant: shown.textVariant
+  readonly property color surfaceContainer: shown.surfaceContainer
+  readonly property color surfaceContainerHigh: shown.surfaceContainerHigh
+  readonly property color surfaceContainerHighest: shown.surfaceContainerHighest
+  readonly property color outline: shown.outline
 
   // --- Material roles ---
-  readonly property color primary: palette.primary || "#80d5cb"
-  readonly property color textOnPrimary: palette.onPrimary || "#003733"
+  readonly property color primary: shown.primary
+  readonly property color textOnPrimary: shown.textOnPrimary
   readonly property color hoverOnPrimary: Qt.alpha(textOnPrimary, 0.18)
-  readonly property color primaryContainer: palette.primaryContainer || "#00504a"
-  readonly property color textOnPrimaryContainer: palette.onPrimaryContainer || "#9cf2e7"
-  readonly property color secondary: palette.secondary || "#b1ccc7"
-  readonly property color secondaryContainer: palette.secondaryContainer || "#324b48"
-  readonly property color textOnSecondaryContainer: palette.onSecondaryContainer || "#cce8e3"
-  readonly property color tertiary: palette.tertiary || "#adcae6"
-  readonly property color error: palette.error || "#ffb4ab"
+  readonly property color primaryContainer: shown.primaryContainer
+  readonly property color textOnPrimaryContainer: shown.textOnPrimaryContainer
+  readonly property color secondary: shown.secondary
+  readonly property color secondaryContainer: shown.secondaryContainer
+  readonly property color textOnSecondaryContainer: shown.textOnSecondaryContainer
+  readonly property color tertiary: shown.tertiary
+  readonly property color error: shown.error
 
   // --- Workspace dots ---
   readonly property color wsActive: primary
@@ -61,12 +61,189 @@ Singleton {
   readonly property color wsEmpty: surfaceContainerHighest
   readonly property color scrim: "black"
 
+  QtObject {
+    id: shown
+    property bool animated: false
+    property color surface: palette.surface || "#040e0d"
+    property color surfaceContainer: palette.surfaceContainer || "#0a1a18"
+    property color surfaceContainerHigh: palette.surfaceContainerHigh || "#0d1f1d"
+    property color surfaceContainerHighest: palette.surfaceContainerHighest || "#2a3634"
+    property color text: palette.onSurface || "#f5e2c5"
+    property color textVariant: palette.onSurfaceVariant || "#bec9c6"
+    property color outline: palette.outline || "#5c6664"
+    property color outlineVariant: palette.outlineVariant || "#3a4a48"
+    property color primary: palette.primary || "#80d5cb"
+    property color textOnPrimary: palette.onPrimary || "#003733"
+    property color primaryContainer: palette.primaryContainer || "#00504a"
+    property color textOnPrimaryContainer: palette.onPrimaryContainer || "#9cf2e7"
+    property color secondary: palette.secondary || "#b1ccc7"
+    property color secondaryContainer: palette.secondaryContainer || "#324b48"
+    property color textOnSecondaryContainer: palette.onSecondaryContainer || "#cce8e3"
+    property color tertiary: palette.tertiary || "#adcae6"
+    property color error: palette.error || "#ffb4ab"
+    property color good: palette.good || "#7bd88f"
+    property color bad: palette.bad || "#ff6b6b"
+
+    Behavior on surface {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+
+    Behavior on surfaceContainer {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+
+    Behavior on surfaceContainerHigh {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+
+    Behavior on surfaceContainerHighest {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+
+    Behavior on text {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+
+    Behavior on textVariant {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+
+    Behavior on outline {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+
+    Behavior on outlineVariant {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+
+    Behavior on primary {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+
+    Behavior on textOnPrimary {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+
+    Behavior on primaryContainer {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+
+    Behavior on textOnPrimaryContainer {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+
+    Behavior on secondary {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+
+    Behavior on secondaryContainer {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+
+    Behavior on textOnSecondaryContainer {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+
+    Behavior on tertiary {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+
+    Behavior on error {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+
+    Behavior on good {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+
+    Behavior on bad {
+      enabled: shown.animated
+      ColorAnimation {
+        duration: root.animTheme
+        easing.type: root.easeInOut
+      }
+    }
+  }
+
   FileView {
     id: paletteView
     path: root.paletteFile
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
+    onLoaded: shown.animated = true
 
     JsonAdapter {
       id: palette
@@ -203,6 +380,7 @@ Singleton {
   readonly property int animHover: 120
   readonly property int animResize: 150
   readonly property int animColor: 200
+  readonly property int animTheme: 800
   readonly property int animFadeOut: 180
   readonly property int animFadeIn: 250
   readonly property int animRemove: 200
