@@ -23,7 +23,7 @@ layout {
   default-column-width { proportion 0.5; }
 
   focus-ring {
-    on
+    off
     width 1.8
 
     // active-color "#ff6363"
