@@ -21,45 +21,7 @@ output_path = "~/.cache/yurice/colors.json"
 [templates.kitty]
 input_path = "templates/kitty.conf"
 output_path = "~/.cache/yurice/kitty-colors-next.conf"
-post_hook = '''
-sh -c '
-  dir="$HOME/.cache/yurice"
-  target="$dir/kitty-colors-next.conf"
-  shown="$dir/kitty-colors.conf"
-  token="$dir/kitty-fade.token"
-  printf %s $$ > "$token"
-  [ -f "$shown" ] || cp "$target" "$shown"
-  cp "$shown" "$dir/kitty-fade-from.conf"
-  kitties=$(pgrep kitty)
-  steps=12
-  i=1
-  while [ "$i" -le "$steps" ]; do
-    read -r owner < "$token"
-    [ "$owner" = $$ ] || exit 0
-    awk -v i="$i" -v n="$steps" -v from="$dir/kitty-fade-from.conf" -v to="$target" -v hash=# -v digits=0123456789abcdef -v fmt=%02x "
-      function hex(c, o) { return (index(digits, tolower(substr(c, o, 1))) - 1) * 16 + index(digits, tolower(substr(c, o + 1, 1))) - 1 }
-      function color(s) { return length(s) == 7 && substr(s, 1, 1) == hash }
-      BEGIN {
-        p = i / n
-        t = p < 0.5 ? 4 * p * p * p : 1 - (2 - 2 * p) ^ 3 / 2
-        while ((getline line < from) > 0)
-          if (split(line, w) == 2 && color(w[2])) old[w[1]] = w[2]
-        while ((getline line < to) > 0) {
-          if (split(line, w) == 2 && color(w[2]) && (w[1] in old)) {
-            line = w[1] OFS hash
-            for (o = 2; o <= 6; o += 2) { a = hex(old[w[1]], o); b = hex(w[2], o); line = line sprintf(fmt, int(a + (b - a) * t + 0.5)) }
-          }
-          print line
-        }
-      }
-    " > "$shown.tmp" && mv "$shown.tmp" "$shown"
-    [ "$i" -lt "$steps" ] || kitties=$(pgrep kitty)
-    for pid in $kitties; do kill -USR1 "$pid" 2>/dev/null; done
-    i=$((i + 1))
-    sleep 0.04
-  done
-' >/dev/null 2>&1 &
-'''
+post_hook = '''sh -c 'sh "$(dirname "$(readlink -f "$HOME/.config/kitty/kitty.conf")")/fade-colors.sh"' >/dev/null 2>&1 &'''
 
 [templates.niri]
 input_path = "templates/niri.kdl"

@@ -213,7 +213,7 @@ output_path = "~/.cache/yurice/nvim-colors.lua"
 post_hook = "pkill -USR1 -x nvim || true"
 ```
 
-kitty, niri, neovim and tmux each `include` the generated file from their main config. Chapter 22 shows where. kitty's hook is longer, because it fades the terminal to the new colors (chapter 22).
+kitty, niri, neovim and tmux each `include` the generated file from their main config. Chapter 22 shows where. kitty's hook starts a script that fades the terminal to the new colors (chapter 22).
 
 The `[config.custom_colors]` table at the top of that file defines extra named colors (clock gold, music pink, wifi blue) that matugen blends toward the wallpaper's palette, so they shift to fit each wallpaper. They exist for terminals and editors, which need a recognizable red, green, yellow and blue no matter what the wallpaper looks like. kitty's 16 ANSI colors and neovim's base16 palette are built from them. The shell itself mostly sticks to the Material roles from step 5. The exceptions are `good` and `bad`, which the quickshell template exports so the battery can turn green while charging and red when low, colors no Material role guarantees.
 

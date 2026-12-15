@@ -37,13 +37,25 @@ include ${HOME}/.config/yurice/custom/kitty/kitty.conf
 
 The includes go from general to specific, and later lines win. `current-theme.conf` is Rosé Pine, a fixed theme used until matugen has run once. `kitty-colors.conf` holds the colors from matugen and overrides it. Then the local shell, then your custom file. kitty ignores includes that don't exist, so all of them are optional.
 
-kitty reloads its config on `SIGUSR1`, so every open window can switch colors without a restart. kitty has no color transition of its own, so the fade is made from reloads. matugen writes the new colors to `kitty-colors-next.conf`, not to the file kitty includes. Its post hook then starts a small `sh` script in the background, so matugen and the other hooks don't wait for it. The script copies the current `kitty-colors.conf` as the starting point, and 12 times, about 60 ms apart, writes `kitty-colors.conf` with every `#rrggbb` value blended between the old and the new color and sends `SIGUSR1` to every kitty. The blend follows the same in-out cubic curve as `Theme.easeInOut`, so the terminal and the shell fade together in about 800 ms. The last step writes exactly the new colors.
+kitty has no color transition of its own, so [`config/kitty/fade-colors.sh`](../../config/kitty/fade-colors.sh) makes one. matugen writes the new colors to `kitty-colors-next.conf`, not to the file kitty includes, and its post hook starts the script in the background, so matugen and the other hooks don't wait for it:
 
-matugen runs hooks with your login shell, which may be fish, so the script is wrapped in `sh -c '...'`. fish, bash and zsh all pass single-quoted text through unchanged as long as it has no `'` and no `\`. That's why the `awk` program sits in double quotes and has no `$` or quotes of its own: the constants come in with `-v`, and the two files are read with `getline`.
+```toml
+post_hook = '''sh -c 'sh "$(dirname "$(readlink -f "$HOME/.config/kitty/kitty.conf")")/fade-colors.sh"' >/dev/null 2>&1 &'''
+```
 
-[`config/matugen/config.toml:21-62`](../../config/matugen/config.toml#L21-L62)
+[`config/matugen/config.toml:24`](../../config/matugen/config.toml#L24)
 
-The script finds the kitty processes with `pgrep` once at the start and again before the last step, so a window opened during the fade still ends on the new colors. Running `pkill` on every step took about 35 ms each, because it reads all of `/proc`. Two fades can overlap when you flick through wallpapers: each run writes its process id to `kitty-fade.token`, and a run stops as soon as the token isn't its own. The new run starts from whatever in-between colors are on screen, so the fade turns toward the new target instead of jumping.
+matugen runs hooks with your login shell, which may be fish, so the command is wrapped in `sh -c`. The script isn't linked into `~/.config`. The hook finds it next to the real `kitty.conf`, which is a link into the repo however yurice was installed.
+
+The fade itself doesn't reload kitty's config. A reload costs kitty about 26 ms of CPU, which limits a fade to about 16 frames per second. Instead the script writes OSC 21, kitty's escape sequence for setting colors, to the tty of every kitty window. That costs kitty about 2 ms. First one `awk` run computes all 36 frames, each a line like `foreground=#e2e2e9;background=#121318;1=#ffb1c1;...`, with every color blended between the old and the new palette on the same in-out cubic curve as `Theme.easeInOut`. Then a loop writes one frame about every 22 ms, about 45 frames per second, so the terminal and the shell fade together in about 800 ms.
+
+Each frame also sends OSC 11, the older sequence for the background, with the same background color. kitty doesn't repaint after OSC 21, so without it a window whose program draws nothing, like an idle prompt or lazygit, only showed the new colors on the next cursor blink or keypress. OSC 11 marks the window for a repaint.
+
+OSC 21 only covers the text colors: foreground, background, selection, cursor and the 16 ANSI colors (as `0` to `15`). Borders, tab colors and `url_color` don't fade. After the last frame the script copies the new colors to `kitty-colors.conf` and sends `SIGUSR1` to every kitty. That reload switches the rest and drops the colors OSC 21 set, so kitty is back to plain config colors that match the last frame.
+
+The windows' ttys come from `ps -A -o ppid= -o tty=`: every child of a kitty process that has a tty is a window's shell. This works on Linux and macOS. Two fades can overlap when you flick through wallpapers. Each run writes its process id to `kitty-fade.token`, and a run stops as soon as the token isn't its own. The loop writes every frame it shows to `kitty-fade.current`, so a new run starts from the colors on screen and turns toward the new target instead of jumping.
+
+The script writes into the same ttys that programs like nvim write to. The kernel doesn't mix two `write` calls to one tty, so a frame only lands inside another program's escape sequence if that program splits one sequence across two writes. Terminal programs rarely do that, and the worst case is one wrong-looking sequence.
 
 Programs that draw with the 16 ANSI colors, like fish, starship and lazygit, fade with kitty for free. Programs that set their own RGB colors don't.
 
