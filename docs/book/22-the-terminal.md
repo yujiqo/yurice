@@ -35,9 +35,17 @@ include ${HOME}/.config/yurice/custom/kitty/kitty.conf
 
 [`config/kitty/kitty.conf:41-51`](../../config/kitty/kitty.conf#L41-L51)
 
-The includes go from general to specific, and later lines win. `current-theme.conf` is Rosé Pine, a fixed theme used until matugen has run once. `kitty-colors.conf` is matugen's output and overrides it. Then the local shell, then your custom file. kitty ignores includes that don't exist, so all of them are optional.
+The includes go from general to specific, and later lines win. `current-theme.conf` is Rosé Pine, a fixed theme used until matugen has run once. `kitty-colors.conf` holds the colors from matugen and overrides it. Then the local shell, then your custom file. kitty ignores includes that don't exist, so all of them are optional.
 
-matugen's post hook is `pkill -USR1 kitty`. kitty reloads its config on `SIGUSR1`, so every open window switches colors with the wallpaper, no restart needed.
+kitty reloads its config on `SIGUSR1`, so every open window can switch colors without a restart. kitty has no color transition of its own, so the fade is made from reloads. matugen writes the new colors to `kitty-colors-next.conf`, not to the file kitty includes. Its post hook then starts a small `sh` script in the background, so matugen and the other hooks don't wait for it. The script copies the current `kitty-colors.conf` as the starting point, and 12 times, about 60 ms apart, writes `kitty-colors.conf` with every `#rrggbb` value blended between the old and the new color and sends `SIGUSR1` to every kitty. The blend follows the same in-out cubic curve as `Theme.easeInOut`, so the terminal and the shell fade together in about 800 ms. The last step writes exactly the new colors.
+
+matugen runs hooks with your login shell, which may be fish, so the script is wrapped in `sh -c '...'`. fish, bash and zsh all pass single-quoted text through unchanged as long as it has no `'` and no `\`. That's why the `awk` program sits in double quotes and has no `$` or quotes of its own: the constants come in with `-v`, and the two files are read with `getline`.
+
+[`config/matugen/config.toml:21-62`](../../config/matugen/config.toml#L21-L62)
+
+The script finds the kitty processes with `pgrep` once at the start and again before the last step, so a window opened during the fade still ends on the new colors. Running `pkill` on every step took about 35 ms each, because it reads all of `/proc`. Two fades can overlap when you flick through wallpapers: each run writes its process id to `kitty-fade.token`, and a run stops as soon as the token isn't its own. The new run starts from whatever in-between colors are on screen, so the fade turns toward the new target instead of jumping.
+
+Programs that draw with the 16 ANSI colors, like fish, starship and lazygit, fade with kitty for free. Programs that set their own RGB colors don't.
 
 The 16 ANSI colors come from matugen's custom colors (chapter 3), blended toward the wallpaper: red is the `bad` color, green is `good`, blue is `wifi`, and so on, with the bright variants from their matching "on container" colors. Red stays recognizably red for errors and green for success, while still matching the theme.
 

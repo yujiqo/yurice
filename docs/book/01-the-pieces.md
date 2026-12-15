@@ -40,7 +40,7 @@ It all lives in [`config/quickshell/`](../../config/quickshell), and it's what m
 ```text
 config/matugen/templates/
 ├── quickshell.json   → ~/.cache/yurice/colors.json
-├── kitty.conf        → ~/.cache/yurice/kitty-colors.conf
+├── kitty.conf        → ~/.cache/yurice/kitty-colors-next.conf
 ├── niri.kdl          → ~/.cache/yurice/niri-colors.kdl
 ├── nvim.lua          → ~/.cache/yurice/nvim-colors.lua
 ├── tmux.conf         → ~/.cache/yurice/tmux-colors.conf

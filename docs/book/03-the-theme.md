@@ -202,18 +202,18 @@ No component ever asked to be recolored. They just are `Theme.surface`, and `The
 The other templates in [`config/matugen/config.toml`](../../config/matugen/config.toml) follow the same pattern, plus a `post_hook` that tells the program to reload:
 
 ```toml
-[templates.kitty]
-input_path = "templates/kitty.conf"
-output_path = "~/.cache/yurice/kitty-colors.conf"
-post_hook = "pkill -USR1 kitty || true"
-
 [templates.niri]
 input_path = "templates/niri.kdl"
 output_path = "~/.cache/yurice/niri-colors.kdl"
 post_hook = "niri msg action load-config-file || true"
+
+[templates.nvim]
+input_path = "templates/nvim.lua"
+output_path = "~/.cache/yurice/nvim-colors.lua"
+post_hook = "pkill -USR1 -x nvim || true"
 ```
 
-kitty, niri, neovim and tmux each `include` the generated file from their main config. Chapter 22 shows where.
+kitty, niri, neovim and tmux each `include` the generated file from their main config. Chapter 22 shows where. kitty's hook is longer, because it fades the terminal to the new colors (chapter 22).
 
 The `[config.custom_colors]` table at the top of that file defines extra named colors (clock gold, music pink, wifi blue) that matugen blends toward the wallpaper's palette, so they shift to fit each wallpaper. They exist for terminals and editors, which need a recognizable red, green, yellow and blue no matter what the wallpaper looks like. kitty's 16 ANSI colors and neovim's base16 palette are built from them. The shell itself mostly sticks to the Material roles from step 5. The exceptions are `good` and `bad`, which the quickshell template exports so the battery can turn green while charging and red when low, colors no Material role guarantees.
 
