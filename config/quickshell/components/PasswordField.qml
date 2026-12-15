@@ -9,6 +9,7 @@ Rectangle {
   property string placeholder: "Password"
   property bool reveal: false
   property bool navigable: false
+  property alias trailing: trailingRow.data
 
   signal accepted(string text)
   signal canceled
@@ -48,7 +49,7 @@ Rectangle {
     id: input
     anchors.fill: parent
     anchors.leftMargin: 14
-    anchors.rightMargin: 44
+    anchors.rightMargin: 44 + trailingRow.width
     verticalAlignment: TextInput.AlignVCenter
     echoMode: root.reveal ? TextInput.Normal : TextInput.Password
     color: Theme.text
@@ -66,7 +67,14 @@ Rectangle {
     }
   }
 
+  Row {
+    id: trailingRow
+    anchors.right: revealButton.left
+    anchors.verticalCenter: parent.verticalCenter
+  }
+
   IconButton {
+    id: revealButton
     anchors.right: parent.right
     anchors.rightMargin: 8
     anchors.verticalCenter: parent.verticalCenter

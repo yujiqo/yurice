@@ -370,6 +370,30 @@ Item {
             placeholder: root.placeholder
             onAccepted: text => root.submitted(text)
             onCanceled: root.promptDismissed()
+            trailing: [
+              Reveal {
+                shown: root.layoutName !== ""
+                leading: 0
+
+                Label {
+                  text: root.layoutName
+                  smooth: true
+                  color: Theme.textVariant
+                  pixelSize: Theme.menuTitleSize
+                }
+              },
+              Reveal {
+                shown: root.capsLock
+                leading: root.layoutName !== "" ? Theme.pillIconGap : 0
+
+                Icon {
+                  text: "keyboard_capslock"
+                  color: Theme.warn
+                  size: Theme.menuIconSize
+                  fill: 1
+                }
+              }
+            ]
           }
         }
       }
@@ -400,80 +424,6 @@ Item {
             visible: !root.busy
             text: root.error
             pixelSize: Theme.menuTitleSize
-          }
-        }
-
-        Rectangle {
-          id: hint
-
-          readonly property bool shown: !root.busy && root.error === "" && root.promptOpen && (root.capsLock || root.layoutName !== "")
-
-          anchors.centerIn: parent
-          width: hintRow.implicitWidth + Theme.lockHintHeight / 2
-          height: parent.height
-          radius: height / 2
-          color: Theme.surface
-          clip: true
-          opacity: hintAppear.progress
-          scale: 0.9 + 0.1 * hintAppear.progress
-          visible: hintAppear.value > 0.001
-
-          Spring {
-            id: hintAppear
-            target: hint.shown ? 1 : 0
-            Component.onCompleted: snap()
-          }
-
-          Row {
-            id: hintRow
-            anchors.centerIn: parent
-
-            Reveal {
-              shown: root.layoutName !== ""
-              leading: 0
-
-              Row {
-                spacing: Theme.pillIconGap
-
-                Icon {
-                  anchors.verticalCenter: parent.verticalCenter
-                  text: "keyboard"
-                  color: Theme.textVariant
-                  size: Theme.menuIconSize
-                }
-
-                Label {
-                  anchors.verticalCenter: parent.verticalCenter
-                  text: root.layoutName
-                  smooth: true
-                  pixelSize: Theme.menuTitleSize
-                }
-              }
-            }
-
-            Reveal {
-              shown: root.capsLock
-              leading: root.layoutName !== "" ? Theme.pillSegmentGap * 1.5 : 0
-
-              Row {
-                spacing: Theme.pillIconGap
-
-                Icon {
-                  anchors.verticalCenter: parent.verticalCenter
-                  text: "keyboard_capslock"
-                  color: Theme.warn
-                  size: Theme.menuIconSize
-                  fill: 1
-                }
-
-                Label {
-                  anchors.verticalCenter: parent.verticalCenter
-                  text: "Caps Lock"
-                  color: Theme.warn
-                  pixelSize: Theme.menuTitleSize
-                }
-              }
-            }
           }
         }
       }
