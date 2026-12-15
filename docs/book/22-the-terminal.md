@@ -160,11 +160,8 @@ The plugins are few. mini.nvim provides comments, surround, indent guides, trail
 [`lua/plugins/colorscheme.lua`](../../config/nvim/lua/plugins/colorscheme.lua) uses matugen's palette when it exists and Rosé Pine when it doesn't:
 
 ```lua
-local palette_file = vim.fn.expand("~/.cache/yurice/nvim-colors.lua")
-
-local function apply()
-	local ok, palette = pcall(dofile, palette_file)
-	if ok and type(palette) == "table" then
+local function apply(palette)
+	if palette then
 		vim.cmd("highlight clear")
 		require("mini.base16").setup({ palette = palette, use_cterm = true })
 		vim.g.colors_name = "yurice"
@@ -172,25 +169,50 @@ local function apply()
 		vim.cmd("colorscheme rose-pine")
 	end
 	require("transparency").apply()
+	shown = palette
 end
+```
 
-apply()
+[`config/nvim/lua/plugins/colorscheme.lua:22-32`](../../config/nvim/lua/plugins/colorscheme.lua#L22-L32)
 
+matugen's [`nvim.lua` template](../../config/matugen/templates/nvim.lua) writes a Lua file that returns a base16 palette: 16 colors, `base00` to `base0F`, that the `mini.base16` plugin turns into a full colorscheme. The first eight are backgrounds and text from the Material roles. The last eight are accents, mostly from matugen's custom colors, used for errors, warnings, strings and so on.
+
+Neovim has a `Signal` autocmd for `SIGUSR1`. matugen's post hook sends that signal to every running nvim (`pkill -USR1 -x nvim`), and each one fades to the new palette:
+
+```lua
 vim.api.nvim_create_autocmd("Signal", {
 	pattern = "SIGUSR1",
-	desc = "reload wallpaper colors",
+	desc = "fade to the new wallpaper colors",
 	callback = function()
-		apply()
-		vim.cmd("redraw!")
+		local target = read()
+		if not (target and shown) then
+			fade:stop()
+			apply(target)
+			vim.cmd("redraw!")
+			return
+		end
+		local from, start = shown, vim.uv.now()
+		fade:start(
+			0,
+			16,
+			vim.schedule_wrap(function()
+				local p = math.min((vim.uv.now() - start) / fade_ms, 1)
+				apply(mix(from, target, p < 0.5 and 4 * p ^ 3 or 1 - (2 - 2 * p) ^ 3 / 2))
+				if p < 1 then
+					vim.cmd("redraw")
+				else
+					fade:stop()
+					vim.cmd("redraw!")
+				end
+			end)
+		)
 	end,
 })
 ```
 
-[`config/nvim/lua/plugins/colorscheme.lua:10-33`](../../config/nvim/lua/plugins/colorscheme.lua#L10-L33)
+[`config/nvim/lua/plugins/colorscheme.lua:50-77`](../../config/nvim/lua/plugins/colorscheme.lua#L50-L77)
 
-matugen's [`nvim.lua` template](../../config/matugen/templates/nvim.lua) writes a Lua file that returns a base16 palette: 16 colors, `base00` to `base0F`, that the `mini.base16` plugin turns into a full colorscheme. The first eight are backgrounds and text from the Material roles. The last eight are accents, mostly from matugen's custom colors, used for errors, warnings, strings and so on.
-
-Neovim has a `Signal` autocmd for `SIGUSR1`. matugen's post hook sends that signal to every running nvim (`pkill -USR1 -x nvim`), and each one reloads the palette and redraws. Your open editors change colors with the wallpaper, the same as kitty.
+`shown` is the palette on screen. A `vim.uv` timer fires every 16 ms, and each tick blends every color from the old palette toward the new one with `mix`, on the same in-out cubic curve and over the same 800 ms as the shell and kitty, then builds the whole colorscheme again from the blend. That takes about 4 ms for the roughly 1000 highlight groups, and `mini.base16` doesn't fire `ColorScheme`, so no plugin reacts to every frame. Progress comes from the clock, not from counting ticks, so a slow frame doesn't make the fade longer. A new palette during a fade starts from the colors on screen, so it turns toward the new target instead of jumping. Without a palette file, or on the very first one, it switches at once.
 
 `transparency.lua` then clears the background of every highlight group that used the normal background color, so kitty's translucent background and blur show through the editor.
 
