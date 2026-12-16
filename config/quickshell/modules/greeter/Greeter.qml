@@ -41,6 +41,7 @@ Scope {
         users: GreeterSession.profiles
         selected: GreeterSession.selected
         promptOpen: GreeterSession.promptOpen
+        mirrorLength: GreeterSession.typedLength
         placeholder: GreeterSession.placeholder
         busy: GreeterSession.authenticating
         error: GreeterSession.error
@@ -57,6 +58,7 @@ Scope {
         onPromptRequested: GreeterSession.openPrompt(window.modelData.name)
         onPromptDismissed: GreeterSession.closePrompt()
         onSubmitted: password => GreeterSession.submit(password)
+        onTyped: length => GreeterSession.setTypedLength(length)
         onPowerRequested: action => Session.power(action)
         onUserSelected: index => GreeterSession.selectUser(index)
       }

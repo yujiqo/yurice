@@ -39,6 +39,7 @@ Scope {
           }
         ]
         promptOpen: SessionLock.promptOpen
+        mirrorLength: SessionLock.typedLength
         busy: SessionLock.authenticating
         error: SessionLock.error
         firmwareAvailable: Session.firmwareAvailable
@@ -68,6 +69,7 @@ Scope {
         onPromptRequested: SessionLock.openPrompt(surface.screen?.name)
         onPromptDismissed: SessionLock.closePrompt()
         onSubmitted: password => SessionLock.submit(password)
+        onTyped: length => SessionLock.setTypedLength(length)
         onPowerRequested: action => Session.power(action)
       }
     }

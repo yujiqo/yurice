@@ -22,6 +22,8 @@ Item {
   property bool firmwareAvailable: false
   property string armed: ""
   property string placeholder: "Password"
+  property int mirrorLength: 0
+  readonly property string mirrorText: "*".repeat(mirrorLength)
   property string timeText: ""
   property string dateText: ""
   property bool batteryAvailable: false
@@ -66,6 +68,7 @@ Item {
   signal promptRequested
   signal promptDismissed
   signal submitted(string password)
+  signal typed(int length)
   signal powerRequested(string action)
   signal userSelected(int index)
 
@@ -139,7 +142,7 @@ Item {
 
   onPromptOpenChanged: {
     if (promptOpen)
-      field.text = pendingText;
+      field.text = primary ? pendingText : mirrorText;
     pendingText = "";
     if (promptOpen && primary)
       field.focusInput();
@@ -147,10 +150,15 @@ Item {
       root.forceActiveFocus();
   }
   onPrimaryChanged: {
+    field.text = primary ? "" : mirrorText;
     if (promptOpen && primary)
       field.focusInput();
     else
       root.forceActiveFocus();
+  }
+  onMirrorTextChanged: {
+    if (!primary)
+      field.text = mirrorText;
   }
   onBusyChanged: {
     if (!busy && promptOpen && primary) {
@@ -449,12 +457,17 @@ Item {
       Collapse {
         width: parent.width
         leading: Theme.lockUserSpacing
-        shown: root.promptOpen && root.primary
+        shown: root.promptOpen
 
         PasswordField {
           id: field
           width: parent.width
+          enabled: root.primary
           placeholder: root.placeholder
+          onTextChanged: {
+            if (root.primary)
+              root.typed(text.length);
+          }
           onAccepted: text => root.submitted(text)
           onCanceled: root.promptDismissed()
           trailing: [
@@ -487,7 +500,6 @@ Item {
       Item {
         width: parent.width
         height: Theme.lockHintHeight
-        visible: root.primary
 
         Rectangle {
           anchors.centerIn: parent

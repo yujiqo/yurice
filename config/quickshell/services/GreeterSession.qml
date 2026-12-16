@@ -16,6 +16,7 @@ Singleton {
   property real reveal: 0
   property bool promptOpen: false
   property string promptOutput: ""
+  property int typedLength: 0
   property string placeholder: "Password"
   property bool authenticating: false
   property string error: ""
@@ -98,6 +99,10 @@ Singleton {
     revealAnim.stop();
     revealAnim.to = to;
     revealAnim.start();
+  }
+
+  function setTypedLength(length) {
+    typedLength = length;
   }
 
   function openPrompt(output) {

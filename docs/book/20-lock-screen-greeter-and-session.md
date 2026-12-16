@@ -14,11 +14,11 @@ Everything in it is driven by one number, `reveal`, from 0 to 1:
   readonly property real lockScale: 1 + Theme.lockZoom * (1 - reveal)
 ```
 
-[`modules/lock/LockSurface.qml:35`](../../config/quickshell/modules/lock/LockSurface.qml#L35)
+[`modules/lock/LockSurface.qml:37`](../../config/quickshell/modules/lock/LockSurface.qml#L37)
 
 The wallpaper, avatar and name fade in with `reveal` and settle from 125% to 100% scale. The pattern is chapter 5's, one number and everything derived from it, just with a fixed-length `NumberAnimation` of 550 ms instead of a spring, since locking is never interrupted halfway.
 
-The password field sits in a `Collapse` and only opens on one screen, the one where you pressed a key or clicked. Below it, reboot and power off (and firmware setup on UEFI machines) use the same press-twice arming as the power menu in chapter 18.
+The password field sits in a `Collapse` and opens on every screen, because the screen that gets your keys isn't always the one you're looking at. niri sends keys to the lock surface on its focused output, which can be a monitor that's turned off. Only the `primary` screen, the one where you pressed a key or clicked, has a real field. On the others the field is disabled and shows the same number of dots: the primary field reports its length with the `typed(length)` signal, the service keeps it in `typedLength`, and every other surface fills its field with that many `*` through `mirrorText`. The password itself never leaves the primary screen. Clicking another screen makes it the primary one and starts an empty field there. Below the field, reboot and power off (and firmware setup on UEFI machines) use the same press-twice arming as the power menu in chapter 18.
 
 The screen has two layouts, driven by a second number: a `Spring` called `stage` that goes to 1 while the prompt is open and back to 0 when it closes. While idle, the time and date sit in the middle of the screen, and the users sit small in a row at the bottom, above the power buttons. The lock screen passes only you, so its row has one avatar. When the prompt opens, the clock moves up near the top, and the selected user grows to full size and slides into the center, with the password field under them. The other users stay at the bottom. The clock's position is a lerp between two `y` values, so pressing `Esc` halfway reverses the motion from where it is.
 
@@ -96,7 +96,7 @@ Wayland has a protocol made for lock screens, `ext-session-lock`. A client asks 
   }
 ```
 
-[`services/SessionLock.qml:28-55`](../../config/quickshell/services/SessionLock.qml#L28-L55)
+[`services/SessionLock.qml:29-56`](../../config/quickshell/services/SessionLock.qml#L29-L56)
 
 Locking starts by closing any open panel, launcher, power menu or picker, and waiting 450 ms for them to animate away if there were any. That's because the next step takes a picture of your screen. Even with nothing open, the next step waits one turn of the event loop, so whatever just closed is gone before anything new appears.
 
@@ -119,7 +119,7 @@ Locking starts by closing any open panel, launcher, power menu or picker, and wa
   }
 ```
 
-[`modules/lock/LockSurface.qml:241-248`](../../config/quickshell/modules/lock/LockSurface.qml#L241-L248)
+[`modules/lock/LockSurface.qml:249-256`](../../config/quickshell/modules/lock/LockSurface.qml#L249-L256)
 
 Like the screenshot overlays, the snapshot windows exist all the time, one per screen, with an empty input mask. Only the `ScreencopyView` inside is loaded, and only during `capturing`. So locking doesn't create a new surface on every screen just to take a picture.
 
@@ -154,7 +154,7 @@ Passwords go to PAM, the system's authentication library, through quickshell's `
   }
 ```
 
-[`services/SessionLock.qml:275-294`](../../config/quickshell/services/SessionLock.qml#L275-L294)
+[`services/SessionLock.qml:280-299`](../../config/quickshell/services/SessionLock.qml#L280-L299)
 
 It uses the system's `login` PAM config, the same rules as logging in on a console. The password is cleared from the service as soon as PAM is done, whether it succeeded or not. A 30 second timeout aborts a PAM conversation that never finishes.
 
@@ -181,7 +181,7 @@ The conversation starts as soon as the phase becomes `locked`, not when you pres
   }
 ```
 
-[`services/SessionLock.qml:172-189`](../../config/quickshell/services/SessionLock.qml#L172-L189)
+[`services/SessionLock.qml:177-194`](../../config/quickshell/services/SessionLock.qml#L177-L194)
 
 `pam.start()` looks up your user with `getpwuid_r` on the shell's main thread, then forks the subprocess that runs PAM. On NixOS that lookup goes through nsncd, the NSS cache daemon, and when nsncd is busy (right after resume, while the network comes back) glibc waits up to 5 seconds for it. Started from `submit`, that wait froze the whole shell before the spinner could draw. Started at lock time, it happens while nobody is looking, and PAM is already waiting at its password prompt by the time you type. `submit` answers that prompt directly, or stores the password for `onPamMessage` if PAM isn't there yet. Results that arrive while nobody has submitted are ignored, and `failAuth` starts the next conversation right away so the retry is fast too.
 
@@ -198,7 +198,7 @@ When the laptop suspends, the lock has to be in place before the system sleeps, 
   }
 ```
 
-[`services/SessionLock.qml:304-307`](../../config/quickshell/services/SessionLock.qml#L304-L307)
+[`services/SessionLock.qml:309-312`](../../config/quickshell/services/SessionLock.qml#L309-L312)
 
 A delay inhibitor tells logind "wait for me before sleeping", for up to a few seconds. Another process watches for logind's `PrepareForSleep` signal with `busctl wait`. When it arrives, the service locks without the snapshot or the animation. Closing the lid is what usually sends it, and niri turns the laptop screen off at the same moment, so the service first holds `Displays.outputsSettling` for 400 ms. It creates the lock surfaces only after the laptop's output is gone, which avoids the `surface_enter` crash described above. If a lock you started by hand is still capturing, the capture is dropped and the same thing happens. Once the lock is confirmed, the binding above becomes false, the inhibitor process ends, and logind lets the system sleep. This is the "process as a state" pattern from chapter 7, the same as caffeine.
 
@@ -278,7 +278,7 @@ On NixOS the module does the same setup with Nix (chapter 23), and `greeter.niri
   }
 ```
 
-[`services/GreeterSession.qml:28-38`](../../config/quickshell/services/GreeterSession.qml#L28-L38)
+[`services/GreeterSession.qml:29-39`](../../config/quickshell/services/GreeterSession.qml#L29-L39)
 
 Real users have ids from 1000 up and a real login shell. System accounts are skipped. The last user who logged in is remembered in `/var/lib/yurice/greeter/last-user` and selected first. `profiles` turns each name into the name and avatar path the row shows. `←`/`→` change `selected` right away. The lock surface keeps two wallpaper layers, and when the selected user changes, it loads that user's wallpaper into the hidden layer and crossfades to it over `Theme.animWallpaper` once it's loaded, like the desktop wallpaper in chapter 17. A user who has never logged in has no wallpaper yet, so the crossfade goes to the plain background.
 
@@ -307,7 +307,7 @@ quickshell's `Greetd` type speaks greetd's protocol. Logging in is a short conve
     }
 ```
 
-[`services/GreeterSession.qml:180-186`](../../config/quickshell/services/GreeterSession.qml#L180-L186)
+[`services/GreeterSession.qml:185-191`](../../config/quickshell/services/GreeterSession.qml#L185-L191)
 
 The greeter remembers the user, plays the reveal backwards, and when the animation finishes, calls `Greetd.launch` with the session command. That's [`scripts/start-session.sh`](../../config/quickshell/scripts/start-session.sh) running `niri-session`, or whatever `$YURICE_SESSION` says. The script clears the console first, so you don't see a flash of text between the greeter and your desktop. Your session then starts with the intro from chapter 17.
 

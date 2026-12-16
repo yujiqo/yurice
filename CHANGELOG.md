@@ -7,6 +7,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 ### Fixed
 
 - cropping the same wallpaper a second time no longer jumps back to the first crop after the desktop finishes zooming.
+- with more than one monitor, the password field on the lock screen and login screen now opens on every screen, not only the one that got your key. before, if keyboard focus was on a monitor that was off, you saw the clock move up but no field. the "wrong password" message shows on every screen too.
 
 ### Changed
 

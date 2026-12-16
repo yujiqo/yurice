@@ -15,6 +15,7 @@ Singleton {
   property bool secured: false
   property bool promptOpen: false
   property string promptOutput: ""
+  property int typedLength: 0
   property bool authenticating: false
   property string error: ""
   property var snapshots: ({})
@@ -153,6 +154,10 @@ Singleton {
     readyTimeout.stop();
     revealAnim.to = 1;
     revealAnim.start();
+  }
+
+  function setTypedLength(length) {
+    typedLength = length;
   }
 
   function openPrompt(output) {
