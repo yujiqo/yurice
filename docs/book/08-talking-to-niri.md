@@ -255,7 +255,7 @@ and the keyboard service turns that signal into a toast:
   }
 ```
 
-[`services/Keyboard.qml:16-22`](../../config/quickshell/services/Keyboard.qml#L16-L22)
+[`services/Keyboard.qml:15-21`](../../config/quickshell/services/Keyboard.qml#L15-L21)
 
 Why a signal and not `onLayoutIndexChanged`? The first `KeyboardLayoutsChanged` at startup also sets `layoutIndex`, and you don't want a "Layout EN" toast every time the shell starts. The signal fires only on a real switch.
 
