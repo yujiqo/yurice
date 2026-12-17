@@ -24,6 +24,7 @@ Rectangle {
   property string panelKey: current
   property Component panel: panels[panelKey] ?? null
   property string lastPanelKey: ""
+  property bool reopening: false
   readonly property Component shownPanel: panels[switcher.shown] ?? null
   readonly property real progress: openSpring.progress
   readonly property bool holding: hold || (panelLoader.item?.keepOpen ?? false) || (open && Panels.isOpen)
@@ -211,8 +212,13 @@ Rectangle {
   }
 
   onOpenChanged: {
-    if (open)
-      panelArea.forceActiveFocus();
+    if (!open)
+      return;
+    if (openSpring.value > 0) {
+      reopening = true;
+      reopening = false;
+    }
+    panelArea.forceActiveFocus();
   }
 
   Behavior on scale {
@@ -278,7 +284,7 @@ Rectangle {
     Loader {
       id: panelLoader
       width: parent.width
-      active: root.open || openSpring.value > 0
+      active: !root.reopening && (root.open || openSpring.value > 0)
       sourceComponent: root.shownPanel
       focus: true
     }

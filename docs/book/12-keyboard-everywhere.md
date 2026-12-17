@@ -26,18 +26,23 @@ Inside the window, Qt sends each key press to the item with active focus. If tha
     Keys.onEscapePressed: root.dismissed()
 ```
 
-[`components/Island.qml:263-276`](../../config/quickshell/components/Island.qml#L263-L276)
+[`components/Island.qml:269-282`](../../config/quickshell/components/Island.qml#L269-L282)
 
 When the island opens, it gives `panelArea` focus:
 
 ```qml
   onOpenChanged: {
-    if (open)
-      panelArea.forceActiveFocus();
+    if (!open)
+      return;
+    if (openSpring.value > 0) {
+      reopening = true;
+      reopening = false;
+    }
+    panelArea.forceActiveFocus();
   }
 ```
 
-[`components/Island.qml:213-216`](../../config/quickshell/components/Island.qml#L213-L216)
+[`components/Island.qml:214-222`](../../config/quickshell/components/Island.qml#L214-L222)
 
 `panelArea` isn't one of the focusable controls, so nothing has a focus ring yet. That's why mouse users never see one (chapter 4). The ring only appears once you press a navigation key and focus moves onto an actual control.
 
@@ -80,7 +85,7 @@ When the island opens, it gives `panelArea` focus:
   }
 ```
 
-[`components/Island.qml:151-191`](../../config/quickshell/components/Island.qml#L151-L191)
+[`components/Island.qml:152-192`](../../config/quickshell/components/Island.qml#L152-L192)
 
 Keys with `Ctrl`, `Alt` or `Super` are left alone, so niri's shortcuts and panels' own shortcuts (like `Ctrl+D` in the cheatsheet) still work. A horizontal key on something with `keyAdjust`, such as a slider, adjusts it instead of moving away. Everything else becomes a direction.
 
@@ -101,7 +106,7 @@ Every navigation step starts by collecting what can be focused:
   }
 ```
 
-[`components/Island.qml:43-52`](../../config/quickshell/components/Island.qml#L43-L52)
+[`components/Island.qml:44-53`](../../config/quickshell/components/Island.qml#L44-L53)
 
 It walks the panel's item tree and keeps every visible, enabled item that set `activeFocusOnTab: true`. Hidden branches are skipped whole. That matters because panels hide things all the time: a collapsed section, an inactive tab fading out, a control at opacity 0. An item you can't see is never a target.
 
@@ -120,7 +125,7 @@ The list is built fresh on every key press. Nothing is registered or kept in syn
   }
 ```
 
-[`components/Island.qml:129-136`](../../config/quickshell/components/Island.qml#L129-L136)
+[`components/Island.qml:130-137`](../../config/quickshell/components/Island.qml#L130-L137)
 
 It wraps around at both ends. If nothing is focused yet, the first press lands on the first control.
 
@@ -149,7 +154,7 @@ It wraps around at both ends. If nothing is focused yet, the first press lands o
     }
 ```
 
-[`components/Island.qml:99-116`](../../config/quickshell/components/Island.qml#L99-L116)
+[`components/Island.qml:100-117`](../../config/quickshell/components/Island.qml#L100-L117)
 
 A candidate whose center isn't at least 2 pixels ahead in the direction you pressed is ignored. For the rest, it measures the gap from the focused control's center to the candidate's edges, not its center. `gapX` and `gapY` are 0 when the center lines up with the candidate's span on that axis. The score adds the gap in the direction you pressed to the gap off to the side, with sideways distance counting three times as much, and the lowest score wins.
 
@@ -176,7 +181,7 @@ Long panels scroll, and moving focus onto a control half outside the view isn't 
   }
 ```
 
-[`components/Island.qml:75-84`](../../config/quickshell/components/Island.qml#L75-L84)
+[`components/Island.qml:76-85`](../../config/quickshell/components/Island.qml#L76-L85)
 
 `scrollerOf` walks up from the item until it finds something with `contentY`, which is any `Flickable` or `ListView`. The scroller moves just enough to show the item, and no further.
 
@@ -190,7 +195,7 @@ There's one more case. In a long list, the next row down may not exist yet, beca
     }
 ```
 
-[`components/Island.qml:121-125`](../../config/quickshell/components/Island.qml#L121-L125)
+[`components/Island.qml:122-126`](../../config/quickshell/components/Island.qml#L122-L126)
 
 `canScroll` is false on the retry, so it can't loop.
 
@@ -213,7 +218,7 @@ The wallpaper library is the one grid that opts out. Its tiles carry buttons on 
   }
 ```
 
-[`components/Island.qml:138-149`](../../config/quickshell/components/Island.qml#L138-L149)
+[`components/Island.qml:139-150`](../../config/quickshell/components/Island.qml#L139-L150)
 
 This is the other half of the contract from chapter 6. Most buttons only have a `clicked` signal, and `Enter` emits it exactly as a mouse click would, so the panel's `onClicked` handler runs either way. Components where a click means something more specific define `keyActivate`: the switch toggles, a choice group selects the focused option.
 
