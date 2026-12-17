@@ -36,6 +36,5 @@ window-rule {
 
 window-rule {
   match app-id=r#"^org\.gnome\.NautilusPreviewer$"#
-  default-column-width { proportion 0.6; }
-  default-window-height { proportion 0.75; }
+  open-floating false
 }
