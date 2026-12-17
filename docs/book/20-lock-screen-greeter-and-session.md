@@ -156,7 +156,7 @@ Passwords go to PAM, the system's authentication library, through quickshell's `
 
 [`services/SessionLock.qml:280-299`](../../config/quickshell/services/SessionLock.qml#L280-L299)
 
-It uses the system's `login` PAM config, the same rules as logging in on a console. The password is cleared from the service as soon as PAM is done, whether it succeeded or not. A 30 second timeout aborts a PAM conversation that never finishes.
+It uses the system's `login` PAM config, the same rules as logging in on a console. That config also unlocks gnome-keyring. If the keyring daemon has stopped during the session, `pam_gnome_keyring` without `auto_start` only keeps the password for a session that the lock screen never opens, and the next app that wants a secret shows a "login keyring did not get unlocked" dialog. The NixOS module adds `auto_start` to the module's `auth` line, so an unlock starts the daemon and unlocks the keyring. On Arch and Debian, add `auto_start` to the `auth optional pam_gnome_keyring.so` line in `/etc/pam.d/login` yourself. The password is cleared from the service as soon as PAM is done, whether it succeeded or not. A 30 second timeout aborts a PAM conversation that never finishes.
 
 The conversation starts as soon as the phase becomes `locked`, not when you press enter:
 

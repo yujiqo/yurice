@@ -9,6 +9,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 - cropping the same wallpaper a second time no longer jumps back to the first crop after the desktop finishes zooming.
 - with more than one monitor, the password field on the lock screen and login screen now opens on every screen, not only the one that got your key. before, if keyboard focus was on a monitor that was off, you saw the clock move up but no field. the "wrong password" message shows on every screen too.
 - `wallpaperSync` on macos works again when macos hands back its own cached copy of the wallpaper, which matugen isn't allowed to read. it now uses the file with the same name in `~/Pictures/Wallpapers`, so wallpapers set from there change the colors again.
+- on NixOS, unlocking the lock screen now unlocks gnome-keyring even if the keyring daemon stopped during the session. before, apps that needed a saved password showed a "login keyring did not get unlocked" dialog after you unlocked.
 - opening the app launcher right after launching an app no longer shows your last search with a field you can't type into. the same goes for the clipboard and other panels you reopen while they're still closing.
 
 ### Changed

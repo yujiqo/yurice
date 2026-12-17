@@ -105,6 +105,18 @@ To get your old login manager back:
 
 If the greeter starts but at the wrong scale, see [CUSTOMIZING → The greeter](CUSTOMIZING.md#the-greeter).
 
+## "The login keyring did not get unlocked"
+
+This dialog comes from gnome-keyring, which keeps saved passwords for apps like browsers and NetworkManager. It asks for your own password, not root's. Logging in and unlocking the lock screen should unlock the keyring for you, so the dialog means that didn't happen. Check the journal:
+
+```sh
+journalctl -b | grep gkr-pam
+```
+
+- `stashed password to try later in open session`: the keyring daemon had stopped, and the lock screen couldn't start it again. The NixOS module handles this. On Arch and Debian, find the `auth optional pam_gnome_keyring.so` line in `/etc/pam.d/login` or a file it includes, and add `auto_start` to the end of it.
+- `the password for the login keyring was invalid` with no successful unlock after it: the keyring's password isn't your login password anymore, usually after you changed it with `passwd`. Open Passwords and Keys (`seahorse`), unlock the Login keyring with the old password, and change its password to your current one.
+- No `gkr-pam` lines at all: PAM doesn't load gnome-keyring. On NixOS, set `services.gnome.gnome-keyring.enable = true;`. On Arch and Debian, see your distribution's gnome-keyring page.
+
 ## Nautilus can't open the trash or a drive
 
 Nautilus needs gvfs for the trash, phones and network shares, udisks2 to see and mount drives, and a polkit agent to ask for your password when a partition needs it. Without the agent, those mounts fail with "Not authorized" and no prompt ever appears.
