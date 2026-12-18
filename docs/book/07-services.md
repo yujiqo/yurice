@@ -386,6 +386,8 @@ To react to another service's moment rather than its state, use `Connections`:
 
 [`services/Clock.qml:22-27`](../../config/quickshell/services/Clock.qml#L22-L27)
 
+`Clock` also has a timer that runs every 2 seconds and compares the wall clock with its last run. `SystemClock` waits for the next minute on the monotonic clock, which stops while the machine sleeps, so after a resume it would show the old time for up to a minute. When the wall clock moved more than 2 seconds away from where the timer expected it, `Clock` turns `SystemClock` off and on again, which makes it read the time and plan the next minute again, and calls `tick()`. The same catches a time set by hand or by NTP.
+
 Services may also use components that hold no visuals: `Utility`, `Poller`, `KeyFile`, `SearchFeed`. They must never import `modules`. Data flows up to the UI, never back down.
 
 One exception to "modules never touch the system": the connectivity island and the Bluetooth panel use `Quickshell.Bluetooth` directly, because the adapter and device objects are the model the panel lists. Wrapping them in a service would only copy them.

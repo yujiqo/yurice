@@ -66,4 +66,21 @@ Singleton {
     precision: Settings.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes
     onDateChanged: root.tick()
   }
+
+  Timer {
+    property real lastCheck: Date.now()
+
+    interval: 2000
+    running: true
+    repeat: true
+    onTriggered: {
+      const now = Date.now();
+      if (Math.abs(now - lastCheck - interval) > interval) {
+        clock.enabled = false;
+        clock.enabled = true;
+        root.tick();
+      }
+      lastCheck = now;
+    }
+  }
 }
