@@ -71,7 +71,7 @@ The terms this book uses, in alphabetical order, with the chapter that explains 
 | signal                            | A QML announcement, handled with `on<Signal>`. Every property has a `<name>Changed` signal.                                             | 2       |
 | singleton                         | A QML type with exactly one instance, used by name. The theme and every service are singletons.                                         | 2       |
 | `SplitParser`                     | Hands a process's output to you one line at a time, as it arrives.                                                                      | 8       |
-| `Spring`                          | yurice's critically damped spring, simulated in 1 ms steps and slowed by niri's `slowdown`.                                             | 5       |
+| `Spring`                          | yurice's spring, simulated in 1 ms steps and slowed by niri's `slowdown`. Critically damped, or bouncy with the Spring preset.          | 5       |
 | state                             | `~/.local/state/yurice/*.json`: what the shell remembers. Safe to delete.                                                               | 7       |
 | `StdioCollector`                  | Collects a process's whole output and hands it to you when the process ends.                                                            | 7       |
 | token                             | A named design decision in `Theme.qml`, like `panelRadius` or `animHover`.                                                              | 3       |

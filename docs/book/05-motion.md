@@ -18,7 +18,7 @@ Picture a weight on a spring, sliding through honey. The spring pulls the weight
 
 Each moment, the acceleration is `-k·x - c·v`. Add it to the velocity, add the velocity to the position, and repeat. That's the entire simulation.
 
-The useful knob isn't `c` itself but the damping ratio. Below 1 the spring overshoots and wobbles. Above 1 it's sluggish. At exactly 1, called critically damped, it arrives as fast as possible without overshooting. yurice uses 1.0 with a stiffness of 800, the same values niri uses for its own movement springs.
+The useful knob isn't `c` itself but the damping ratio. Below 1 the spring overshoots and wobbles. Above 1 it's sluggish. At exactly 1, called critically damped, it arrives as fast as possible without overshooting. yurice uses 1.0 with a stiffness of 800 by default, the same values niri uses for its own movement springs. The "Spring" animation preset in the settings lowers the ratio to `Theme.bouncyDamping` (0.7), which overshoots by about 5% and settles after one small bounce (see the end of this chapter).
 
 ## Step 1: a spring you can see
 
@@ -63,6 +63,7 @@ Item {
   property real slowdown: Theme.animSlowdown
   readonly property bool running: frames.running
   readonly property real progress: Math.max(0, Math.min(1, value))
+  readonly property bool present: value > 0.001 && (target > 0 || velocity <= 0)
 
   signal settled
 
@@ -127,6 +128,8 @@ There are two escape hatches. `snap()` jumps straight to the current target. Mos
 
 `progress` is `value` clamped to 0–1. Many springs here go from 0 to 1, and `progress` is the safe one to drive opacity with, since opacity must never go negative even if the spring overshoots slightly.
 
+`present` is the flag to drive `visible` with. It is false at rest at 0, and also while a spring that is closing bounces back up from below 0, so a closed thing never comes back for a frame with a negative width.
+
 ## Step 3: Reveal and Collapse
 
 The most common animated thing in a bar is something appearing next to something else. Hover the clock and the date slides out beside it. [`components/Reveal.qml`](../../config/quickshell/components/Reveal.qml) does this for widths:
@@ -144,7 +147,7 @@ Item {
   implicitWidth: (holder.childrenRect.width + leading + stackGap) * spring.value - stackGap
   implicitHeight: Theme.pillHeight
   clip: true
-  visible: spring.value > 0.001
+  visible: spring.present
 
   Spring {
     id: spring
@@ -167,7 +170,7 @@ Item {
 
 `default property alias content: holder.data` means whatever you nest inside a `Reveal { … }` actually goes into `holder`, so callers write natural QML. This is the standard QML way to make a container component.
 
-The width is the content's width times the spring. The children never squash, because they're clipped; what gets wider is the window onto them, so the content looks like it slides out from behind its neighbour. And `visible: spring.value > 0.001` makes a fully hidden reveal invisible, so it costs nothing to draw.
+The width is the content's width times the spring. The children never squash, because they're clipped; what gets wider is the window onto them, so the content looks like it slides out from behind its neighbour. And `visible: spring.present` makes a fully hidden reveal invisible, so it costs nothing to draw.
 
 `stackGap` is the part that keeps neighbours from jumping. Inside a `Row` with `spacing`, the row puts that gap next to every visible child, including a reveal that's 0 pixels wide. If the width only shrank to 0, the gap would vanish in one frame when `visible` turns false. So the reveal counts the gap as part of itself and shrinks to minus the gap: at the end, its width and the row's gap cancel out, and turning invisible changes nothing on screen. [`Utility.stackGap`](../../config/quickshell/components/Utility.qml) reads the spacing from a `Row` (for `Reveal`) or a `Column` (for `Collapse`) and returns 0 for anything else, so this works wherever the component is placed. `BarSlot` in chapter 10 does the same with the bar's gap.
 
@@ -185,7 +188,7 @@ Here's how the clock uses it:
   }
 ```
 
-[`modules/bar/TimeIsland.qml:47-58`](../../config/quickshell/modules/bar/TimeIsland.qml#L47-L58)
+[`modules/bar/TimeIsland.qml:48-59`](../../config/quickshell/modules/bar/TimeIsland.qml#L48-L59)
 
 [`components/Collapse.qml`](../../config/quickshell/components/Collapse.qml) is the same idea turned 90 degrees, for heights inside panels. It adds one touch: the content also slides `Theme.collapseDrop` (12) pixels down as it appears (`y: root.leading + (root.progress - 1) * Theme.collapseDrop`), so new rows drop into place instead of being uncovered. It uses the same `stackGap` trick for the spacing of the `Column` it sits in, and `smoothResize: true` also animates changes to the height of the content while it's open, for forms whose fields come and go. With `animateIn: true` a new `Collapse` opens from closed instead of starting open, which is how a row added to a list can arrive the same way a removed one leaves.
 
@@ -292,6 +295,8 @@ The direction of the motion follows the layout. Things that are side by side, li
 | A short color or opacity change on hover or press                  | `Behavior` + `NumberAnimation` / `ColorAnimation` with a `Theme.anim*` duration     |
 | Press and hover feedback                                           | `scale` with `Theme.pressScale`, `Theme.pressScaleLarge` or `Theme.hoverScale`      |
 
-Curves come from the theme too: `Theme.easeOut` for things arriving, `Theme.easeIn` for things leaving, `Theme.easeInOut` for loops and crossfades, and `Theme.easePop` for the few small things that should overshoot, like the hover highlight. Nothing outside `Theme.qml` names an `Easing` value.
+Curves come from the theme too: `Theme.easeOut` for things arriving, `Theme.easeIn` for things leaving, `Theme.easeInOut` for loops and crossfades, and `Theme.easePop` for the few small things that should overshoot, like the hover highlight. Nothing outside `Theme.qml` names an `Easing` value. Every `easeOut` animation also sets `easing.overshoot: Theme.easeOvershoot`. With the default "Easing" preset `easeOut` is `OutCubic`, which ignores it. With the "Spring" preset `easeOut` becomes `OutBack`, and the overshoot of 1.0 gives about the same small bounce as the springs.
+
+The preset is the `animationPreset` setting, picked under Animations on the user island's settings page (chapter 15). [`services/Motion.qml`](../../config/quickshell/services/Motion.qml) passes it to `Theme.animationPreset`, which switches `springDamping` and `easeOut`. It also writes `~/.cache/yurice/niri-animations.kdl`, so niri's own springs get the same damping, stiffness and epsilon (chapter 21).
 
 We now have text, icons, images and motion. The last foundation is the set of bigger building blocks every panel is made of.

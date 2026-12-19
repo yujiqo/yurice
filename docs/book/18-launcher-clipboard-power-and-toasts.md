@@ -208,7 +208,7 @@ Press Caps Lock five times and you see one toast that keeps changing between "Ca
     }
 ```
 
-[`modules/bar/Toasts.qml:93-101`](../../config/quickshell/modules/bar/Toasts.qml#L93-L101)
+[`modules/bar/Toasts.qml:97-105`](../../config/quickshell/modules/bar/Toasts.qml#L97-L105)
 
 The timer is bound to not being hovered, so a toast stays as long as your mouse is on it. Critical notifications have a timeout of 0 and stay until you close them.
 

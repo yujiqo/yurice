@@ -30,6 +30,7 @@ Chapter 8 mentioned that the dots come from a `ListModel` that `sync()` keeps in
           to: 1
           duration: Theme.animFadeIn
           easing.type: Theme.easeOut
+          easing.overshoot: Theme.easeOvershoot
         }
       }
       remove: Transition {
@@ -42,7 +43,7 @@ Chapter 8 mentioned that the dots come from a `ListModel` that `sync()` keeps in
       }
 ```
 
-[`modules/bar/Workspaces.qml:183-199`](../../config/quickshell/modules/bar/Workspaces.qml#L183-L199)
+[`modules/bar/Workspaces.qml:186-203`](../../config/quickshell/modules/bar/Workspaces.qml#L186-L203)
 
 A `ListView` can animate rows that are added, removed or moved, but only if it's told which ones. Replacing an array tells it nothing, so every dot would be destroyed and rebuilt. `sync()` compares by workspace id and calls `insert`, `move`, `set` and `remove` on the model, so niri creating a new empty workspace makes exactly one dot grow in. Adding and removing are mirror images, the same curves and nearly the same durations as `LiveList`, so a dot leaves the way it arrived.
 
@@ -100,7 +101,7 @@ Hovering the workspaces opens the dock right away:
   }
 ```
 
-[`modules/bar/Workspaces.qml:38-41`](../../config/quickshell/modules/bar/Workspaces.qml#L38-L41)
+[`modules/bar/Workspaces.qml:39-42`](../../config/quickshell/modules/bar/Workspaces.qml#L39-L42)
 
 `glance` (chapter 10) opens it without keyboard focus, so whatever you were typing into keeps the keyboard. The workspaces island normally sets `hold`, because the launcher shouldn't close when the mouse wanders off. While the dock is only glanced at, `hold` is off, and the usual close timer from chapter 11 closes it when the mouse leaves. Scrolling still switches workspaces while it's open.
 
@@ -354,7 +355,7 @@ The values change every 2 seconds, and jumping from 9 to 12 percent looks twitch
         }
 ```
 
-[`modules/bar/ResourcesIsland.qml:74-90`](../../config/quickshell/modules/bar/ResourcesIsland.qml#L74-L90)
+[`modules/bar/ResourcesIsland.qml:75-91`](../../config/quickshell/modules/bar/ResourcesIsland.qml#L75-L91)
 
 `Label` has a `smooth` mode that springs its width too, but it also fades the text in on every change, and a counting number changes on every frame.
 
@@ -507,7 +508,7 @@ The disc spins while music plays, speeding up and slowing down smoothly instead 
       }
 ```
 
-[`modules/bar/MediaPanel.qml:288-300`](../../config/quickshell/modules/bar/MediaPanel.qml#L288-L300)
+[`modules/bar/MediaPanel.qml:289-301`](../../config/quickshell/modules/bar/MediaPanel.qml#L289-L301)
 
 The angle is measured from the disc's center. The `±360` correction handles the jump where `atan2` wraps from 180° to -180°, so turning past that point doesn't look like a full turn backwards. The seek happens on release, and while you scrub the panel sets `keepOpen`.
 

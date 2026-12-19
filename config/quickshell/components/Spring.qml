@@ -14,6 +14,7 @@ Item {
   property real slowdown: Theme.animSlowdown
   readonly property bool running: frames.running
   readonly property real progress: Math.max(0, Math.min(1, value))
+  readonly property bool present: value > 0.001 && (target > 0 || velocity <= 0)
 
   signal settled
 

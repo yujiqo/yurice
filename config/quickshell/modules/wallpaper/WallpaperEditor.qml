@@ -81,6 +81,7 @@ PanelWindow {
     PropertyAnimation {
       duration: Theme.animMove
       easing.type: Theme.easeOut
+      easing.overshoot: Theme.easeOvershoot
     }
   }
 
@@ -187,6 +188,7 @@ PanelWindow {
       NumberAnimation {
         duration: Theme.animMove
         easing.type: Theme.easeOut
+        easing.overshoot: Theme.easeOvershoot
       }
     }
 
@@ -213,12 +215,14 @@ PanelWindow {
         NumberAnimation {
           duration: Theme.animMove
           easing.type: Theme.easeOut
+          easing.overshoot: Theme.easeOvershoot
         }
       }
       Behavior on scale {
         NumberAnimation {
           duration: Theme.animMove
           easing.type: Theme.easeOut
+          easing.overshoot: Theme.easeOvershoot
         }
       }
 

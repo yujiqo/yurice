@@ -290,6 +290,7 @@ PanelWindow {
     to: 1
     duration: Theme.animPickerFade
     easing.type: Theme.easeOut
+    easing.overshoot: Theme.easeOvershoot
   }
 
   NumberAnimation {
@@ -299,6 +300,7 @@ PanelWindow {
     to: 0
     duration: Theme.animPickerFade
     easing.type: Theme.easeOut
+    easing.overshoot: Theme.easeOvershoot
     onFinished: root.finishClose()
   }
 
@@ -417,6 +419,7 @@ PanelWindow {
           to: 0
           duration: Theme.animWallpaper
           easing.type: Theme.easeOut
+          easing.overshoot: Theme.easeOvershoot
           onFinished: backdropPrevious.source = ""
         }
       }
@@ -538,6 +541,7 @@ PanelWindow {
               NumberAnimation {
                 duration: Theme.animHover
                 easing.type: Theme.easeOut
+                easing.overshoot: Theme.easeOvershoot
               }
             }
           }

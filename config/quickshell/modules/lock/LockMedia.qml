@@ -20,7 +20,7 @@ Item {
 
   implicitWidth: pill.width
   implicitHeight: pill.height
-  visible: appear.value > 0.001
+  visible: appear.present
 
   Spring {
     id: appear
@@ -42,6 +42,7 @@ Item {
       NumberAnimation {
         duration: Theme.animMove
         easing.type: Theme.easeOut
+        easing.overshoot: Theme.easeOvershoot
       }
     }
 

@@ -81,6 +81,7 @@ PanelWindow {
     to: 1
     duration: Theme.animWallpaper
     easing.type: Theme.easeOut
+    easing.overshoot: Theme.easeOvershoot
     onFinished: root.swap()
   }
 
@@ -115,6 +116,7 @@ PanelWindow {
       NumberAnimation {
         duration: Theme.animWallpaper
         easing.type: Theme.easeOut
+        easing.overshoot: Theme.easeOvershoot
       }
     }
   }

@@ -17,13 +17,14 @@ Item {
 
   implicitHeight: (contentHeight + leading + stackGap) * spring.value - stackGap
   clip: true
-  visible: spring.value > 0.001
+  visible: spring.present
 
   Behavior on contentHeight {
     enabled: root.smoothResize && root.visible
     NumberAnimation {
       duration: Theme.animMove
       easing.type: Theme.easeOut
+      easing.overshoot: Theme.easeOvershoot
     }
   }
 

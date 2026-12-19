@@ -16,7 +16,7 @@ Island {
   onClicked: request("weather")
   width: implicitWidth * Math.max(0, appear.value)
   opacity: appear.progress
-  visible: appear.value > 0.01
+  visible: appear.present
 
   Spring {
     id: appear

@@ -22,6 +22,7 @@ Rectangle {
       NumberAnimation {
         duration: Theme.animSlide
         easing.type: Theme.easeOut
+        easing.overshoot: Theme.easeOvershoot
       }
     }
   }

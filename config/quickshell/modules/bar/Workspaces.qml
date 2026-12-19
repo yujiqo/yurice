@@ -31,6 +31,7 @@ Island {
     NumberAnimation {
       duration: Theme.animMove
       easing.type: Theme.easeOut
+      easing.overshoot: Theme.easeOvershoot
     }
   }
   hold: !dockGlance
@@ -143,6 +144,7 @@ Island {
         NumberAnimation {
           duration: Theme.animMove
           easing.type: Theme.easeOut
+          easing.overshoot: Theme.easeOvershoot
         }
       }
       Behavior on width {
@@ -150,6 +152,7 @@ Island {
         NumberAnimation {
           duration: Theme.animMove
           easing.type: Theme.easeOut
+          easing.overshoot: Theme.easeOvershoot
         }
       }
     }
@@ -187,6 +190,7 @@ Island {
           to: 1
           duration: Theme.animFadeIn
           easing.type: Theme.easeOut
+          easing.overshoot: Theme.easeOvershoot
         }
       }
       remove: Transition {
@@ -202,6 +206,7 @@ Island {
           properties: "x"
           duration: Theme.animMove
           easing.type: Theme.easeOut
+          easing.overshoot: Theme.easeOvershoot
         }
       }
       move: Transition {
@@ -209,6 +214,7 @@ Island {
           properties: "x"
           duration: Theme.animMove
           easing.type: Theme.easeOut
+          easing.overshoot: Theme.easeOvershoot
         }
       }
 
@@ -228,6 +234,7 @@ Island {
           NumberAnimation {
             duration: Theme.animMove
             easing.type: Theme.easeOut
+            easing.overshoot: Theme.easeOvershoot
           }
         }
         Behavior on color {

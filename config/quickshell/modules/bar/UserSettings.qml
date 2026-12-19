@@ -216,6 +216,7 @@ Column {
         NumberAnimation {
           duration: Theme.animMove
           easing.type: Theme.easeOut
+          easing.overshoot: Theme.easeOvershoot
         }
       }
 
@@ -271,7 +272,7 @@ Column {
         width: (weebChoice.width + 12) * weebSpring.value
         height: weebChoice.height
         clip: true
-        visible: weebSpring.value > 0.001
+        visible: weebSpring.present
 
         Spring {
           id: weebSpring
@@ -360,6 +361,7 @@ Column {
           NumberAnimation {
             duration: Theme.animMove
             easing.type: Theme.easeOut
+            easing.overshoot: Theme.easeOvershoot
           }
         }
       }
@@ -569,6 +571,7 @@ Column {
           properties: "y"
           duration: Theme.animMove
           easing.type: Theme.easeOut
+          easing.overshoot: Theme.easeOvershoot
         }
       }
       moveDisplaced: Transition {
@@ -576,6 +579,7 @@ Column {
           properties: "y"
           duration: Theme.animMove
           easing.type: Theme.easeOut
+          easing.overshoot: Theme.easeOvershoot
         }
       }
       displaced: Transition {
@@ -583,6 +587,7 @@ Column {
           properties: "y"
           duration: Theme.animMove
           easing.type: Theme.easeOut
+          easing.overshoot: Theme.easeOvershoot
         }
       }
 
@@ -857,6 +862,33 @@ Column {
       icon: "thermostat"
       label: "Fahrenheit"
       key: "weatherFahrenheit"
+    }
+  }
+
+  Column {
+    width: parent.width
+    spacing: 2
+
+    SectionTitle {
+      title: "Animations"
+    }
+
+    ChoiceGroup {
+      width: parent.width
+      options: [
+        {
+          value: "easing",
+          icon: "line_curve",
+          label: "Easing"
+        },
+        {
+          value: "spring",
+          icon: "airwave",
+          label: "Spring"
+        }
+      ]
+      current: Motion.preset
+      onSelected: value => Motion.set(value)
     }
   }
 

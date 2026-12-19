@@ -48,10 +48,11 @@ yurice's tokens fall into groups, marked by the only comments in the codebase:
   ...
   readonly property real animSlowdown: 1.7
   readonly property real springStiffness: 800
-  readonly property real springDamping: 1.0
+  readonly property real springDamping: bouncy ? bouncyDamping : 1.0
+  readonly property real bouncyDamping: 0.7
 ```
 
-[`theme/Theme.qml:272-399`](../../config/quickshell/theme/Theme.qml#L272-L399)
+[`theme/Theme.qml:274-402`](../../config/quickshell/theme/Theme.qml#L274-L402)
 
 The animation durations are tokens too, which is how motion stays consistent: every hover takes `animHover` milliseconds and every press takes `animPress`. Curves and scales are tokens as well: `easeOut`, `easeIn`, `easeInOut` and `easePop` are the only easing curves in the shell, a pressed button shrinks to `pressScale` (or `pressScaleLarge` for whole islands and toasts), a hovered tile grows to `hoverScale`, and things that appear start at `enterScale`. Chapter 5 explains `animSlowdown`, the spring values, and which animation to use where.
 
@@ -95,7 +96,7 @@ quickshell reads files with `FileView`, and maps JSON keys onto properties with 
   }
 ```
 
-[`theme/Theme.qml:240-270`](../../config/quickshell/theme/Theme.qml#L240-L270)
+[`theme/Theme.qml:242-272`](../../config/quickshell/theme/Theme.qml#L242-L272)
 
 `watchChanges: true` plus `onFileChanged: reload()` means that when matugen rewrites the file, the adapter's properties update a moment later. They're ordinary properties, so every binding that reads them runs again.
 
@@ -123,7 +124,7 @@ The file might not exist yet, for example on the very first start before any wal
   }
 ```
 
-[`theme/Theme.qml:64-238`](../../config/quickshell/theme/Theme.qml#L64-L238)
+[`theme/Theme.qml:66-240`](../../config/quickshell/theme/Theme.qml#L66-L240)
 
 An empty string is falsy in JavaScript, so `||` falls through to the default. The shell always has some theme, even with matugen missing entirely.
 
@@ -136,7 +137,7 @@ The public tokens read from `shown`, so they stay `readonly`:
   readonly property color primary: shown.primary
 ```
 
-[`theme/Theme.qml:35-55`](../../config/quickshell/theme/Theme.qml#L35-L55)
+[`theme/Theme.qml:37-57`](../../config/quickshell/theme/Theme.qml#L37-L57)
 
 When a new palette arrives, the 19 colors in `shown` fade over `animTheme`, and every token and binding built on them follows frame by frame. That's the whole shell changing color smoothly from 19 animations. The `on…` names from matugen become `text…` names in `shown`, because a property called `onSurface` next to one called `surface` reads as a signal handler. `animated` turns on in `onLoaded`, after the first load, so starting or reloading the shell shows the palette right away instead of fading in from the defaults.
 
@@ -175,7 +176,7 @@ Roles are still a bit abstract when you're drawing a wifi icon, so Theme adds on
   readonly property color warn: error
 ```
 
-[`theme/Theme.qml:16-32`](../../config/quickshell/theme/Theme.qml#L16-L32)
+[`theme/Theme.qml:18-34`](../../config/quickshell/theme/Theme.qml#L18-L34)
 
 The wifi island uses `Theme.wifi`, not `Theme.primary`. If you later decide wifi should be `tertiary`, you change one line here and nowhere else.
 

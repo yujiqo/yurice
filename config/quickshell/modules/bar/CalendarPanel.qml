@@ -104,6 +104,7 @@ Column {
         NumberAnimation {
           duration: Theme.animResize
           easing.type: Theme.easeOut
+          easing.overshoot: Theme.easeOvershoot
         }
       }
       Behavior on color {

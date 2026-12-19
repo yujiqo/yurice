@@ -14,7 +14,7 @@ Item {
   implicitWidth: (holder.childrenRect.width + leading + stackGap) * spring.value - stackGap
   implicitHeight: Theme.pillHeight
   clip: true
-  visible: spring.value > 0.001
+  visible: spring.present
 
   Spring {
     id: spring

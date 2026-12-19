@@ -12,7 +12,7 @@ Item {
 
   implicitWidth: (holder.width + Theme.barGap) * spring.value - Theme.barGap
   implicitHeight: holder.height
-  visible: spring.value > 0.001
+  visible: spring.present
 
   onShownChanged: {
     if (animate)

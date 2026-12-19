@@ -112,6 +112,7 @@ Item {
       to: 1
       duration: Theme.animMove
       easing.type: Theme.easeOut
+      easing.overshoot: Theme.easeOvershoot
     }
     NumberAnimation {
       target: root
@@ -119,6 +120,7 @@ Item {
       to: 0
       duration: Theme.animSlide
       easing.type: Theme.easeOut
+      easing.overshoot: Theme.easeOvershoot
     }
   }
 }

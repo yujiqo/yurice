@@ -55,12 +55,14 @@ Item {
           NumberAnimation {
             duration: Theme.animSlide
             easing.type: Theme.easeOut
+            easing.overshoot: Theme.easeOvershoot
           }
         }
         Behavior on inner {
           NumberAnimation {
             duration: Theme.animSlide
             easing.type: Theme.easeOut
+            easing.overshoot: Theme.easeOvershoot
           }
         }
         Behavior on color {

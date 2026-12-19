@@ -20,6 +20,7 @@ ListView {
       to: 1
       duration: Theme.animMove
       easing.type: Theme.easeOut
+      easing.overshoot: Theme.easeOvershoot
     }
     NumberAnimation {
       property: "scale"
@@ -36,12 +37,14 @@ ListView {
       to: 0
       duration: Theme.animMove
       easing.type: Theme.easeOut
+      easing.overshoot: Theme.easeOvershoot
     }
     NumberAnimation {
       property: "scale"
       to: 0.9
       duration: Theme.animMove
       easing.type: Theme.easeOut
+      easing.overshoot: Theme.easeOvershoot
     }
   }
 
@@ -50,6 +53,7 @@ ListView {
       property: "y"
       duration: Theme.animSlide
       easing.type: Theme.easeOut
+      easing.overshoot: Theme.easeOvershoot
     }
     NumberAnimation {
       properties: "opacity,scale"

@@ -82,10 +82,11 @@ An `InfoRow`'s value is often live, like a battery's power draw or whether Caps 
     to: 1
     duration: Theme.animMove
     easing.type: Theme.easeOut
+    easing.overshoot: Theme.easeOvershoot
   }
 ```
 
-[`components/InfoRow.qml:17-31`](../../config/quickshell/components/InfoRow.qml#L17-L31)
+[`components/InfoRow.qml:17-32`](../../config/quickshell/components/InfoRow.qml#L17-L32)
 
 The value `Label` runs `fade.restart()` from `onTextChanged`. The fade goes through its own `valueFade` property, multiplied with `valueOpacity`, so it never overwrites the opacity a panel binds.
 

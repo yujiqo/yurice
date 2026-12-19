@@ -16,6 +16,7 @@ ShellRoot {
     WallpaperPublish.schedule();
     TimeZone.refresh();
     Cursor.apply();
+    Motion.apply();
   }
 
   Connections {

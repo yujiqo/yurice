@@ -48,6 +48,7 @@ Island {
         NumberAnimation {
           duration: Theme.animMove
           easing.type: Theme.easeOut
+          easing.overshoot: Theme.easeOvershoot
         }
       }
 

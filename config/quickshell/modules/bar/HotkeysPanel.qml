@@ -30,6 +30,7 @@ Item {
     property: "contentY"
     duration: Theme.animResize
     easing.type: Theme.easeOut
+    easing.overshoot: Theme.easeOvershoot
   }
 
   Keys.onPressed: event => {
