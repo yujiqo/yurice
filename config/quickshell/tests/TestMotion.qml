@@ -19,6 +19,9 @@ QtObject {
         animationPreset: stored
       });
       t.eq(Settings.animationPreset, preset, `stored=${stored}`);
+      t.eq(JSON.parse(WallpaperPublish.motionJson), {
+        animationPreset: preset
+      }, `stored=${stored}`);
     }
     Settings.values = before;
   }

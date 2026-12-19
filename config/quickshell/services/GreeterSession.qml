@@ -49,9 +49,11 @@ Singleton {
   readonly property var cursorSettings: parseJson(cursorFile.text())
   readonly property string cursorKdl: Utility.cursorKdl(cursorSettings.theme, cursorSettings.size)
   readonly property bool boxMode: parseJson(shapeFile.text()).boxMode === true
+  readonly property string animationPreset: parseJson(motionFile.text()).animationPreset === "spring" ? "spring" : "easing"
 
   onCursorKdlChanged: Qt.callLater(writeCursor)
   onBoxModeChanged: Theme.boxy = boxMode
+  onAnimationPresetChanged: Theme.animationPreset = animationPreset
 
   function writeCursor() {
     if (cursorLinker.running) {
@@ -78,6 +80,7 @@ Singleton {
   Component.onCompleted: {
     Theme.paletteFile = `${userDir}/colors.json`;
     Theme.boxy = boxMode;
+    Theme.animationPreset = animationPreset;
     readyTimeout.start();
     writeCursor();
   }
@@ -232,6 +235,13 @@ Singleton {
   FileView {
     id: shapeFile
     path: root.userName === "" ? "" : `${root.userDir}/shape.json`
+    blockLoading: true
+    printErrors: false
+  }
+
+  FileView {
+    id: motionFile
+    path: root.userName === "" ? "" : `${root.userDir}/motion.json`
     blockLoading: true
     printErrors: false
   }

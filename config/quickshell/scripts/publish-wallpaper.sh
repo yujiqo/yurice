@@ -1,5 +1,5 @@
 #!/bin/sh
-wall="$1"; avatar="$2"; colors="$3"; size="$4"; cache="$5"; dir="$6"; clock="$7"; cursor="$8"; cursor_dir="$9"; crop="${10}"; shape="${11}"
+wall="$1"; avatar="$2"; colors="$3"; size="$4"; cache="$5"; dir="$6"; clock="$7"; cursor="$8"; cursor_dir="$9"; crop="${10}"; shape="${11}"; motion="${12}"
 key="$wall${crop:+|$crop}"
 mkdir -p "$(dirname "$cache")"
 if [ -f "$wall" ] && [ "$(cat "$cache.path" 2>/dev/null)" != "$key" ]; then
@@ -26,6 +26,7 @@ fi
 [ -n "$clock" ] && printf %s "$clock" > "$dir/.clock.tmp" && mv "$dir/.clock.tmp" "$dir/clock.json"
 [ -n "$cursor" ] && printf %s "$cursor" > "$dir/.cursor.tmp" && mv "$dir/.cursor.tmp" "$dir/cursor.json"
 [ -n "$shape" ] && printf %s "$shape" > "$dir/.shape.tmp" && mv "$dir/.shape.tmp" "$dir/shape.json"
+[ -n "$motion" ] && printf %s "$motion" > "$dir/.motion.tmp" && mv "$dir/.motion.tmp" "$dir/motion.json"
 if [ -n "$cursor_dir" ] && [ -d "$cursor_dir/cursors" ]; then
   stamp="$cursor_dir $(stat -Lc %Y "$cursor_dir" 2>/dev/null)"
   if [ "$(cat "$dir/icons/.source" 2>/dev/null)" != "$stamp" ]; then
@@ -36,5 +37,5 @@ if [ -n "$cursor_dir" ] && [ -d "$cursor_dir/cursors" ]; then
 else
   rm -rf "$dir/icons"
 fi
-chmod 644 "$dir"/wallpaper.jpg "$dir"/avatar.jpg "$dir"/colors.json "$dir"/clock.json "$dir"/cursor.json "$dir"/shape.json 2>/dev/null
+chmod 644 "$dir"/wallpaper.jpg "$dir"/avatar.jpg "$dir"/colors.json "$dir"/clock.json "$dir"/cursor.json "$dir"/shape.json "$dir"/motion.json 2>/dev/null
 exit 0
