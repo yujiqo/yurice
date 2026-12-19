@@ -4,24 +4,13 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-19
+
 ### Added
 
 - box mode in the settings, under Shape. pick "Box" instead of "Rounded" and rounding is gone everywhere: the bar, panels, buttons, avatars, the login screen, niri windows and neovim's floating windows all get sharp square corners. it's saved as `boxMode` in `settings.json`.
-- an animation preset in the settings, under Animations. "Easing" is the old smooth motion and stays the default. "Spring" makes the shell, the login screen and niri bounce a little when things open, move and resize. It's saved as `animationPreset` in `settings.json`.
+- an animation preset in the settings, under Animations. "Easing" is the old smooth motion and stays the default. "Spring" makes the shell, the login screen and niri bounce a little when things open, move and resize. it's saved as `animationPreset` in `settings.json`.
 - a keyboard layout island on the bar, between system resources and connectivity. it shows the current layout (`EN`), and the full name when you hover it. right-click it to switch to the next layout. click it or press `Mod+Shift+Y` for a list of your layouts to pick from, and whether caps lock is on. the island only shows up when you have more than one layout.
-
-### Changed
-
-- the settings page is in a new order: profile picture, displays, idle, shape, animations, cursor, bar, resources, clock, weather, dock and folders. the location search moved into the Weather section.
-
-### Fixed
-
-- cropping the same wallpaper a second time no longer jumps back to the first crop after the desktop finishes zooming.
-- with more than one monitor, the password field on the lock screen and login screen now opens on every screen, not only the one that got your key. before, if keyboard focus was on a monitor that was off, you saw the clock move up but no field. the "wrong password" message shows on every screen too.
-- `wallpaperSync` on macos works again when macos hands back its own cached copy of the wallpaper, which matugen isn't allowed to read. it now uses the file with the same name in `~/Pictures/Wallpapers`, so wallpapers set from there change the colors again.
-- on NixOS, unlocking the lock screen now unlocks gnome-keyring even if the keyring daemon stopped during the session. before, apps that needed a saved password showed a "login keyring did not get unlocked" dialog after you unlocked.
-- the clock now shows the right time as soon as you wake the laptop. before, it could show the time you closed the lid for up to a minute.
-- opening the app launcher right after launching an app no longer shows your last search with a field you can't type into. the same goes for the clipboard and other panels you reopen while they're still closing.
 
 ### Changed
 
@@ -35,6 +24,16 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 - the shell's colors now fade to the new palette when you change the wallpaper or switch between light and dark, instead of jumping. kitty and neovim fade along with it, and so does everything inside kitty that uses the terminal's colors (fish, starship, lazygit).
 - values in panels, like battery power or cpu usage, now fade in when they change instead of jumping, and their color fades too.
 - in the crop editor, the frame glides when you move or zoom it with the keyboard, and the warning about a small crop slides in instead of popping up, and now says the wallpaper will look blurry instead of soft.
+- the settings page is in a new order: profile picture, displays, idle, shape, animations, cursor, bar, resources, clock, weather, dock and folders. the location search moved into the Weather section.
+
+### Fixed
+
+- cropping the same wallpaper a second time no longer jumps back to the first crop after the desktop finishes zooming.
+- with more than one monitor, the password field on the lock screen and login screen now opens on every screen, not only the one that got your key. before, if keyboard focus was on a monitor that was off, you saw the clock move up but no field. the "wrong password" message shows on every screen too.
+- `wallpaperSync` on macos works again when macos hands back its own cached copy of the wallpaper, which matugen isn't allowed to read. it now uses the file with the same name in `~/Pictures/Wallpapers`, so wallpapers set from there change the colors again.
+- on NixOS, unlocking the lock screen now unlocks gnome-keyring even if the keyring daemon stopped during the session. before, apps that needed a saved password showed a "login keyring did not get unlocked" dialog after you unlocked.
+- the clock now shows the right time as soon as you wake the laptop. before, it could show the time you closed the lid for up to a minute.
+- opening the app launcher right after launching an app no longer shows your last search with a field you can't type into. the same goes for the clipboard and other panels you reopen while they're still closing.
 
 ## [1.4.0] - 2026-12-10
 
@@ -147,7 +146,8 @@ the first release. everything below is new.
 - installer for arch and debian 13 with uninstall, and nixos and home-manager modules.
 - docs: a book on how every part is built, plus customizing, keybinds, troubleshooting, philosophy and contributing guides.
 
-[Unreleased]: https://github.com/yujiqo/yurice/compare/v1.4.0...dev
+[Unreleased]: https://github.com/yujiqo/yurice/compare/v1.5.0...dev
+[1.5.0]: https://github.com/yujiqo/yurice/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/yujiqo/yurice/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/yujiqo/yurice/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/yujiqo/yurice/compare/v1.1.0...v1.2.0
