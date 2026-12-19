@@ -65,7 +65,7 @@ Read chapters 10 and 11.
 3. Add it to `Islands.list` in `services/Islands.qml` with its `id`, `icon`, `label` and `panels`. That puts it in the settings page and the mode panel.
 4. Add the panel name to `Panels.names` in `services/Panels.qml` so it can be opened by keybind.
 5. Place it in `modules/bar/Bar.qml` inside a `BarSlot` with `shown: !Islands.hidden.includes("name")` and `animate: Islands.ready`.
-6. Add a keybind (below) and the panel's row to [KEYBINDS](KEYBINDS.md).
+6. Add a keybind (below) under `// section: Panels`.
 7. Add the island id to the `hiddenIslands` list in [CUSTOMIZING](CUSTOMIZING.md).
 
 ### A new setting
@@ -96,8 +96,7 @@ Read chapter 3.
 Read chapter 9.
 
 1. If it controls the shell, give the service a function in its `IpcHandler`, with typed arguments.
-2. Add the bind to `config/niri/modules/binds.kdl` under the right `// section:` with a `hotkey-overlay-title`, so the cheatsheet shows it.
-3. Add it to [KEYBINDS](KEYBINDS.md).
+2. Add the bind to `config/niri/modules/binds.kdl` under the right `// section:` with a `hotkey-overlay-title`, so the cheatsheet shows it. [KEYBINDS](KEYBINDS.md) doesn't list binds, so it doesn't need a change.
 
 ### A new dependency
 
@@ -141,7 +140,7 @@ If your change is something a user would notice, add a line for it under `## [Un
 
 ## Docs
 
-Update the docs in the same pull request as the code: the README if users see the change, [CUSTOMIZING](CUSTOMIZING.md) or [KEYBINDS](KEYBINDS.md) if it adds a setting, hook or key, and the book chapter that covers the area. Book snippets link to line ranges in the source. If your change moves code a snippet points at, fix the numbers.
+Update the docs in the same pull request as the code: the README if users see the change, [CUSTOMIZING](CUSTOMIZING.md) if it adds a setting or hook, and the book chapter that covers the area. Book snippets link to line ranges in the source. If your change moves code a snippet points at, fix the numbers.
 
 The README is casual and lowercase. Everything in `docs/` uses normal capitalization, plain words and paragraphs, no bold or italics unless really needed, and no recap at the end. Be concrete, and leave a TODO rather than guess.
 
