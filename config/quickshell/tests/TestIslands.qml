@@ -7,6 +7,22 @@ QtObject {
     t.eq(Islands.owner("brightness"), "levels");
     t.eq(Islands.owner("calendar"), "time");
     t.eq(Islands.owner("user"), "");
+    t.eq(Islands.owner("layout"), "layout");
+  }
+
+  function test_layoutNeedsTwoLayouts(t) {
+    const names = Niri.layoutNames;
+    Panels.close();
+    Niri.layoutNames = ["English (US)"];
+    t.ok(!Islands.shown("layout"));
+    Panels.open("layout");
+    t.eq(Panels.name, "");
+    Niri.layoutNames = ["English (US)", "Russian"];
+    t.ok(Islands.shown("layout"));
+    Panels.open("layout");
+    t.eq(Panels.name, "layout");
+    Panels.close();
+    Niri.layoutNames = names;
   }
 
   function test_hiddenRefusesPanels(t) {

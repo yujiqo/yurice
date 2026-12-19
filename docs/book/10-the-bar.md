@@ -102,7 +102,7 @@ A `Region` tells the compositor which parts of the window accept input. Everythi
 
 ## Three groups
 
-The bar has three groups of islands. The workspaces sit in the center, anchored to the top. The left `Row` holds the user island, media, theme, wallpapers, danbooru, mode, weather and the tray. The right `Row` holds system resources, connectivity, levels (volume and brightness), battery and the clock.
+The bar has three groups of islands. The workspaces sit in the center, anchored to the top. The left `Row` holds the user island, media, theme, wallpapers, danbooru, mode, weather and the tray. The right `Row` holds system resources, the keyboard layout, connectivity, levels (volume and brightness), battery and the clock.
 
 ```qml
   Row {
@@ -143,7 +143,7 @@ The center island is a little unusual. [`Workspaces.qml`](../../config/quickshel
 
 ## Islands that come and go
 
-Most islands can be hidden, either by you in the settings or by the current mode (chapter 16). Some also hide themselves: the media island only shows while a player is running, the tray island only while an app is in the tray, and the battery island only on machines with a battery. One service answers the question "should this island be on the bar?" for all of them.
+Most islands can be hidden, either by you in the settings or by the current mode (chapter 16). Some also hide themselves: the media island only shows while a player is running, the tray island only while an app is in the tray, the battery island only on machines with a battery, and the keyboard layout island only when there's more than one layout to switch between. One service answers the question "should this island be on the bar?" for all of them.
 
 [`services/Islands.qml`](../../config/quickshell/services/Islands.qml) starts with a plain list:
 
@@ -166,7 +166,7 @@ Most islands can be hidden, either by you in the settings or by the current mode
   ]
 ```
 
-[`services/Islands.qml:9-82`](../../config/quickshell/services/Islands.qml#L9-L82)
+[`services/Islands.qml:9-88`](../../config/quickshell/services/Islands.qml#L9-L88)
 
 That list drives the settings page and the mode panel, so a new island added here shows up in both. Then each island is checked in one function:
 
@@ -182,11 +182,13 @@ That list drives the settings page and the mode panel, so a new island added her
       return Battery.available;
     if (id === "tray")
       return Tray.available;
+    if (id === "layout")
+      return Niri.layoutNames.length > 1;
     return true;
   }
 ```
 
-[`services/Islands.qml:91-103`](../../config/quickshell/services/Islands.qml#L91-L103)
+[`services/Islands.qml:97-111`](../../config/quickshell/services/Islands.qml#L97-L111)
 
 The bar only ever reads `Islands.hidden`, the list of ids that fail that check. Note that the user and workspaces islands aren't in the list at all, so they can't be hidden.
 

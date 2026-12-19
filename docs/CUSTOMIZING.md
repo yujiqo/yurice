@@ -116,7 +116,7 @@ This is the one file the shell writes to. You normally change it through the use
 
 Paths may start with `~`. Caffeine (`Mod+Shift+B`) pauses all four idle timers.
 
-Island ids for `hiddenIslands`: `media`, `theme`, `wallpapers`, `danbooru`, `weeb`, `weather`, `tray`, `resources`, `connectivity`, `levels`, `battery`, `time`.
+Island ids for `hiddenIslands`: `media`, `theme`, `wallpapers`, `danbooru`, `weeb`, `weather`, `tray`, `resources`, `layout`, `connectivity`, `levels`, `battery`, `time`.
 
 `resourcesPill` (the Resources section in the user settings) picks what it shows from `cpu`, `gpu`, `ram`, `swap`, `disk` and `fan`. They always appear in that order, and ones your machine doesn't have (no swap, no fan sensor) are skipped. With an empty list the island is just an icon.
 

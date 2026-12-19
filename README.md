@@ -42,6 +42,7 @@ the system part:
 - volume and brightness
 - battery, power profiles and caffeine
 - cpu, gpu, ram, swap, disk and fan usage
+- keyboard layout (shows up only when you have more than one)
 - date, time and calendar
 - media controls (shows up only when something is playing)
 - tray for apps that keep running in the background, like steam or telegram, with their menus
@@ -288,7 +289,7 @@ see more details in [docs/PHILOSOPHY.md](docs/PHILOSOPHY.md).
 - [docs/book/](docs/book/README.md): how the whole thing is built, from a single qml rectangle up to the full desktop
 - [docs/PHILOSOPHY.md](docs/PHILOSOPHY.md): why it's built this way
 - [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md): every override hook, setting and file path
-- [docs/KEYBINDS.md](docs/KEYBINDS.md): the full list of keybinds
+- [docs/KEYBINDS.md](docs/KEYBINDS.md): where the keybinds live and how to change them
 - [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md): what to do when something breaks
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md): read the book and philosophy first, then come here
 

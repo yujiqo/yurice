@@ -65,6 +65,30 @@ Three row types cover almost every line in every panel:
 | [`SwitchRow`](../../config/quickshell/components/SwitchRow.qml) | `[icon]  label ……………… [switch]`           | on/off settings          |
 | [`MenuItem`](../../config/quickshell/components/MenuItem.qml)   | `[icon]  title / subtitle ……… [trailing]` | things you pick or click |
 
+An `InfoRow`'s value is often live, like a battery's power draw or whether Caps Lock is on. So when the text changes it fades in again, and a new `valueColor` fades over instead of jumping:
+
+```qml
+  Behavior on valueColor {
+    ColorAnimation {
+      duration: Theme.animColor
+    }
+  }
+
+  NumberAnimation {
+    id: fade
+    target: root
+    property: "valueFade"
+    from: 0
+    to: 1
+    duration: Theme.animMove
+    easing.type: Theme.easeOut
+  }
+```
+
+[`components/InfoRow.qml:17-31`](../../config/quickshell/components/InfoRow.qml#L17-L31)
+
+The value `Label` runs `fade.restart()` from `onTextChanged`. The fade goes through its own `valueFade` property, multiplied with `valueOpacity`, so it never overwrites the opacity a panel binds.
+
 `SwitchRow` shows how small composition can be. It's an `InfoRow` with a `Switch` added on the right:
 
 ```qml

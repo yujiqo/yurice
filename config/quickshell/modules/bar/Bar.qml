@@ -302,6 +302,14 @@ PanelWindow {
       }
     }
     BarSlot {
+      shown: !Islands.hidden.includes("layout")
+      animate: Islands.ready
+
+      LayoutIsland {
+        host: root
+      }
+    }
+    BarSlot {
       shown: !Islands.hidden.includes("connectivity")
       animate: Islands.ready
 

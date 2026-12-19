@@ -4,6 +4,10 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ## [Unreleased]
 
+### Added
+
+- a keyboard layout island on the bar, between system resources and connectivity. it shows the current layout (`EN`), and the full name when you hover it. right-click it to switch to the next layout. click it or press `Mod+Shift+Y` for a list of your layouts to pick from, and whether caps lock is on. the island only shows up when you have more than one layout.
+
 ### Fixed
 
 - cropping the same wallpaper a second time no longer jumps back to the first crop after the desktop finishes zooming.
@@ -23,6 +27,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 - the nautilus file preview (sushi, opened with space) opens in the scrolling layout like any other window, instead of floating.
 - with more than one user, the login screen shows everyone in a row at the bottom, with the selected user a bit bigger. `←` and `→` pick a user and the wallpaper crossfades to theirs, and any other key or a click opens the password field while the other users stay at the bottom. `h` and `l` no longer switch users, so they type into the field like any other letter.
 - the shell's colors now fade to the new palette when you change the wallpaper or switch between light and dark, instead of jumping. kitty and neovim fade along with it, and so does everything inside kitty that uses the terminal's colors (fish, starship, lazygit).
+- values in panels, like battery power or cpu usage, now fade in when they change instead of jumping, and their color fades too.
 - in the crop editor, the frame glides when you move or zoom it with the keyboard, and the warning about a small crop slides in instead of popping up, and now says the wallpaper will look blurry instead of soft.
 
 ## [1.4.0] - 2026-12-10

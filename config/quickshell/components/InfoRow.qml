@@ -10,8 +10,25 @@ Item {
   property string value: ""
   property color valueColor: Theme.text
   property real valueOpacity: 1
+  property real valueFade: 1
 
   implicitHeight: 38
+
+  Behavior on valueColor {
+    ColorAnimation {
+      duration: Theme.animColor
+    }
+  }
+
+  NumberAnimation {
+    id: fade
+    target: root
+    property: "valueFade"
+    from: 0
+    to: 1
+    duration: Theme.animMove
+    easing.type: Theme.easeOut
+  }
 
   Icon {
     id: iconText
@@ -41,7 +58,8 @@ Item {
     maxWidth: root.width * 0.6
     text: root.value
     color: root.valueColor
-    opacity: root.valueOpacity
+    opacity: root.valueOpacity * root.valueFade
     pixelSize: Theme.menuSubtitleSize + 1
+    onTextChanged: fade.restart()
   }
 }

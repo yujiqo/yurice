@@ -56,6 +56,12 @@ Singleton {
       panels: ["resources"]
     },
     {
+      id: "layout",
+      icon: "keyboard",
+      label: "Keyboard layout",
+      panels: ["layout"]
+    },
+    {
       id: "connectivity",
       icon: "wifi",
       label: "Wi-Fi and Bluetooth",
@@ -99,6 +105,8 @@ Singleton {
       return Battery.available;
     if (id === "tray")
       return Tray.available;
+    if (id === "layout")
+      return Niri.layoutNames.length > 1;
     return true;
   }
 

@@ -44,7 +44,7 @@ The listening part is a `Process` running `niri msg --json event-stream`, with a
   }
 ```
 
-[`services/Niri.qml:171-183`](../../config/quickshell/services/Niri.qml#L171-L183)
+[`services/Niri.qml:179-191`](../../config/quickshell/services/Niri.qml#L179-L191)
 
 `StdioCollector` (chapter 7) waits for a process to finish. `SplitParser` is for processes that don't: it hands you each line as it arrives.
 
@@ -97,7 +97,7 @@ Small updates like `WindowClosed` or `WorkspaceActiveWindowChanged` describe one
     }
 ```
 
-[`services/Niri.qml:88-169`](../../config/quickshell/services/Niri.qml#L88-L169)
+[`services/Niri.qml:96-177`](../../config/quickshell/services/Niri.qml#L96-L177)
 
 ### Why always a copy?
 
@@ -153,7 +153,7 @@ Raw state is rarely what a module wants. So the service answers the questions mo
   }
 ```
 
-[`services/Niri.qml:11-43`](../../config/quickshell/services/Niri.qml#L11-L43)
+[`services/Niri.qml:11-51`](../../config/quickshell/services/Niri.qml#L11-L51)
 
 `activeOutput` is "the monitor you're on". It's how panels opened by keyboard appear on the right screen (chapter 9). Before the first event arrives it falls back to the first screen, so it's never empty.
 
@@ -174,7 +174,7 @@ Clicking a workspace dot should switch to it. You could run `niri msg action foc
   }
 ```
 
-[`services/Niri.qml:77-82`](../../config/quickshell/services/Niri.qml#L77-L82)
+[`services/Niri.qml:85-90`](../../config/quickshell/services/Niri.qml#L85-L90)
 
 and writes actions as JSON lines:
 
@@ -258,6 +258,22 @@ and the keyboard service turns that signal into a toast:
 [`services/Keyboard.qml:15-21`](../../config/quickshell/services/Keyboard.qml#L15-L21)
 
 Why a signal and not `onLayoutIndexChanged`? The first `KeyboardLayoutsChanged` at startup also sets `layoutIndex`, and you don't want a "Layout EN" toast every time the shell starts. The signal fires only on a real switch.
+
+Switching goes the other way through a helper like the workspace ones. `target` is `"Next"`, `"Prev"` or `{Index: n}`, the same choices `niri msg action switch-layout` takes:
+
+```qml
+  function switchLayout(target) {
+    action({
+      SwitchLayout: {
+        layout: target
+      }
+    });
+  }
+```
+
+[`services/Niri.qml:33-39`](../../config/quickshell/services/Niri.qml#L33-L39)
+
+The keyboard layout island (chapter 13) calls it, and the new layout comes back as a `KeyboardLayoutSwitched` event like any other switch, so the toast shows for it too.
 
 ## One-off requests
 

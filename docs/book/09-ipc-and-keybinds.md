@@ -52,7 +52,7 @@ Keep the handler thin. Each function just calls the service's own function, so t
 | `lock`       | `lock()`, `isLocked()`                                                          | [`SessionLock.qml`](../../config/quickshell/services/SessionLock.qml) |
 | `screenshot` | `start()`, `cancel()`                                                           | [`Screenshot.qml`](../../config/quickshell/services/Screenshot.qml)   |
 
-The panel names for `panel` are listed in `Panels.names`: `user`, `media`, `wallpapers`, `danbooru`, `theme`, `weeb`, `weather`, `wifi`, `bluetooth`, `volume`, `brightness`, `battery`, `calendar` and `hotkeys`.
+The panel names for `panel` are listed in `Panels.names`: `user`, `media`, `wallpapers`, `danbooru`, `theme`, `weeb`, `weather`, `tray`, `resources`, `layout`, `wifi`, `bluetooth`, `volume`, `brightness`, `battery`, `calendar`, `hotkeys` and `dock`.
 
 IPC is also handy for your own scripts. `qs ipc call wallpaper set ~/Pictures/x.jpg` from a cron job, `qs ipc call theme set light` from a script, or `qs ipc call caffeine set true` before a long download.
 
@@ -81,7 +81,7 @@ Look at the media keys:
   XF86AudioRaiseVolume allow-when-locked=true hotkey-overlay-title="Volume up" { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
 ```
 
-[`config/niri/modules/binds.kdl:35`](../../config/niri/modules/binds.kdl#L35)
+[`config/niri/modules/binds.kdl:41`](../../config/niri/modules/binds.kdl#L41)
 
 The volume key calls PipeWire's `wpctl` directly, not the shell. That's deliberate. It works even if the shell has crashed or is restarting, and `allow-when-locked=true` lets it work on the lock screen. The shell still finds out. PipeWire tells the `Audio` service, and the volume island updates like it would after any other change. One source of truth again: nobody tells the shell "volume went up", it just sees it.
 
@@ -216,6 +216,6 @@ Putting it all together, a new shell shortcut takes two steps:
    Mod+Shift+B repeat=false hotkey-overlay-title="Toggle caffeine" { spawn "qs" "ipc" "call" "caffeine" "toggle"; }
    ```
 
-Save, and it works and shows up in the cheatsheet. Remember to add it to [KEYBINDS](../KEYBINDS.md) too.
+Save, and it works and shows up in the cheatsheet.
 
 That's the end of Part II. The shell can draw, and now it knows what the system is doing and listens to your keys. Part III puts it all together into the bar.

@@ -30,6 +30,14 @@ Singleton {
     ipc.flush();
   }
 
+  function switchLayout(target) {
+    action({
+      SwitchLayout: {
+        layout: target
+      }
+    });
+  }
+
   function outputWorkspaces(output) {
     const target = output || focusedOutput;
     return workspaces.filter(w => w.output === target).sort((a, b) => a.idx - b.idx);

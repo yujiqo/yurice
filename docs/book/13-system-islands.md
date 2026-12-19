@@ -362,6 +362,34 @@ Each icon is `Theme.resources`, and `Resources.colorOf` turns it `Theme.warn` or
 
 Clicking the island opens [`ResourcesPanel.qml`](../../config/quickshell/modules/bar/ResourcesPanel.qml), a stack of `Card`s with an `InfoRow` per metric. CPU, each GPU, RAM and swap get a `Sparkline` (chapter 6) of the last 2 minutes, and disk gets a `Meter`. A sleeping GPU says "Off" and hides its graph. Under the CPU graph is one thin bar per thread, `Resources.cores` in a `Repeater`, each in the same warning colors as the total. Swap only appears when the machine has swap, and fans only when a driver reports them.
 
+## Keyboard layout
+
+[`LayoutIsland.qml`](../../config/quickshell/modules/bar/LayoutIsland.qml) shows the current layout from `Niri` (chapter 8). It's only on the bar when niri reports more than one layout, since there's nothing to show or switch with one. The pill is a `keyboard` segment with the short name (`EN`) always visible, and on hover a `Reveal` adds the full name (`English (US)`). Right-clicking switches to the next layout, the same pattern as the battery island:
+
+```qml
+  onClicked: mouse => mouse.button === Qt.RightButton ? Niri.switchLayout("Next") : request("layout")
+```
+
+[`modules/bar/LayoutIsland.qml:16`](../../config/quickshell/modules/bar/LayoutIsland.qml#L16)
+
+The island doesn't change its own text after a switch. niri switches, sends `KeyboardLayoutSwitched`, and `Niri.layoutIndex` updates the pill, the panel and the toast together.
+
+Clicking the island or pressing `Mod+Shift+Y` opens [`LayoutPanel.qml`](../../config/quickshell/modules/bar/LayoutPanel.qml). It's a `MenuItem` per layout with the short name as its leading item, and the current one is active. Picking a row asks niri for that layout by index:
+
+```qml
+        title: modelData
+        active: index === Niri.layoutIndex
+        onClicked: Niri.switchLayout({
+          Index: index
+        })
+```
+
+[`modules/bar/LayoutPanel.qml:38-42`](../../config/quickshell/modules/bar/LayoutPanel.qml#L38-L42)
+
+Below the list, an `InfoRow` shows whether Caps Lock is on, from the same `CapsLock` service the lock screen uses. niri doesn't report Caps Lock, so the service reads the keyboard LED every 150 ms.
+
+The bind isn't `Mod+Shift+Space`, even though `Mod+Space` is the usual layout switch. With the xkb option `grp:win_space_toggle`, Shift+Win+Space switches the layout too, so the panel would open on the next layout every time.
+
 ## Tray
 
 Apps that keep running without a window, like Steam, Telegram or blueman, publish a StatusNotifierItem over D-Bus. Quickshell's `Quickshell.Services.SystemTray` module registers itself as the watcher that collects them, and [`services/Tray.qml`](../../config/quickshell/services/Tray.qml) turns its model into a plain array:
