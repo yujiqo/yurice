@@ -10,6 +10,10 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 - an animation preset in the settings, under Animations. "Easing" is the old smooth motion and stays the default. "Spring" makes the shell, the login screen and niri bounce a little when things open, move and resize. It's saved as `animationPreset` in `settings.json`.
 - a keyboard layout island on the bar, between system resources and connectivity. it shows the current layout (`EN`), and the full name when you hover it. right-click it to switch to the next layout. click it or press `Mod+Shift+Y` for a list of your layouts to pick from, and whether caps lock is on. the island only shows up when you have more than one layout.
 
+### Changed
+
+- the settings page is in a new order: profile picture, displays, idle, shape, animations, cursor, bar, resources, clock, weather, dock and folders. the location search moved into the Weather section.
+
 ### Fixed
 
 - cropping the same wallpaper a second time no longer jumps back to the first crop after the desktop finishes zooming.

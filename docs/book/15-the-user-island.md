@@ -70,7 +70,7 @@ With those, the idle section is four lines per setting:
   }
 ```
 
-The page has sections for the profile picture, displays, which islands are on the bar, what the resources island shows, idle times, the clock, the weather (units and location), box mode, animations and folders. Shape is a two-way choice too: "Rounded" (the default) or "Box", which makes every corner square (chapter 3). Animations is a two-way choice like the light and dark buttons in the theme panel: "Easing" (the default) or "Spring" (chapter 5). Every row writes through `Settings.set`, and nothing else. Since `Settings` watches its file, editing `settings.json` by hand updates the page live too.
+The page has sections for the profile picture, displays, idle times, box mode (Shape), animations, the cursor, which islands are on the bar, what the resources island shows, the clock, the weather (units and location), the dock and folders, in that order. Screen settings come first because they matter most, then how the shell looks, then the bar and the dock. Shape is a two-way choice too: "Rounded" (the default) or "Box", which makes every corner square (chapter 3). Animations is a two-way choice like the light and dark buttons in the theme panel: "Easing" (the default) or "Spring" (chapter 5). Every row writes through `Settings.set`, and nothing else. Since `Settings` watches its file, editing `settings.json` by hand updates the page live too.
 
 ### Folders
 
@@ -100,9 +100,9 @@ The folder is created if needed, and the setting is only saved if it exists and 
 
 The Dock group lists the pinned apps with buttons to move each one up or down and to remove it, and a search box that adds apps. It works like the location search below, except the results come from `Launcher.apps()` instead of a web API, and picking one appends its desktop entry id to `dockApps`. The rows are a `ListView` over an `IdListModel` (chapter 13), so moving an app is a real `move` on the model, and the `move` and `displaced` transitions slide the two rows past each other instead of redrawing the list. Removing doesn't use a `remove` transition. The list is exactly as tall as its rows, and `ListView` skips transitions for rows outside its area, which a removed last row immediately is. Instead each row is a `Collapse`: the remove button sets `removing`, the row folds shut, and only when it's hidden does it call `Dock.unpin`. Adding works the other way round with the same spring. The model marks new rows as `entering`, which turns on `animateIn`, so a pinned app's row folds open exactly the way an unpinned one folds shut. Chapter 13 covers the dock itself.
 
-### Location
+### Weather location
 
-The Location group sets where you are for both the weather and the clock. The location row is a search box. Typing calls `Weather.search`, which asks open-meteo's geocoding API for up to six places, and picking one stores `{ name, latitude, longitude }` as `weatherLocation`. "Use automatic location" removes it again, and the weather service goes back to ipinfo (chapter 14). The system time zone follows the location too (chapter 14), unless `syncTimeZone` is `false` in `settings.json`.
+The location rows in the Weather group set where you are for both the weather and the clock. The location row is a search box. Typing calls `Weather.search`, which asks open-meteo's geocoding API for up to six places, and picking one stores `{ name, latitude, longitude }` as `weatherLocation`. "Use automatic location" removes it again, and the weather service goes back to ipinfo (chapter 14). The system time zone follows the location too (chapter 14), unless `syncTimeZone` is `false` in `settings.json`.
 
 ## Idle
 
