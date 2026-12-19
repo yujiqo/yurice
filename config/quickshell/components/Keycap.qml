@@ -9,7 +9,7 @@ Rectangle {
 
   implicitWidth: Math.max(implicitHeight, label.implicitWidth + 12)
   implicitHeight: 24
-  radius: 7
+  radius: Theme.corner(7)
   color: Theme.surfaceContainerHighest
 
   Text {

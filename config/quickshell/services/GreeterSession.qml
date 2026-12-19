@@ -48,8 +48,10 @@ Singleton {
   readonly property string timeFormat: Utility.timeFormat(clockSettings.clock24h ?? true, clockSettings.clockSeconds ?? false)
   readonly property var cursorSettings: parseJson(cursorFile.text())
   readonly property string cursorKdl: Utility.cursorKdl(cursorSettings.theme, cursorSettings.size)
+  readonly property bool boxMode: parseJson(shapeFile.text()).boxMode === true
 
   onCursorKdlChanged: Qt.callLater(writeCursor)
+  onBoxModeChanged: Theme.boxy = boxMode
 
   function writeCursor() {
     if (cursorLinker.running) {
@@ -75,6 +77,7 @@ Singleton {
   }
   Component.onCompleted: {
     Theme.paletteFile = `${userDir}/colors.json`;
+    Theme.boxy = boxMode;
     readyTimeout.start();
     writeCursor();
   }
@@ -222,6 +225,13 @@ Singleton {
   FileView {
     id: clockFile
     path: root.userName === "" ? "" : `${root.userDir}/clock.json`
+    blockLoading: true
+    printErrors: false
+  }
+
+  FileView {
+    id: shapeFile
+    path: root.userName === "" ? "" : `${root.userDir}/shape.json`
     blockLoading: true
     printErrors: false
   }

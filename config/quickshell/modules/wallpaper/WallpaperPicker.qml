@@ -30,7 +30,7 @@ PanelWindow {
   readonly property real dpr: targetScreen?.devicePixelRatio ?? 1
   readonly property real gap: Theme.pickerGap / Theme.pickerScale
   readonly property int cols: Math.max(1, Math.ceil(Math.sqrt(items.length)))
-  readonly property real cornerRadius: Theme.pickerRadius * (1 - zoom) / (1 - Theme.pickerScale) / zoom
+  readonly property real cornerRadius: Theme.corner(Theme.pickerRadius * (1 - zoom) / (1 - Theme.pickerScale) / zoom)
 
   screen: targetScreen
   visible: true

@@ -77,7 +77,7 @@ Item {
       y: root.originY + root.inset + (root.track - height) * root.position
       width: root.thickness
       height: root.barHeight
-      radius: width / 2
+      radius: Theme.corner(width / 2)
       color: Theme.textVariant
       opacity: root.strength * root.chainOpacity
       visible: opacity > 0.01

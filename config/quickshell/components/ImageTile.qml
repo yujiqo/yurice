@@ -26,7 +26,7 @@ Item {
     id: frame
     anchors.fill: parent
     anchors.margins: 3
-    radius: Theme.menuItemRadius - 2
+    radius: Theme.corner(Theme.menuItemRadius - 2)
     color: Theme.surfaceContainerHigh
 
     FocusRing {
@@ -68,7 +68,7 @@ Item {
       anchors.margins: 6
       width: resLabel.implicitWidth + 12
       height: 20
-      radius: 10
+      radius: Theme.corner(10)
       color: Qt.alpha(Theme.surface, 0.8)
       opacity: root.showResolution && root.resolution !== "" ? 1 : 0
 
@@ -132,7 +132,7 @@ Item {
 
     width: 24
     height: 24
-    radius: 12
+    radius: Theme.corner(12)
     scale: shown ? 1 : 0
     visible: scale > 0
 

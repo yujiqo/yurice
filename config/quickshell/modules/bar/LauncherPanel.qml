@@ -84,7 +84,7 @@ Column {
 
           implicitWidth: 36
           implicitHeight: 36
-          radius: 11
+          radius: Theme.corner(11)
           color: hasIcon ? Theme.surfaceContainerHighest : Theme.primaryContainer
 
           IconImage {

@@ -104,7 +104,7 @@ Column {
         y: area.cy - area.r - area.border
         width: 2 * (area.r + area.border)
         height: width
-        radius: width / 2
+        radius: Theme.corner(width / 2)
         color: "transparent"
         border.width: area.border
         border.color: Qt.alpha(Theme.scrim, Theme.cropDim)
@@ -116,7 +116,7 @@ Column {
         y: area.cy - area.r
         width: 2 * area.r
         height: width
-        radius: width / 2
+        radius: Theme.corner(width / 2)
         color: "transparent"
         border.width: 2
         border.color: Theme.primary
@@ -160,7 +160,7 @@ Column {
         y: area.cy + offset - height / 2
         width: 18
         height: 18
-        radius: width / 2
+        radius: Theme.corner(width / 2)
         color: Theme.primary
         border.width: 2
         border.color: Theme.surface

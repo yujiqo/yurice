@@ -35,7 +35,7 @@ Item {
 
   Rectangle {
     anchors.fill: parent
-    radius: width / 2
+    radius: Theme.corner(width / 2)
     color: root.fallbackColor
     opacity: root.ready ? 0 : 1
 
@@ -57,7 +57,7 @@ Item {
     id: face
 
     anchors.fill: parent
-    radius: width / 2
+    radius: Theme.corner(width / 2)
     sourceSize: root.sourceSize
     opacity: root.front === face ? 1 : 0
     onStatusChanged: root.settle(face)

@@ -90,7 +90,7 @@ Column {
       anchors.centerIn: parent
       width: Math.max(monthMetrics.width, hintMetrics.width) + 24
       height: 34
-      radius: height / 2
+      radius: Theme.corner(height / 2)
       color: active ? Theme.surfaceContainerHigh : "transparent"
       activeFocusOnTab: !root.showingToday
 
@@ -238,7 +238,7 @@ Column {
           anchors.centerIn: parent
           width: 34
           height: 34
-          radius: width / 2
+          radius: Theme.corner(width / 2)
           color: Theme.primary
           visible: cell.isToday
         }

@@ -171,7 +171,7 @@ Column {
               enabled: !slot.leaving
               width: Theme.dockCell
               height: Theme.dockCell
-              radius: Theme.menuItemRadius
+              radius: Theme.corner(Theme.menuItemRadius)
               color: mouse.containsMouse || activeFocus ? Theme.surfaceContainerHigh : Qt.alpha(Theme.surfaceContainerHigh, 0)
 
               function keyActivate() {
@@ -227,7 +227,7 @@ Column {
                   Rectangle {
                     width: slot.app?.focused ? Theme.dockDotActive : Theme.dockDot
                     height: Theme.dockDot
-                    radius: height / 2
+                    radius: Theme.corner(height / 2)
                     color: slot.app?.urgent ? Theme.wsUrgent : slot.app?.focused ? Theme.wsActive : Theme.wsOccupied
 
                     Behavior on width {

@@ -66,7 +66,7 @@ Column {
         anchors.verticalCenter: parent.verticalCenter
         width: 3
         height: 14
-        radius: 1.5
+        radius: Theme.corner(1.5)
         color: Theme.text
       }
     }

@@ -106,7 +106,7 @@ Item {
 
         width: (parent.width - 8 * (root.actions.length - 1)) / root.actions.length
         height: parent.height
-        radius: Theme.menuItemRadius
+        radius: Theme.corner(Theme.menuItemRadius)
         color: isArmed ? Theme.error : isSelected ? Theme.primary : Theme.surfaceContainer
         scale: mouse.pressed ? Theme.pressScale : 1
 

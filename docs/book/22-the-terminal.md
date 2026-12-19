@@ -228,6 +228,31 @@ vim.api.nvim_create_autocmd("Signal", {
 
 `transparency.lua` then clears the background of every highlight group that used the normal background color, so kitty's translucent background and blur show through the editor.
 
+### Borders
+
+Floating windows have rounded borders, or square ones in box mode (chapter 3). Every float follows one option, `winborder`: neovim's own hover and diagnostic windows, blink.cmp's menu and mini.files use it when no border is given, and fzf-lua gets a function that returns it, so it's read each time a picker opens. [`lua/options.lua`](../../config/nvim/lua/options.lua) sets it from a file the shell writes, `~/.cache/yurice/nvim-border`, which holds `single` in box mode and `rounded` otherwise:
+
+```lua
+local border_file = vim.fn.expand("~/.cache/yurice/nvim-border")
+
+local function read_border()
+	local ok, lines = pcall(vim.fn.readfile, border_file)
+	vim.o.winborder = ok and lines[1] == "single" and "single" or "rounded"
+end
+
+read_border()
+
+vim.api.nvim_create_autocmd("Signal", {
+	pattern = "SIGUSR1",
+	desc = "follow box mode from the shell",
+	callback = read_border,
+})
+```
+
+[`config/nvim/lua/options.lua:79-92`](../../config/nvim/lua/options.lua#L79-L92)
+
+When box mode changes, the shell sends the same `SIGUSR1` as matugen, so running editors switch right away. markdown-plus is the exception: it copies `winborder` once at startup, so its table cell editor only changes after a restart.
+
 ### Language servers
 
 [`lua/lsp.lua`](../../config/nvim/lua/lsp.lua) enables servers with neovim's built-in `vim.lsp.enable`, using configs from nvim-lspconfig: Lua, Rust, Nix, Python, Svelte, QML (`qmlls`, which reads the `.qmlls.ini` quickshell generates), Markdown and SQL. mason.nvim can install them on systems that don't package them.

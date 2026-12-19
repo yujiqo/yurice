@@ -421,7 +421,7 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: nameLabel.implicitWidth + 32
                 height: Theme.lockNameHeight
-                radius: height / 2
+                radius: Theme.corner(height / 2)
                 color: Theme.surface
 
                 Label {
@@ -506,7 +506,7 @@ Item {
           visible: root.busy || root.error !== ""
           width: root.busy ? height : errorLabel.implicitWidth + 28
           height: parent.height
-          radius: height / 2
+          radius: Theme.corner(height / 2)
           color: Theme.surface
 
           Spinner {
@@ -533,7 +533,7 @@ Item {
       visible: root.batteryAvailable
       width: batteryRow.implicitWidth + 28
       height: Theme.lockPillHeight
-      radius: height / 2
+      radius: Theme.corner(height / 2)
       color: Theme.surface
 
       Row {
@@ -583,7 +583,7 @@ Item {
           anchors.verticalCenter: parent.verticalCenter
           width: buttonRow.implicitWidth + 24
           height: Theme.lockPillHeight
-          radius: height / 2
+          radius: Theme.corner(height / 2)
           color: isArmed ? Theme.error : buttonMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surface
           scale: buttonMouse.pressed ? Theme.pressScale : 1
 

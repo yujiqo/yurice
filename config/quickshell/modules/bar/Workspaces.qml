@@ -227,7 +227,7 @@ Island {
 
         width: active ? Theme.wsDotActive : Theme.wsDot
         height: Theme.wsDot
-        radius: height / 2
+        radius: Theme.corner(height / 2)
         color: urgent ? Theme.wsUrgent : active ? Theme.wsActive : occupied ? Theme.wsOccupied : Theme.wsEmpty
 
         Behavior on width {

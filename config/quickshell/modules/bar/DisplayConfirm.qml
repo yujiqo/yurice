@@ -31,7 +31,7 @@ PanelWindow {
     anchors.centerIn: parent
     width: 380
     height: content.implicitHeight + 36
-    radius: Theme.panelRadius
+    radius: Theme.corner(Theme.panelRadius)
     color: Theme.surface
     border.width: 1
     border.color: Theme.divider
@@ -93,14 +93,14 @@ PanelWindow {
         Rectangle {
           width: parent.width
           height: parent.height
-          radius: height / 2
+          radius: Theme.corner(height / 2)
           color: Theme.surfaceContainerHighest
         }
 
         Rectangle {
           width: parent.width * Math.max(0, Displays.countdown) / Displays.confirmSeconds
           height: parent.height
-          radius: height / 2
+          radius: Theme.corner(height / 2)
           color: Theme.primary
 
           Behavior on width {

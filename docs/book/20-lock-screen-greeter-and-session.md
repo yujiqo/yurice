@@ -282,7 +282,7 @@ On NixOS the module does the same setup with Nix (chapter 23), and `greeter.niri
 
 Real users have ids from 1000 up and a real login shell. System accounts are skipped. The last user who logged in is remembered in `/var/lib/yurice/greeter/last-user` and selected first. `profiles` turns each name into the name and avatar path the row shows. `←`/`→` change `selected` right away. The lock surface keeps two wallpaper layers, and when the selected user changes, it loads that user's wallpaper into the hidden layer and crossfades to it over `Theme.animWallpaper` once it's loaded, like the desktop wallpaper in chapter 17. A user who has never logged in has no wallpaper yet, so the crossfade goes to the plain background.
 
-Each user's look comes from the files their own session published (chapter 17): `/var/lib/yurice/users/<name>/wallpaper.jpg`, `avatar.jpg`, `colors.json`, `clock.json` and `cursor.json`. The greeter points `Theme.paletteFile` at that `colors.json`, so the login screen is in your colors, and switching users switches the whole palette. `clock.json` holds your `clock24h` and `clockSeconds` settings, because the greeter runs as its own user and can't read your `settings.json`. Without it, the clock is 24 hour.
+Each user's look comes from the files their own session published (chapter 17): `/var/lib/yurice/users/<name>/wallpaper.jpg`, `avatar.jpg`, `colors.json`, `clock.json`, `cursor.json` and `shape.json`. The greeter points `Theme.paletteFile` at that `colors.json`, so the login screen is in your colors, and switching users switches the whole palette. `clock.json` holds your `clock24h` and `clockSeconds` settings, because the greeter runs as its own user and can't read your `settings.json`. Without it, the clock is 24 hour. `shape.json` holds your `boxMode` setting, and the greeter sets `Theme.boxy` from it, so the login screen is square when your desktop is.
 
 `cursor.json` holds your cursor theme and size. The greeter turns it into a `cursor {}` block with `Utility.cursorKdl` and writes it to `/var/lib/yurice/greeter/cursor.kdl`, which the greeter user owns and the greeter's niri config includes. niri reloads included files when they change, so the pointer switches along with the user. A user without `cursor.json` gets BreezeX-RosePine-Linux at 24 pixels.
 
@@ -307,7 +307,7 @@ quickshell's `Greetd` type speaks greetd's protocol. Logging in is a short conve
     }
 ```
 
-[`services/GreeterSession.qml:185-191`](../../config/quickshell/services/GreeterSession.qml#L185-L191)
+[`services/GreeterSession.qml:188-194`](../../config/quickshell/services/GreeterSession.qml#L188-L194)
 
 The greeter remembers the user, plays the reveal backwards, and when the animation finishes, calls `Greetd.launch` with the session command. That's [`scripts/start-session.sh`](../../config/quickshell/scripts/start-session.sh) running `niri-session`, or whatever `$YURICE_SESSION` says. The script clears the console first, so you don't see a flash of text between the greeter and your desktop. Your session then starts with the intro from chapter 17.
 

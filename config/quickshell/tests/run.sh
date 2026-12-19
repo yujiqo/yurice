@@ -37,7 +37,7 @@ for dir in components services theme modules shaders scripts tests; do
   ln -s "$root/$dir" "$work/config/$dir"
 done
 
-for cmd in bluetoothctl brightnessctl busctl cliphist curl dconf identify magick matugen niri qalc \
+for cmd in bluetoothctl brightnessctl busctl cliphist curl dconf identify magick matugen niri pkill qalc \
   realesrgan-ncnn-vulkan systemctl systemd-inhibit timedatectl wl-copy wl-paste wtype notify-send loginctl nmcli rfkill xdg-open; do
   printf '#!/bin/sh\nexit 1\n' > "$work/bin/$cmd"
   chmod +x "$work/bin/$cmd"

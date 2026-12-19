@@ -264,7 +264,7 @@ Column {
   Rectangle {
     width: parent.width
     height: 72
-    radius: Theme.menuItemRadius
+    radius: Theme.corner(Theme.menuItemRadius)
     color: Theme.surfaceContainer
     visible: Danbooru.down && !root.searching
 

@@ -21,6 +21,9 @@ Singleton {
     theme: Cursor.theme,
     size: Cursor.size
   })
+  readonly property string shapeJson: JSON.stringify({
+    boxMode: Settings.boxMode
+  })
   readonly property string cursorSource: Cursor.greeterSource
   property bool pending: false
 
@@ -39,7 +42,7 @@ Singleton {
       return;
     }
     const size = Wallpapers.screenSize;
-    publisher.command = ["sh", Paths.scripts + "/publish-wallpaper.sh", Wallpapers.current, avatar, Theme.paletteFile, `${size.width}x${size.height}`, cacheFile, publishDir, clockJson, cursorJson, cursorSource, WallpaperCrops.magickCrop(WallpaperCrops.cropOf(Wallpapers.current))];
+    publisher.command = ["sh", Paths.scripts + "/publish-wallpaper.sh", Wallpapers.current, avatar, Theme.paletteFile, `${size.width}x${size.height}`, cacheFile, publishDir, clockJson, cursorJson, cursorSource, WallpaperCrops.magickCrop(WallpaperCrops.cropOf(Wallpapers.current)), shapeJson];
     publisher.running = true;
   }
 
@@ -77,6 +80,7 @@ Singleton {
   onClockJsonChanged: schedule()
   onCursorJsonChanged: schedule()
   onCursorSourceChanged: schedule()
+  onShapeJsonChanged: schedule()
 
   Timer {
     id: debounce

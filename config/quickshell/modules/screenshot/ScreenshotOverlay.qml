@@ -190,7 +190,7 @@ PanelWindow {
             y: parent.height * modelData[1] - height / 2
             width: 10
             height: 10
-            radius: 5
+            radius: Theme.corner(5)
             color: Theme.primary
             border.width: 2
             border.color: Theme.surface
@@ -205,7 +205,7 @@ PanelWindow {
         y: below ? Screenshot.selY + Screenshot.selH + 10 : Math.max(4, Screenshot.selY - height - 10)
         width: sizeText.implicitWidth + 16
         height: 24
-        radius: 12
+        radius: Theme.corner(12)
         color: Theme.surface
 
         Text {

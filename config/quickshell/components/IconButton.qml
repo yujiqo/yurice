@@ -13,7 +13,7 @@ Rectangle {
   activeFocusOnTab: true
   implicitWidth: 32
   implicitHeight: 32
-  radius: width / 2
+  radius: Theme.corner(width / 2)
   readonly property color hoverColor: onAccent ? Theme.hoverOnPrimary : Theme.surfaceContainerHighest
 
   color: mouse.containsMouse ? hoverColor : Qt.alpha(hoverColor, 0)

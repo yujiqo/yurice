@@ -91,12 +91,12 @@ Column {
         Rectangle {
           width: 84
           height: 56
-          radius: 10
+          radius: Theme.corner(10)
           color: Theme.surfaceContainerHighest
 
           RoundedImage {
             anchors.fill: parent
-            radius: 10
+            radius: Theme.corner(10)
             source: {
               const path = Launcher.thumbs[clipRow.modelData.id] ?? Launcher.thumb(clipRow.modelData);
               return path ? Paths.fileUrl(path) : "";

@@ -24,14 +24,14 @@ Item {
 
   Rectangle {
     anchors.fill: parent
-    radius: height / 2
+    radius: Theme.corner(height / 2)
     color: Theme.surfaceContainer
   }
 
   Rectangle {
     y: 4
     height: parent.height - 8
-    radius: height / 2
+    radius: Theme.corner(height / 2)
     color: Theme.primary
     visible: root.currentItem !== null
     x: root.currentItem ? row.x + root.currentItem.x : 4

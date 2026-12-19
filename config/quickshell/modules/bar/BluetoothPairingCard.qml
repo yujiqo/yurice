@@ -84,7 +84,7 @@ Rectangle {
 
   width: parent ? parent.width : implicitWidth
   implicitHeight: content.implicitHeight + 28
-  radius: Theme.menuItemRadius
+  radius: Theme.corner(Theme.menuItemRadius)
   color: Theme.surfaceContainerHigh
 
   Keys.onEscapePressed: cancel()

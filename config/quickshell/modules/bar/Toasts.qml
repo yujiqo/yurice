@@ -108,7 +108,7 @@ ListView {
       id: card
       width: parent.width
       height: Math.max(row.implicitHeight, 40) + 24
-      radius: Theme.panelRadius
+      radius: Theme.corner(Theme.panelRadius)
       color: hover.hovered ? Theme.surfaceHover : Theme.surface
       border.width: toast.critical ? 1 : 0
       border.color: Theme.error
@@ -150,7 +150,7 @@ ListView {
 
           Rectangle {
             anchors.fill: parent
-            radius: width / 2
+            radius: Theme.corner(width / 2)
             color: Theme.secondaryContainer
             visible: toast.picture === ""
 
@@ -164,7 +164,7 @@ ListView {
           RoundedImage {
             anchors.fill: parent
             visible: toast.picture !== ""
-            radius: toast.image !== "" ? 10 : 0
+            radius: Theme.corner(toast.image !== "" ? 10 : 0)
             source: toast.picture
             sourceSize: Qt.size(80, 80)
           }

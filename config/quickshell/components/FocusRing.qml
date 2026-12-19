@@ -10,7 +10,7 @@ Rectangle {
   opacity: target.activeFocus ? 1 : 0
   visible: opacity > 0
   color: "transparent"
-  radius: parent.radius ?? height / 2
+  radius: Theme.corner(parent.radius ?? height / 2)
   border.width: 2
   border.color: Theme.text
 

@@ -12,6 +12,7 @@ include optional=true "~/.cache/yurice/niri-cursor.kdl"
 include "modules/layout.kdl"
 include optional=true "~/.cache/yurice/niri-colors.kdl"
 include "modules/rules.kdl"
+include optional=true "~/.cache/yurice/niri-corners.kdl"
 include "modules/startup.kdl"
 include "modules/misc.kdl"
 include optional=true "~/.cache/yurice/niri-animations.kdl"
@@ -26,8 +27,9 @@ Each module is one topic, which keeps the files short and lets the cheatsheet pa
 
 - `niri-cursor.kdl` comes right after `input.kdl`, so the cursor you pick in the settings replaces the default there.
 - `niri-colors.kdl` comes right after `layout.kdl`, so the wallpaper's colors replace the placeholder colors there.
+- `niri-corners.kdl` comes right after `rules.kdl`. The shell writes it from the box mode setting: an empty window rule normally, and a window rule with `geometry-corner-radius 0` in box mode, which replaces the 10 pixels from `rules.kdl` for every window.
 - `niri-animations.kdl` comes right after `misc.kdl`. The shell writes it from the animation preset: an empty `animations` block for "Easing", and spring blocks for "Spring" that replace niri's defaults for workspace switching, window opening, view movement, window movement, resizing and the overview. niri merges `slowdown` from `misc.kdl` with it, but each animation block in the later file replaces the earlier one whole.
-- `optional=true` means a missing file isn't an error. The colors don't exist until matugen first runs, the cursor and animations files until the shell first starts, and the two custom files only exist if you or the display editor made them.
+- `optional=true` means a missing file isn't an error. The colors don't exist until matugen first runs, the cursor, corners and animations files until the shell first starts, and the two custom files only exist if you or the display editor made them.
 - The custom files come last, so anything in them overrides anything yurice sets.
 
 niri watches its config and all included files, and reloads on any change. That's why saving `binds.kdl` updates both niri and the cheatsheet at once, and why matugen's post hook can just run `niri msg action load-config-file`.
@@ -139,7 +141,7 @@ window-rule {
 
 The layer rule matches the wallpaper window by the namespace chapter 17 gave it, `yurice-wallpaper`, and puts it in niri's backdrop. The backdrop is what niri shows behind the workspaces in the overview, so the wallpaper stays visible there instead of a plain color. This is why every quickshell window in yurice sets a `WlrLayershell.namespace`: it's how niri rules can tell them apart.
 
-The window rule rounds every window's corners to 10 pixels and clips the content to that shape, so windows match the shell's rounded islands.
+The window rule rounds every window's corners to 10 pixels and clips the content to that shape, so windows match the shell's rounded islands. In box mode `niri-corners.kdl` sets the radius back to 0, so windows are square like the rest of the shell.
 
 The rest are app fixes: OBS opens maximized, and Steam's main window doesn't open fullscreen, while its news and notification popups float, with toasts in the bottom right corner and without stealing focus. The Nautilus file preview (sushi, app id `org.gnome.NautilusPreviewer`) opens in the scrolling layout like any other window. niri floats windows that have a parent window, and Nautilus sets itself as the preview's parent, so the rule turns that off with `open-floating false`.
 

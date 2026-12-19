@@ -78,7 +78,7 @@ Column {
           visible: cell.fileIsDir
           activeFocusOnTab: true
           onClicked: AvatarEditor.navigate(cell.filePath)
-          radius: Theme.menuItemRadius - 2
+          radius: Theme.corner(Theme.menuItemRadius - 2)
           color: folderMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
           scale: folderMouse.pressed ? Theme.pressScale : 1
 

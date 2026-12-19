@@ -287,7 +287,7 @@ PanelWindow {
               y: 6 + frameItem.index * (height + 4)
               width: label.implicitWidth + 12
               height: label.implicitHeight + 6
-              radius: height / 2
+              radius: Theme.corner(height / 2)
               color: Theme.surfaceContainerHigh
 
               Text {

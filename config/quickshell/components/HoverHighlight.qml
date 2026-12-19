@@ -6,7 +6,7 @@ Rectangle {
   property bool active: false
 
   height: Theme.pillHeight - 6
-  radius: height / 2
+  radius: Theme.corner(height / 2)
   color: Theme.surfaceContainerHigh
   opacity: active ? 1 : 0
   scale: active ? 1 : 0.9

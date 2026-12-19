@@ -29,8 +29,8 @@ Item {
         readonly property bool active: root.current === modelData.value
         readonly property bool first: index === 0
         readonly property bool last: index === root.options.length - 1
-        readonly property real outer: height / 2
-        property real inner: active ? height / 2 : 8
+        readonly property real outer: Theme.corner(height / 2)
+        property real inner: Theme.corner(active ? height / 2 : 8)
 
         function keyActivate() {
           root.selected(modelData.value);
@@ -39,7 +39,7 @@ Item {
         activeFocusOnTab: true
 
         FocusRing {
-          radius: 8
+          radius: Theme.corner(8)
         }
 
         width: active ? root.selectedWidth : root.compactWidth

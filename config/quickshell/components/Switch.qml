@@ -18,7 +18,7 @@ Item {
 
   Rectangle {
     anchors.fill: parent
-    radius: height / 2
+    radius: Theme.corner(height / 2)
     color: root.checked ? Theme.primary : Theme.surfaceContainerHighest
     border.width: root.checked ? 0 : 2
     border.color: Theme.outline
@@ -36,7 +36,7 @@ Item {
     x: center - size / 2
     width: size
     height: size
-    radius: size / 2
+    radius: Theme.corner(size / 2)
     color: root.checked ? Theme.textOnPrimary : Theme.outline
     Behavior on center {
       NumberAnimation {

@@ -12,7 +12,7 @@ Rectangle {
   width: parent.width
   implicitHeight: column.implicitHeight + padding * 2
   height: implicitHeight
-  radius: Theme.menuItemRadius
+  radius: Theme.corner(Theme.menuItemRadius)
   color: Theme.surfaceContainer
 
   Column {

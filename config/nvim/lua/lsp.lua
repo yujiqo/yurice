@@ -19,7 +19,6 @@ vim.diagnostic.config({
 	update_in_insert = false,
 	severity_sort = true,
 	float = {
-		border = "rounded",
 		source = true,
 		header = "",
 		prefix = "",
@@ -27,15 +26,6 @@ vim.diagnostic.config({
 		style = "minimal",
 	},
 })
-
-do
-	local orig = vim.lsp.util.open_floating_preview
-	function vim.lsp.util.open_floating_preview(contents, syntax, opts, ...)
-		opts = opts or {}
-		opts.border = opts.border or "rounded"
-		return orig(contents, syntax, opts, ...)
-	end
-end
 
 require("mason").setup()
 

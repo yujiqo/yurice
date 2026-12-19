@@ -16,7 +16,7 @@ Rectangle {
   activeFocusOnTab: available
   implicitWidth: row.implicitWidth + 24
   implicitHeight: 32
-  radius: height / 2
+  radius: Theme.corner(height / 2)
   opacity: available ? 1 : 0.45
   color: flat ? "transparent" : selected ? Theme.primary : mouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
   border.width: flat || selected ? 0 : 1

@@ -192,7 +192,7 @@ Column {
 
           Rectangle {
             anchors.fill: parent
-            radius: height / 2
+            radius: Theme.corner(height / 2)
             color: Theme.surfaceContainerHighest
           }
 
@@ -200,7 +200,7 @@ Column {
             x: track.width * (day.modelData.min - root.weekMin) / day.span
             width: Math.max(height, track.width * (day.modelData.max - day.modelData.min) / day.span)
             height: parent.height
-            radius: height / 2
+            radius: Theme.corner(height / 2)
             gradient: Gradient {
               orientation: Gradient.Horizontal
               GradientStop {

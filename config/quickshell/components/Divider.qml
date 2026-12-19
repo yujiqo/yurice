@@ -21,7 +21,7 @@ Item {
     anchors.centerIn: parent
     width: 1
     height: 14 * root.progress
-    radius: 0.5
+    radius: Theme.corner(0.5)
     color: Theme.divider
     opacity: root.progress
   }

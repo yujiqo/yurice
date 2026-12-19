@@ -17,6 +17,7 @@ ShellRoot {
     TimeZone.refresh();
     Cursor.apply();
     Motion.apply();
+    BoxMode.apply();
   }
 
   Connections {

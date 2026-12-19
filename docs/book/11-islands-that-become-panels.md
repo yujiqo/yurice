@@ -110,7 +110,7 @@ Now the part you see. One spring goes from 0 (pill) to 1 (panel), and the island
 ```qml
   implicitWidth: compactWidth + (openWidth - compactWidth) * openSpring.value
   implicitHeight: Theme.pillHeight + panelHeight.value * openSpring.value
-  radius: Theme.pillHeight / 2 + (Theme.panelRadius - Theme.pillHeight / 2) * progress
+  radius: Theme.corner(Theme.pillHeight / 2 + (Theme.panelRadius - Theme.pillHeight / 2) * progress)
   color: Theme.surface
   clip: true
 ```

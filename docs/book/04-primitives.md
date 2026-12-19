@@ -88,7 +88,7 @@ Rectangle {
   property bool active: false
 
   height: Theme.pillHeight - 6
-  radius: height / 2
+  radius: Theme.corner(height / 2)
   color: Theme.surfaceContainerHigh
   opacity: active ? 1 : 0
   scale: active ? 1 : 0.9
@@ -124,7 +124,7 @@ Rectangle {
   opacity: target.activeFocus ? 1 : 0
   visible: opacity > 0
   color: "transparent"
-  radius: parent.radius ?? height / 2
+  radius: Theme.corner(parent.radius ?? height / 2)
   border.width: 2
   border.color: Theme.text
   ...
@@ -133,7 +133,7 @@ Rectangle {
 
 [`components/FocusRing.qml`](../../config/quickshell/components/FocusRing.qml)
 
-`radius: parent.radius ?? height / 2` copies the parent's corner radius, so the same ring fits buttons, cards and pills. Using it is one line, `FocusRing {}`, and every interactive component in the next chapters has one. That's a big part of how "everything works by keyboard" stays true as the shell grows.
+`parent.radius ?? height / 2` copies the parent's corner radius, so the same ring fits buttons, cards and pills. Using it is one line, `FocusRing {}`, and every interactive component in the next chapters has one. That's a big part of how "everything works by keyboard" stays true as the shell grows.
 
 Mouse users never see it, and that's down to when things get focus, not the ring itself. Chapter 12 covers that.
 
@@ -215,7 +215,7 @@ Qt can't load `.frag` source directly. It needs a compiled `.qsb` file, which [`
 
 ## Disc: putting it together
 
-[`components/Disc.qml`](../../config/quickshell/components/Disc.qml), the spinning vinyl record in the media panel, uses nearly every primitive at once. Circles are `Rectangle`s with `radius: width / 2`, a `Repeater` draws seven faint groove rings, an `Icon` (`music_note`) stands in while there's no album art, two `RoundedImage`s show the cover cropped to a circle, and a `Shape` with a `ConicalGradient` makes the light glinting off the vinyl.
+[`components/Disc.qml`](../../config/quickshell/components/Disc.qml), the spinning vinyl record in the media panel, uses nearly every primitive at once. Circles are `Rectangle`s with `radius: width / 2`, a `Repeater` draws seven faint groove rings, an `Icon` (`music_note`) stands in while there's no album art, two `RoundedImage`s show the cover cropped to a circle, and a `Shape` with a `ConicalGradient` makes the light glinting off the vinyl. In box mode all of those radii are 0, so the record is a spinning square.
 
 The one new idea is the two covers. When the track changes, the new art loads into the hidden cover. Only once it's ready does the disc swap which one is shown:
 

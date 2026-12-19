@@ -17,7 +17,7 @@ Rectangle {
   width: parent.width
   implicitHeight: column.implicitHeight + padding * 2
   height: implicitHeight
-  radius: Theme.menuItemRadius
+  radius: Theme.corner(Theme.menuItemRadius)
   color: Theme.surfaceContainer
 
   Column {
@@ -163,7 +163,7 @@ Animating `center` instead of `x` is the subtle part. When the knob grows and mo
 
 [`components/Slider.qml`](../../config/quickshell/components/Slider.qml) handles volume and brightness. Chapter 5 covered its spring.
 
-The track is split by the handle, with a small gap on each side. The filled part is the accent color and the rest is `surfaceContainerHighest`. The corners next to the handle are less rounded (`topRightRadius: 3`), which reads as the bar continuing behind the handle.
+The track is split by the handle, with a small gap on each side. The filled part is the accent color and the rest is `surfaceContainerHighest`. The corners next to the handle are less rounded (`topRightRadius: Theme.corner(3)`), which reads as the bar continuing behind the handle.
 
 The slider never sets its own value. It emits `moved(value)` and the owner decides what to do. The volume panel passes it to the audio service, the service changes the real volume, and the new volume flows back into `value` through a binding. With one source of truth, the slider can't drift away from the actual system volume.
 

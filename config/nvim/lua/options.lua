@@ -29,7 +29,6 @@ vim.opt.laststatus = 2
 vim.opt.pumheight = 10
 vim.opt.pumblend = 10
 vim.opt.winblend = 0
-vim.opt.winborder = "rounded"
 vim.opt.conceallevel = 2
 vim.opt.concealcursor = ""
 vim.opt.synmaxcol = 300
@@ -76,3 +75,18 @@ vim.opt.spelloptions = { "camel" }
 vim.opt.spellcapcheck = ""
 vim.opt.spellsuggest = { "best", 9 }
 vim.opt.spellfile = vim.fn.stdpath("data") .. "/site/spell/en.utf-8.add"
+
+local border_file = vim.fn.expand("~/.cache/yurice/nvim-border")
+
+local function read_border()
+	local ok, lines = pcall(vim.fn.readfile, border_file)
+	vim.o.winborder = ok and lines[1] == "single" and "single" or "rounded"
+end
+
+read_border()
+
+vim.api.nvim_create_autocmd("Signal", {
+	pattern = "SIGUSR1",
+	desc = "follow box mode from the shell",
+	callback = read_border,
+})

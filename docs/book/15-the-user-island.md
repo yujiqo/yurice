@@ -70,7 +70,7 @@ With those, the idle section is four lines per setting:
   }
 ```
 
-The page has sections for the profile picture, displays, which islands are on the bar, what the resources island shows, idle times, the clock, the weather (units and location), animations and folders. Animations is a two-way choice like the light and dark buttons in the theme panel: "Easing" (the default) or "Spring" (chapter 5). Every row writes through `Settings.set`, and nothing else. Since `Settings` watches its file, editing `settings.json` by hand updates the page live too.
+The page has sections for the profile picture, displays, which islands are on the bar, what the resources island shows, idle times, the clock, the weather (units and location), box mode, animations and folders. Shape is a two-way choice too: "Rounded" (the default) or "Box", which makes every corner square (chapter 3). Animations is a two-way choice like the light and dark buttons in the theme panel: "Easing" (the default) or "Spring" (chapter 5). Every row writes through `Settings.set`, and nothing else. Since `Settings` watches its file, editing `settings.json` by hand updates the page live too.
 
 ### Folders
 

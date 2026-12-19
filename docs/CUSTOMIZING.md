@@ -111,6 +111,7 @@ This is the one file the shell writes to. You normally change it through the use
 | `weatherFahrenheit`   | `false`                     | °F instead of °C                                       |
 | `syncTimeZone`        | `true`                      | Set the system time zone from the location             |
 | `animationPreset`     | `"easing"`                  | `"spring"` makes the shell and niri animations bouncy  |
+| `boxMode`             | `false`                     | `true` makes every corner square, in niri and nvim too |
 | `cursorTheme`         | `BreezeX-RosePine-Linux`    | Cursor theme, by its folder name in an `icons` folder  |
 | `cursorSize`          | `24`                        | Cursor size in pixels, nearest size the theme has      |
 | `outputs`             | none                        | Monitor layout from the display settings               |

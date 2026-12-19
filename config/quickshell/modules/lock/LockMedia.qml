@@ -34,7 +34,7 @@ Item {
     opacity: appear.progress
     width: content.implicitWidth + Theme.lockPillHeight / 2
     height: Theme.lockPillHeight
-    radius: height / 2
+    radius: Theme.corner(height / 2)
     color: Theme.surface
     clip: true
 

@@ -33,7 +33,7 @@ Rectangle {
   readonly property var view: frozen ?? fit(bounds)
 
   implicitHeight: 190
-  radius: Theme.menuItemRadius
+  radius: Theme.corner(Theme.menuItemRadius)
   color: Theme.surfaceContainer
 
   function fit(b) {
@@ -77,7 +77,7 @@ Rectangle {
       z: drag.pressed ? 2 : selected ? 1 : 0
       width: Math.max(8, rect.width * root.view.scale - 3)
       height: Math.max(8, rect.height * root.view.scale - 3)
-      radius: 8
+      radius: Theme.corner(8)
       color: selected ? Theme.primaryContainer : drag.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
       border.width: selected ? 2 : 1
       border.color: selected ? Theme.primary : Theme.divider

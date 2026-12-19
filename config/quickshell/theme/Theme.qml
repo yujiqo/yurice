@@ -10,6 +10,11 @@ Singleton {
   property string paletteFile: Quickshell.env("HOME") + "/.cache/yurice/colors.json"
   property string animationPreset: "easing"
   readonly property bool bouncy: animationPreset === "spring"
+  property bool boxy: false
+
+  function corner(radius) {
+    return boxy ? 0 : radius;
+  }
 
   function reloadPalette() {
     paletteView.reload();

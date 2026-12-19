@@ -1,4 +1,13 @@
-require("fzf-lua").setup()
+local function winborder()
+	return vim.o.winborder
+end
+
+require("fzf-lua").setup({
+	winopts = {
+		border = winborder,
+		preview = { border = winborder },
+	},
+})
 
 vim.keymap.set("n", "<leader>ff", function()
 	require("fzf-lua").files()

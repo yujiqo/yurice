@@ -19,7 +19,7 @@ Rectangle {
 
   activeFocusOnTab: true
   implicitHeight: Theme.menuItemHeight
-  radius: Theme.menuItemRadius
+  radius: Theme.corner(Theme.menuItemRadius)
   color: active ? accent : hover.hovered ? Theme.surfaceContainerHigh : Qt.alpha(Theme.surfaceContainerHigh, 0)
 
   Behavior on color {

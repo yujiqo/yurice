@@ -57,7 +57,7 @@ Column {
 
           width: (cores.width - cores.spacing * (Resources.cores.length - 1)) / Resources.cores.length
           height: cores.height
-          radius: Theme.coreBarGap
+          radius: Theme.corner(Theme.coreBarGap)
           color: Theme.surfaceContainerHighest
 
           Rectangle {

@@ -192,7 +192,7 @@ Column {
     activeFocusOnTab: true
     width: 120
     height: 118
-    radius: Theme.menuItemRadius
+    radius: Theme.corner(Theme.menuItemRadius)
     color: choiceMouse.containsMouse ? Theme.surfaceContainerHigh : Qt.alpha(Theme.surfaceContainerHigh, 0)
     onClicked: AvatarEditor.open(choice.mode)
 
@@ -225,7 +225,7 @@ Column {
         anchors.bottom: parent.bottom
         width: 24
         height: 24
-        radius: width / 2
+        radius: Theme.corner(width / 2)
         color: Theme.primary
         border.width: 2
         border.color: Theme.surfaceContainer
@@ -381,7 +381,7 @@ Column {
           y: 4
           width: 2
           height: parent.height - 8
-          radius: 1
+          radius: Theme.corner(1)
           color: Theme.divider
         }
 
@@ -862,6 +862,33 @@ Column {
       icon: "thermostat"
       label: "Fahrenheit"
       key: "weatherFahrenheit"
+    }
+  }
+
+  Column {
+    width: parent.width
+    spacing: 2
+
+    SectionTitle {
+      title: "Shape"
+    }
+
+    ChoiceGroup {
+      width: parent.width
+      options: [
+        {
+          value: "rounded",
+          icon: "rounded_corner",
+          label: "Rounded"
+        },
+        {
+          value: "box",
+          icon: "crop_square",
+          label: "Box"
+        }
+      ]
+      current: BoxMode.active ? "box" : "rounded"
+      onSelected: value => BoxMode.set(value)
     }
   }
 

@@ -168,7 +168,7 @@ Column {
         anchors.bottom: parent.bottom
         anchors.margins: 8
         height: 4
-        radius: 2
+        radius: Theme.corner(2)
         color: Qt.alpha(Theme.surface, 0.7)
         visible: tile.upscaling
 
@@ -255,7 +255,7 @@ Column {
     activeFocusOnTab: available
     width: engaged ? label.implicitWidth + height + 4 : height
     height: 28
-    radius: height / 2
+    radius: Theme.corner(height / 2)
     clip: true
     color: mouse.containsMouse && available ? Theme.surfaceContainerHighest : Qt.alpha(Theme.surface, 0.8)
 

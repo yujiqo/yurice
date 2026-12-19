@@ -27,7 +27,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: Theme.equalizerBarWidth
         height: Theme.equalizerRest
-        radius: width / 2
+        radius: Theme.corner(width / 2)
         color: root.playing ? Theme.music : Theme.off
 
         Behavior on color {

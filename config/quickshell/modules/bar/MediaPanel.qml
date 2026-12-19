@@ -405,7 +405,7 @@ Column {
     Rectangle {
       width: 52
       height: 52
-      radius: playMouse.pressed ? 16 : 26
+      radius: Theme.corner(playMouse.pressed ? 16 : 26)
       color: Theme.music
       scale: playMouse.pressed ? Theme.pressScale : 1
       activeFocusOnTab: true

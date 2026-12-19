@@ -49,11 +49,11 @@ Item {
     x: 0
     width: Math.max(0, root.handleX - root.handleGap)
     height: root.trackHeight
-    radius: height / 2
+    radius: Theme.corner(height / 2)
     visible: width > 0
     color: root.accent
-    topRightRadius: 3
-    bottomRightRadius: 3
+    topRightRadius: Theme.corner(3)
+    bottomRightRadius: Theme.corner(3)
   }
 
   Rectangle {
@@ -61,11 +61,11 @@ Item {
     x: root.handleX + root.handleWidth + root.handleGap
     width: Math.max(0, root.width - x)
     height: root.trackHeight
-    radius: height / 2
+    radius: Theme.corner(height / 2)
     visible: width > 0
     color: Theme.surfaceContainerHighest
-    topLeftRadius: 3
-    bottomLeftRadius: 3
+    topLeftRadius: Theme.corner(3)
+    bottomLeftRadius: Theme.corner(3)
   }
 
   Rectangle {
@@ -73,7 +73,7 @@ Item {
     x: root.handleX
     width: root.handleWidth
     height: root.pressed ? root.height : root.height - 4
-    radius: width / 2
+    radius: Theme.corner(width / 2)
     color: root.accent
     Behavior on height {
       NumberAnimation {

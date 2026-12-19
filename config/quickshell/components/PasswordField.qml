@@ -24,7 +24,7 @@ Rectangle {
 
   activeFocusOnTab: navigable
   implicitHeight: 46
-  radius: Theme.menuItemRadius
+  radius: Theme.corner(Theme.menuItemRadius)
   color: Theme.surfaceContainerHigh
   border.width: 2
   border.color: input.activeFocus ? Theme.primary : root.activeFocus ? Theme.text : "transparent"

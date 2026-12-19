@@ -107,7 +107,7 @@ Island {
             anchors.topMargin: 5
             width: 6
             height: 6
-            radius: 3
+            radius: Theme.corner(3)
             color: Theme.warn
             visible: Tray.needsAttention(slot.modelData)
           }
