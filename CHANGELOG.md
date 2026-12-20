@@ -7,6 +7,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 ### Fixed
 
 - box mode now makes niri windows and neovim's floating windows square right away. before, switching between "Box" and "Rounded" wrote the old shape for them, so they stayed round until the shell restarted.
+- the vinyl record in the media panel stays round in box mode instead of spinning as a square.
 
 ## [1.5.0] - 2026-12-19
 

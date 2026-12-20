@@ -215,7 +215,7 @@ Qt can't load `.frag` source directly. It needs a compiled `.qsb` file, which [`
 
 ## Disc: putting it together
 
-[`components/Disc.qml`](../../config/quickshell/components/Disc.qml), the spinning vinyl record in the media panel, uses nearly every primitive at once. Circles are `Rectangle`s with `radius: width / 2`, a `Repeater` draws seven faint groove rings, an `Icon` (`music_note`) stands in while there's no album art, two `RoundedImage`s show the cover cropped to a circle, and a `Shape` with a `ConicalGradient` makes the light glinting off the vinyl. In box mode all of those radii are 0, so the record is a spinning square.
+[`components/Disc.qml`](../../config/quickshell/components/Disc.qml), the spinning vinyl record in the media panel, uses nearly every primitive at once. Circles are `Rectangle`s with `radius: width / 2`, a `Repeater` draws seven faint groove rings, an `Icon` (`music_note`) stands in while there's no album art, two `RoundedImage`s show the cover cropped to a circle, and a `Shape` with a `ConicalGradient` makes the light glinting off the vinyl. It's the one thing box mode leaves round: its radii skip `Theme.corner`, because a record spinning as a square looks wrong.
 
 The one new idea is the two covers. When the track changes, the new art loads into the hidden cover. Only once it's ready does the disc swap which one is shown:
 

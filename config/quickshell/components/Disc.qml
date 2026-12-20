@@ -28,7 +28,7 @@ Item {
     anchors.centerIn: parent
     width: root.size
     height: root.size
-    radius: Theme.corner(width / 2)
+    radius: width / 2
     color: Theme.surfaceContainerHigh
     border.width: 1
     border.color: Qt.alpha(Theme.text, 0.12)
@@ -50,7 +50,7 @@ Item {
         anchors.centerIn: parent
         width: root.size * ratio
         height: width
-        radius: Theme.corner(width / 2)
+        radius: width / 2
         color: "transparent"
         border.width: 1
         border.color: Qt.alpha(Theme.text, index % 2 ? 0.07 : 0.12)
@@ -61,7 +61,7 @@ Item {
       anchors.centerIn: parent
       width: root.size * 0.6
       height: width
-      radius: Theme.corner(width / 2)
+      radius: width / 2
       color: Theme.primaryContainer
 
       Icon {
@@ -87,7 +87,7 @@ Item {
       y: parent.height / 2 - 3
       width: 6
       height: 6
-      radius: Theme.corner(3)
+      radius: 3
       color: Qt.alpha(Theme.text, 0.25)
     }
   }
@@ -135,10 +135,13 @@ Item {
         }
       }
 
-      PathRectangle {
-        width: root.size
-        height: root.size
-        radius: Theme.corner(root.size / 2)
+      PathAngleArc {
+        centerX: root.size / 2
+        centerY: root.size / 2
+        radiusX: root.size / 2
+        radiusY: root.size / 2
+        startAngle: 0
+        sweepAngle: 360
       }
     }
   }
@@ -147,7 +150,7 @@ Item {
     anchors.centerIn: parent
     width: 12
     height: 12
-    radius: Theme.corner(6)
+    radius: 6
     color: Theme.surface
     border.width: 2
     border.color: Qt.alpha(Theme.text, 0.15)
@@ -157,7 +160,7 @@ Item {
     id: cover
 
     anchors.fill: parent
-    radius: Theme.corner(width / 2)
+    radius: width / 2
     sourceSize: Qt.size(width * 2, height * 2)
     visible: root.shown === cover
     onStatusChanged: root.settle()
