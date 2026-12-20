@@ -402,8 +402,9 @@ Singleton {
   readonly property int barPeek: 2000
   readonly property int typingSettle: 300
   readonly property real animSlowdown: 1.7
-  readonly property real springStiffness: 800
+  readonly property real springStiffness: bouncy ? bouncyStiffness : 800
   readonly property real springDamping: bouncy ? bouncyDamping : 1.0
+  readonly property real bouncyStiffness: 600
   readonly property real bouncyDamping: 0.7
   readonly property real springEpsilon: 0.0001
   readonly property real pickerStagger: 0.06

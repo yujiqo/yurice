@@ -6,7 +6,7 @@ QtObject {
   function test_kdlFor(t) {
     t.eq(Motion.kdlFor("easing"), "animations {\n}\n");
     t.eq(Motion.kdlFor("bogus"), "animations {\n}\n");
-    const spring = "    spring damping-ratio=0.7 stiffness=800 epsilon=0.0001\n";
+    const spring = "    spring damping-ratio=0.7 stiffness=600 epsilon=0.0001\n";
     const blocks = ["workspace-switch", "window-open", "horizontal-view-movement", "window-movement", "window-resize", "overview-open-close"].map(name => `  ${name} {\n${spring}  }\n`);
     t.eq(Motion.kdlFor("spring"), `animations {\n${blocks.join("")}}\n`);
   }

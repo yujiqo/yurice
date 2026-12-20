@@ -8,6 +8,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 - box mode now makes niri windows and neovim's floating windows square right away. before, switching between "Box" and "Rounded" wrote the old shape for them, so they stayed round until the shell restarted.
 - the vinyl record in the media panel stays round in box mode instead of spinning as a square.
+- the "Spring" animation preset no longer feels faster than "Easing". its springs, in the shell and in niri, are a bit softer now, so they move at the same pace and only add the bounce.
 
 ## [1.5.0] - 2026-12-19
 

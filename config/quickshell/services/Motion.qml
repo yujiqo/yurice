@@ -17,7 +17,7 @@ Singleton {
   function kdlFor(preset) {
     if (preset !== "spring")
       return "animations {\n}\n";
-    const spring = `spring damping-ratio=${Theme.bouncyDamping} stiffness=${Theme.springStiffness} epsilon=${Theme.springEpsilon}`;
+    const spring = `spring damping-ratio=${Theme.bouncyDamping} stiffness=${Theme.bouncyStiffness} epsilon=${Theme.springEpsilon}`;
     return `animations {\n${springAnimations.map(name => `  ${name} {\n    ${spring}\n  }\n`).join("")}}\n`;
   }
 
