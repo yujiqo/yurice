@@ -4,6 +4,8 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-20
+
 ### Fixed
 
 - box mode now makes niri windows and neovim's floating windows square right away. before, switching between "Box" and "Rounded" wrote the old shape for them, so they stayed round until the shell restarted.
@@ -152,7 +154,8 @@ the first release. everything below is new.
 - installer for arch and debian 13 with uninstall, and nixos and home-manager modules.
 - docs: a book on how every part is built, plus customizing, keybinds, troubleshooting, philosophy and contributing guides.
 
-[Unreleased]: https://github.com/yujiqo/yurice/compare/v1.5.0...dev
+[Unreleased]: https://github.com/yujiqo/yurice/compare/v1.5.1...dev
+[1.5.1]: https://github.com/yujiqo/yurice/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/yujiqo/yurice/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/yujiqo/yurice/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/yujiqo/yurice/compare/v1.2.0...v1.3.0
