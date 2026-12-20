@@ -31,7 +31,8 @@ Singleton {
     }
   }
 
-  onActiveChanged: apply()
+  onKdlChanged: apply()
+  onNvimBorderChanged: apply()
 
   Binding {
     target: Theme

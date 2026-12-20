@@ -4,6 +4,10 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ## [Unreleased]
 
+### Fixed
+
+- box mode now makes niri windows and neovim's floating windows square right away. before, switching between "Box" and "Rounded" wrote the old shape for them, so they stayed round until the shell restarted.
+
 ## [1.5.0] - 2026-12-19
 
 ### Added

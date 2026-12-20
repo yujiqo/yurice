@@ -25,6 +25,24 @@ QtObject {
     Settings.values = before;
   }
 
+  function readFile(path) {
+    const file = Qt.createQmlObject(`import Quickshell.Io; FileView { path: "${path}"; blockLoading: true; printErrors: false }`, this);
+    const text = file.text();
+    file.destroy();
+    return text;
+  }
+
+  function test_writesFilesOnChange(t) {
+    const before = Settings.values;
+    for (const boxy of [true, false]) {
+      Settings.values = Object.assign({}, before, {
+        boxMode: boxy
+      });
+      t.eq([readFile(BoxMode.kdlPath), readFile(BoxMode.nvimBorderPath)], [BoxMode.kdlFor(boxy), boxy ? "single\n" : "rounded\n"], `boxy=${boxy}`);
+    }
+    Settings.values = before;
+  }
+
   function test_set(t) {
     const before = Settings.values;
     BoxMode.set("box");
