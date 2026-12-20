@@ -4,6 +4,10 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ## [Unreleased]
 
+### Fixed
+
+- cropping a wallpaper to its full width now shows the crop on the desktop and lock screen. before, a rounding error could make the crop look a tiny bit wider than the image, so it was ignored and the wallpaper stayed centered.
+
 ## [1.5.1] - 2026-12-20
 
 ### Fixed

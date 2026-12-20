@@ -42,6 +42,20 @@ QtObject {
     }, image, Qt.size(5120, 1440)), null);
   }
 
+  function test_fullWidthCropSurvivesRounding(t) {
+    const frame = WallpaperCrops.fitFrame({
+      x: 0,
+      y: 0.013114754098360604,
+      w: 1,
+      h: 0.8852459016393444
+    }, {
+      w: 3840,
+      h: 2440
+    }, Qt.size(1920, 1080));
+    t.eq(frame.x, 0);
+    t.eq(frame.w, 1, "clamped to the image width");
+  }
+
   function test_missingData(t) {
     t.eq(WallpaperCrops.fitFrame(null, image, Qt.size(1920, 1080)), null);
     t.eq(WallpaperCrops.fitFrame(crop, undefined, Qt.size(1920, 1080)), null);

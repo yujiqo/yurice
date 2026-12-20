@@ -181,9 +181,10 @@ A wallpaper rarely has the exact shape of your screen. By default every place th
     if (!(crop?.w > 0 && crop?.h > 0 && image?.w > 0 && image?.h > 0 && screen.width > 0 && screen.height > 0))
       return null;
     const cropWidth = crop.w * image.w;
-    const frameWidth = crop.h * image.h * screen.width / screen.height;
-    if (frameWidth > image.w)
+    const neededWidth = crop.h * image.h * screen.width / screen.height;
+    if (neededWidth > image.w + 0.5)
       return null;
+    const frameWidth = Math.min(neededWidth, image.w);
     const left = crop.x * image.w + (cropWidth - frameWidth) / 2;
     const x = Math.min(Math.max(left, 0), image.w - frameWidth);
     return {
@@ -195,9 +196,9 @@ A wallpaper rarely has the exact shape of your screen. By default every place th
   }
 ```
 
-[`services/WallpaperCrops.qml:42-57`](../../config/quickshell/services/WallpaperCrops.qml#L42-L57)
+[`services/WallpaperCrops.qml:44-60`](../../config/quickshell/services/WallpaperCrops.qml#L44-L60)
 
-The frame always keeps the crop's height. A narrower screen gets a frame centered inside the crop. A wider screen grows it around its center, stopping at the image edges. If even the whole width isn't wide enough, `fitFrame` returns `null` and that screen falls back to the center crop. Since frames are worked out at draw time, a new monitor with another shape needs no new crop.
+The frame always keeps the crop's height. A narrower screen gets a frame centered inside the crop. A wider screen grows it around its center, stopping at the image edges. If even the whole width isn't wide enough, `fitFrame` returns `null` and that screen falls back to the center crop. Half a pixel too wide still counts as fitting, because a crop that spans the full width can come out a rounding error wider than the image. Since frames are worked out at draw time, a new monitor with another shape needs no new crop.
 
 [`components/CroppedImage.qml`](../../config/quickshell/components/CroppedImage.qml) draws it. It clips an `Image` that is bigger than the screen and shifted so the frame fills it. `place` works out that rect and either jumps to it or animates to it:
 

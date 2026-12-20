@@ -45,9 +45,10 @@ Singleton {
     if (!(crop?.w > 0 && crop?.h > 0 && image?.w > 0 && image?.h > 0 && screen.width > 0 && screen.height > 0))
       return null;
     const cropWidth = crop.w * image.w;
-    const frameWidth = crop.h * image.h * screen.width / screen.height;
-    if (frameWidth > image.w)
+    const neededWidth = crop.h * image.h * screen.width / screen.height;
+    if (neededWidth > image.w + 0.5)
       return null;
+    const frameWidth = Math.min(neededWidth, image.w);
     const left = crop.x * image.w + (cropWidth - frameWidth) / 2;
     const x = Math.min(Math.max(left, 0), image.w - frameWidth);
     return {
