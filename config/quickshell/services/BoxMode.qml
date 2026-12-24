@@ -33,6 +33,7 @@ Singleton {
 
   onKdlChanged: apply()
   onNvimBorderChanged: apply()
+  Component.onCompleted: Theme.roundnessAnimated = true
 
   Binding {
     target: Theme

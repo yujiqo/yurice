@@ -80,6 +80,7 @@ Singleton {
   Component.onCompleted: {
     Theme.paletteFile = `${userDir}/colors.json`;
     Theme.boxy = boxMode;
+    Theme.roundnessAnimated = true;
     Theme.animationPreset = animationPreset;
     readyTimeout.start();
     writeCursor();

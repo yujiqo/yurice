@@ -307,7 +307,7 @@ quickshell's `Greetd` type speaks greetd's protocol. Logging in is a short conve
     }
 ```
 
-[`services/GreeterSession.qml:191-197`](../../config/quickshell/services/GreeterSession.qml#L191-L197)
+[`services/GreeterSession.qml:192-198`](../../config/quickshell/services/GreeterSession.qml#L192-L198)
 
 The greeter remembers the user, plays the reveal backwards, and when the animation finishes, calls `Greetd.launch` with the session command. That's [`scripts/start-session.sh`](../../config/quickshell/scripts/start-session.sh) running `niri-session`, or whatever `$YURICE_SESSION` says. The script clears the console first, so you don't see a flash of text between the greeter and your desktop. Your session then starts with the intro from chapter 17.
 

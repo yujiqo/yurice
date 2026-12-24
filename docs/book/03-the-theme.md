@@ -53,23 +53,35 @@ yurice's tokens fall into groups, marked by the only comments in the codebase:
   readonly property real bouncyDamping: 0.7
 ```
 
-[`theme/Theme.qml:279-407`](../../config/quickshell/theme/Theme.qml#L279-L408)
+[`theme/Theme.qml:289-418`](../../config/quickshell/theme/Theme.qml#L289-L418)
 
 The animation durations are tokens too, which is how motion stays consistent: every hover takes `animHover` milliseconds and every press takes `animPress`. Curves and scales are tokens as well: `easeOut`, `easeIn`, `easeInOut` and `easePop` are the only easing curves in the shell, a pressed button shrinks to `pressScale` (or `pressScaleLarge` for whole islands and toasts), a hovered tile grows to `hoverScale`, and things that appear start at `enterScale`. Chapter 5 explains `animSlowdown`, the spring values, and which animation to use where.
 
-Corner radii can be switched off. Box mode, a choice under Shape on the user island's settings page (chapter 15), makes every corner square, so the whole shell is plain rectangles. `Theme` has a `boxy` flag and one function for it:
+Corner radii can be switched off. Box mode, a choice under Shape on the user island's settings page (chapter 15), makes every corner square, so the whole shell is plain rectangles. `Theme` has a `boxy` flag, a `roundness` that goes from 1 to 0 when it turns on, and one function that scales a radius by it:
 
 ```qml
   property bool boxy: false
+  property bool roundnessAnimated: false
+  property real roundness: boxy ? 0 : 1
+
+  Behavior on roundness {
+    enabled: root.roundnessAnimated
+    NumberAnimation {
+      duration: root.animSlide
+      easing.type: root.easeInOut
+    }
+  }
 
   function corner(radius) {
-    return boxy ? 0 : radius;
+    return radius * roundness;
   }
 ```
 
-[`theme/Theme.qml:13-17`](../../config/quickshell/theme/Theme.qml#L13-L17)
+[`theme/Theme.qml:13-27`](../../config/quickshell/theme/Theme.qml#L13-L27)
 
-Every radius in the shell goes through it: `radius: Theme.corner(height / 2)`, `topLeftRadius: Theme.corner(3)`, `radius: Theme.corner(Theme.panelRadius)`. That includes circles like avatars and round buttons, which become squares. Only a radius that copies another one, like `radius: parent.radius`, skips it, because the one it copies is already 0. The vinyl record in the media panel skips it on purpose and stays round (chapter 4). [`services/BoxMode.qml`](../../config/quickshell/services/BoxMode.qml) sets `Theme.boxy` from the `boxMode` setting, the same way `Motion` sets `animationPreset` (chapter 5). It also writes `~/.cache/yurice/niri-corners.kdl`, so niri's windows lose their rounded corners too (chapter 21), and `~/.cache/yurice/nvim-border`, so neovim's floating windows get square borders (chapter 22). The login screen follows it through `shape.json` (chapter 20).
+When `boxy` changes, `roundness` moves to its new value over `animSlide` and every corner follows, so the whole shell changes shape with one animation. `roundnessAnimated` turns on after the saved setting is applied, so the shell starts in the right shape instead of changing into it.
+
+Every radius in the shell goes through `corner`: `radius: Theme.corner(height / 2)`, `topLeftRadius: Theme.corner(3)`, `radius: Theme.corner(Theme.panelRadius)`. That includes circles like avatars and round buttons, which become squares. Only a radius that copies another one, like `radius: parent.radius`, skips it, because the one it copies is already scaled. A component that animates its own radius, like the play button in the media panel, animates the unscaled number and passes that to `corner`. A `Behavior` on the scaled radius would restart on every frame of the switch and lag behind. The vinyl record in the media panel skips it on purpose and stays round (chapter 4). [`services/BoxMode.qml`](../../config/quickshell/services/BoxMode.qml) sets `Theme.boxy` from the `boxMode` setting, the same way `Motion` sets `animationPreset` (chapter 5). It also writes `~/.cache/yurice/niri-corners.kdl`, so niri's windows lose their rounded corners too (chapter 21), and `~/.cache/yurice/nvim-border`, so neovim's floating windows get square borders (chapter 22). The login screen follows it through `shape.json` (chapter 20).
 
 ## Step 2: colors come from a file
 
@@ -111,7 +123,7 @@ quickshell reads files with `FileView`, and maps JSON keys onto properties with 
   }
 ```
 
-[`theme/Theme.qml:247-277`](../../config/quickshell/theme/Theme.qml#L247-L277)
+[`theme/Theme.qml:257-287`](../../config/quickshell/theme/Theme.qml#L257-L287)
 
 `watchChanges: true` plus `onFileChanged: reload()` means that when matugen rewrites the file, the adapter's properties update a moment later. They're ordinary properties, so every binding that reads them runs again.
 
@@ -139,7 +151,7 @@ The file might not exist yet, for example on the very first start before any wal
   }
 ```
 
-[`theme/Theme.qml:71-245`](../../config/quickshell/theme/Theme.qml#L71-L245)
+[`theme/Theme.qml:81-255`](../../config/quickshell/theme/Theme.qml#L81-L255)
 
 An empty string is falsy in JavaScript, so `||` falls through to the default. The shell always has some theme, even with matugen missing entirely.
 
@@ -152,7 +164,7 @@ The public tokens read from `shown`, so they stay `readonly`:
   readonly property color primary: shown.primary
 ```
 
-[`theme/Theme.qml:42-62`](../../config/quickshell/theme/Theme.qml#L42-L62)
+[`theme/Theme.qml:52-72`](../../config/quickshell/theme/Theme.qml#L52-L72)
 
 When a new palette arrives, the 19 colors in `shown` fade over `animTheme`, and every token and binding built on them follows frame by frame. That's the whole shell changing color smoothly from 19 animations. The `on…` names from matugen become `text…` names in `shown`, because a property called `onSurface` next to one called `surface` reads as a signal handler. `animated` turns on in `onLoaded`, after the first load, so starting or reloading the shell shows the palette right away instead of fading in from the defaults.
 
@@ -191,7 +203,7 @@ Roles are still a bit abstract when you're drawing a wifi icon, so Theme adds on
   readonly property color warn: error
 ```
 
-[`theme/Theme.qml:23-39`](../../config/quickshell/theme/Theme.qml#L23-L39)
+[`theme/Theme.qml:33-49`](../../config/quickshell/theme/Theme.qml#L33-L49)
 
 The wifi island uses `Theme.wifi`, not `Theme.primary`. If you later decide wifi should be `tertiary`, you change one line here and nowhere else.
 

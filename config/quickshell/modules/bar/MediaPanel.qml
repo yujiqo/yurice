@@ -403,9 +403,11 @@ Column {
     }
 
     Rectangle {
+      property real rounding: playMouse.pressed ? 16 : 26
+
       width: 52
       height: 52
-      radius: Theme.corner(playMouse.pressed ? 16 : 26)
+      radius: Theme.corner(rounding)
       color: Theme.music
       scale: playMouse.pressed ? Theme.pressScale : 1
       activeFocusOnTab: true
@@ -416,7 +418,7 @@ Column {
 
       FocusRing {}
 
-      Behavior on radius {
+      Behavior on rounding {
         NumberAnimation {
           duration: Theme.animMove
           easing.type: Theme.easeOut

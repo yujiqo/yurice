@@ -54,10 +54,23 @@ QtObject {
 
   function test_corner(t) {
     const before = Theme.boxy;
+    Theme.roundnessAnimated = false;
     Theme.boxy = false;
     t.eq(Theme.corner(12), 12);
     Theme.boxy = true;
     t.eq(Theme.corner(12), 0);
     Theme.boxy = before;
+    Theme.roundnessAnimated = true;
+  }
+
+  function test_cornerAnimates_1_start(t) {
+    t.eq(Theme.roundnessAnimated, true);
+    Theme.boxy = true;
+    t.eq(Theme.corner(12), 12, "starts from the old shape");
+  }
+
+  function test_cornerAnimates_2_midway(t) {
+    t.ok(Theme.corner(12) > 0 && Theme.corner(12) < 12, `got ${Theme.corner(12)}`);
+    Theme.boxy = false;
   }
 }

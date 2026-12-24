@@ -124,7 +124,7 @@ Rectangle {
   opacity: target.activeFocus ? 1 : 0
   visible: opacity > 0
   color: "transparent"
-  radius: Theme.corner(parent.radius ?? height / 2)
+  radius: parent.radius ?? Theme.corner(height / 2)
   border.width: 2
   border.color: Theme.text
   ...
@@ -133,7 +133,7 @@ Rectangle {
 
 [`components/FocusRing.qml`](../../config/quickshell/components/FocusRing.qml)
 
-`parent.radius ?? height / 2` copies the parent's corner radius, so the same ring fits buttons, cards and pills. Using it is one line, `FocusRing {}`, and every interactive component in the next chapters has one. That's a big part of how "everything works by keyboard" stays true as the shell grows.
+`parent.radius` copies the parent's corner radius, or a pill shape is used if it has none, so the same ring fits buttons, cards and pills. Using it is one line, `FocusRing {}`, and every interactive component in the next chapters has one. That's a big part of how "everything works by keyboard" stays true as the shell grows.
 
 Mouse users never see it, and that's down to when things get focus, not the ring itself. Chapter 12 covers that.
 

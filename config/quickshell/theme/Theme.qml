@@ -11,9 +11,19 @@ Singleton {
   property string animationPreset: "easing"
   readonly property bool bouncy: animationPreset === "spring"
   property bool boxy: false
+  property bool roundnessAnimated: false
+  property real roundness: boxy ? 0 : 1
+
+  Behavior on roundness {
+    enabled: root.roundnessAnimated
+    NumberAnimation {
+      duration: root.animSlide
+      easing.type: root.easeInOut
+    }
+  }
 
   function corner(radius) {
-    return boxy ? 0 : radius;
+    return radius * roundness;
   }
 
   function reloadPalette() {

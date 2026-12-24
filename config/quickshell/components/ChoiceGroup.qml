@@ -30,7 +30,7 @@ Item {
         readonly property bool first: index === 0
         readonly property bool last: index === root.options.length - 1
         readonly property real outer: Theme.corner(height / 2)
-        property real inner: Theme.corner(active ? height / 2 : 8)
+        property real inner: active ? height / 2 : 8
 
         function keyActivate() {
           root.selected(modelData.value);
@@ -44,10 +44,10 @@ Item {
 
         width: active ? root.selectedWidth : root.compactWidth
         height: root.height
-        topLeftRadius: first ? outer : inner
-        bottomLeftRadius: first ? outer : inner
-        topRightRadius: last ? outer : inner
-        bottomRightRadius: last ? outer : inner
+        topLeftRadius: first ? outer : Theme.corner(inner)
+        bottomLeftRadius: first ? outer : Theme.corner(inner)
+        topRightRadius: last ? outer : Theme.corner(inner)
+        bottomRightRadius: last ? outer : Theme.corner(inner)
         color: active ? Theme.primary : buttonMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
         scale: buttonMouse.pressed ? Theme.pressScale : 1
 
