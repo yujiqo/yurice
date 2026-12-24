@@ -11,6 +11,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 ### Fixed
 
 - cropping a wallpaper to its full width now shows the crop on the desktop and lock screen. before, a rounding error could make the crop look a tiny bit wider than the image, so it was ignored and the wallpaper stayed centered.
+- changing an external monitor in the display settings with the laptop lid closed no longer saves the laptop screen as off. before, unplugging the monitor and opening the lid left you with a black screen. if yours is already saved as off, delete the `off` line for it in `custom/niri/outputs.kdl` and set `off` to `false` for it in `settings.json`.
 
 ## [1.5.1] - 2026-12-20
 

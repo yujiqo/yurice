@@ -189,14 +189,14 @@ Applying turns the draft into `niri msg output` commands, one line per setting p
       lines.push(`niri msg output ${q} transform ${s.transform}`);
       lines.push(`niri msg output ${q} position set -- ${Math.round(s.x)} ${Math.round(s.y)}`);
     });
-    names.filter(n => !states[n].enabled).forEach(n => lines.push(`niri msg output '${n}' off`));
+    outputs.filter(o => o.enabled && states[o.name]?.enabled === false).forEach(o => lines.push(`niri msg output '${o.name}' off`));
     return lines.join("\n");
   }
 ```
 
 [`services/Displays.qml:306-320`](../../config/quickshell/services/Displays.qml#L306-L320)
 
-Monitors are turned on before others are turned off, so there's always at least one screen lit, and `apply` refuses a draft with no enabled monitors at all.
+Monitors are turned on before others are turned off, so there's always at least one screen lit, and `apply` refuses a draft with no enabled monitors at all. A monitor that's already off gets no `off` command. niri turns the laptop screen off by itself while the lid is closed, and an extra `off` could keep it dark after you open the lid.
 
 These commands change niri's live state only, not its config. Before running them, `apply` saves the current state as `snapshot`, closes the panel, and starts a 10 second countdown. [`DisplayConfirm.qml`](../../config/quickshell/modules/bar/DisplayConfirm.qml) shows a dialog on every monitor that changed, asking whether to keep the new settings. If you pick "Revert", or don't answer before the countdown ends, the snapshot is applied again. That's what makes a broken mode safe: if the screen goes black, you wait ten seconds.
 
@@ -209,11 +209,13 @@ Only "Keep" makes the change permanent, in two places:
     writeKdl(stored);
 ```
 
-[`services/Displays.qml:380-381`](../../config/quickshell/services/Displays.qml#L380-L381)
+[`services/Displays.qml:381-382`](../../config/quickshell/services/Displays.qml#L381-L382)
 
 `writeKdl` writes an `output` block per monitor to `~/.config/yurice/custom/niri/outputs.kdl`, which niri's config includes (chapter 21). That's what applies your layout on the next login, and since it's a plain KDL file in `custom/`, you can also edit it by hand.
 
 The copy in `settings.json` is for the editor. niri reports nothing useful for a monitor that's turned off: no mode, no position. Without a saved copy, turning a monitor off and back on would lose its resolution and place. `parse` falls back to the stored values for exactly that case.
+
+niri also doesn't say why a monitor is off. The laptop screen looks the same with the lid closed as it does when you turned it off in the editor. So `keep` saves a monitor as off only if it was on before the change and you turned it off. If it was already off, the saved value stays as it was. Otherwise, changing an external monitor with the lid closed would save the laptop screen as off, and undocking would leave you with a black screen.
 
 After keeping or reverting, the user panel reopens on the display editor, so you can carry on where you were.
 

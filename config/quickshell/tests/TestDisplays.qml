@@ -101,7 +101,70 @@ QtObject {
     }, "snaps below");
   }
 
+  function out(name, enabled) {
+    return {
+      name: name,
+      enabled: enabled,
+      mode: {
+        width: 1920,
+        height: 1080,
+        refresh: 60000
+      },
+      scale: 1,
+      transform: "normal",
+      x: 0,
+      y: 0
+    };
+  }
+
+  function test_commandsFor_skipsScreensAlreadyOff(t) {
+    Displays.outputs = [out("DP-1", true), out("eDP-1", false)];
+    const commands = Displays.commandsFor({
+      "DP-1": st(0, 0),
+      "eDP-1": st(0, 0, {
+        enabled: false
+      })
+    });
+    t.ok(!commands.includes("eDP-1"));
+    Displays.outputs = [];
+  }
+
+  function keptOff(savedOff, enabledBefore, enabledAfter) {
+    const settings = Settings.values;
+    Settings.set("outputs", savedOff === undefined ? {} : {
+      "eDP-1": {
+        off: savedOff
+      }
+    });
+    Displays.outputs = [out("eDP-1", enabledAfter)];
+    Displays.draft = {
+      "eDP-1": st(0, 0, {
+        enabled: enabledAfter
+      })
+    };
+    Displays.snapshot = {
+      "eDP-1": st(0, 0, {
+        enabled: enabledBefore
+      })
+    };
+    Displays.keep();
+    const off = Settings.values.outputs["eDP-1"].off;
+    Settings.values = settings;
+    Displays.outputs = [];
+    Displays.draft = {};
+    return off;
+  }
+
+  function test_keep_savesOffOnlyWhenTurnedOff(t) {
+    t.eq(keptOff(false, false, false), false, "off because the lid is closed");
+    t.eq(keptOff(undefined, false, false), false, "off with nothing saved");
+    t.eq(keptOff(true, false, false), true, "turned off in an earlier change");
+    t.eq(keptOff(false, true, false), true, "turned off in this change");
+    t.eq(keptOff(true, false, true), false, "turned back on");
+  }
+
   function test_commandsFor(t) {
+    Displays.outputs = [out("DP-1", true), out("HDMI-A-1", true)];
     t.eq(Displays.commandsFor({
       "DP-1": st(0, 0),
       "HDMI-A-1": st(0, 0, {

@@ -315,7 +315,7 @@ Singleton {
       lines.push(`niri msg output ${q} transform ${s.transform}`);
       lines.push(`niri msg output ${q} position set -- ${Math.round(s.x)} ${Math.round(s.y)}`);
     });
-    names.filter(n => !states[n].enabled).forEach(n => lines.push(`niri msg output '${n}' off`));
+    outputs.filter(o => o.enabled && states[o.name]?.enabled === false).forEach(o => lines.push(`niri msg output '${o.name}' off`));
     return lines.join("\n");
   }
 
@@ -358,6 +358,7 @@ Singleton {
     if (!confirming)
       return;
     confirmTimer.stop();
+    const before = snapshot;
     snapshot = null;
     countdown = 0;
     scheduleResume();
@@ -367,7 +368,7 @@ Singleton {
       if (!s)
         return;
       stored[o.name] = {
-        off: !s.enabled,
+        off: !s.enabled && (before[o.name]?.enabled || (stored[o.name]?.off ?? false)),
         mode: modeText(s),
         scale: s.scale,
         transform: s.transform,
