@@ -194,7 +194,7 @@ Applying turns the draft into `niri msg output` commands, one line per setting p
   }
 ```
 
-[`services/Displays.qml:306-320`](../../config/quickshell/services/Displays.qml#L306-L320)
+[`services/Displays.qml:320-334`](../../config/quickshell/services/Displays.qml#L320-L334)
 
 Monitors are turned on before others are turned off, so there's always at least one screen lit, and `apply` refuses a draft with no enabled monitors at all. A monitor that's already off gets no `off` command. niri turns the laptop screen off by itself while the lid is closed, and an extra `off` could keep it dark after you open the lid.
 
@@ -209,7 +209,7 @@ Only "Keep" makes the change permanent, in two places:
     writeKdl(stored);
 ```
 
-[`services/Displays.qml:381-382`](../../config/quickshell/services/Displays.qml#L381-L382)
+[`services/Displays.qml:395-396`](../../config/quickshell/services/Displays.qml#L395-L396)
 
 `writeKdl` writes an `output` block per monitor to `~/.config/yurice/custom/niri/outputs.kdl`, which niri's config includes (chapter 21). That's what applies your layout on the next login, and since it's a plain KDL file in `custom/`, you can also edit it by hand.
 
@@ -218,5 +218,11 @@ The copy in `settings.json` is for the editor. niri reports nothing useful for a
 niri also doesn't say why a monitor is off. The laptop screen looks the same with the lid closed as it does when you turned it off in the editor. So `keep` saves a monitor as off only if it was on before the change and you turned it off. If it was already off, the saved value stays as it was. Otherwise, changing an external monitor with the lid closed would save the laptop screen as off, and undocking would leave you with a black screen.
 
 After keeping or reverting, the user panel reopens on the display editor, so you can carry on where you were.
+
+### When no screen is left
+
+You can still turn the laptop screen off yourself and then unplug the monitor you were using. `parse` ends with a call to `updateFallback`, which covers that. If monitors are connected but none is on, it turns one on, the laptop screen (`eDP`) if there is one, and remembers its name in `fallback`. When another monitor is on again, it turns the fallback screen back off if your saved layout has it off. The fallback itself only changes niri's live state, so your saved layout stays the same. If you change a display setting while you're on the fallback screen and press keep, that screen is saved as on.
+
+Undocking can remove several monitors within a few milliseconds, and `refresh` does nothing while an earlier read is still running. So the service reads the outputs once more after they've been stable for 400 ms.
 
 The user island is personal in another way too: what it shows depends on which mode you're in.

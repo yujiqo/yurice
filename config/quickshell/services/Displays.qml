@@ -12,6 +12,7 @@ Singleton {
 
   property bool editing: false
   property string selected: ""
+  property string fallback: ""
   property var outputs: []
   property var draft: ({})
   property var snapshot: null
@@ -141,6 +142,19 @@ Singleton {
     if (!list.some(o => o.name === selected))
       selected = list[0]?.name ?? "";
     error = "";
+    updateFallback();
+  }
+
+  function updateFallback() {
+    const enabled = outputs.filter(o => o.enabled).map(o => o.name);
+    if (outputs.length > 0 && enabled.length === 0) {
+      fallback = (outputs.find(o => o.name.startsWith("eDP")) ?? outputs[0]).name;
+      Quickshell.execDetached(["niri", "msg", "output", fallback, "on"]);
+    } else if (fallback !== "" && enabled.some(name => name !== fallback)) {
+      if (Settings.values.outputs?.[fallback]?.off)
+        Quickshell.execDetached(["niri", "msg", "output", fallback, "off"]);
+      fallback = "";
+    }
   }
 
   function update(name, changes) {
@@ -459,6 +473,7 @@ Singleton {
     onTriggered: {
       root.outputsSettling = false;
       root.outputsSettled();
+      root.refresh();
     }
   }
 

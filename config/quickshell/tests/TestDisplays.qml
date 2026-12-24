@@ -163,6 +163,23 @@ QtObject {
     t.eq(keptOff(true, false, true), false, "turned back on");
   }
 
+  function fallbackFor(outputs) {
+    Displays.outputs = outputs;
+    Displays.updateFallback();
+    return Displays.fallback;
+  }
+
+  function test_updateFallback(t) {
+    t.eq(fallbackFor([out("DP-1", true), out("eDP-1", false)]), "", "another screen is on");
+    t.eq(fallbackFor([]), "", "nothing connected");
+    t.eq(fallbackFor([out("DP-1", false), out("eDP-1", false)]), "eDP-1", "prefers the laptop screen");
+    t.eq(fallbackFor([out("eDP-1", true)]), "eDP-1", "stays while it's the only screen");
+    t.eq(fallbackFor([out("DP-1", true), out("eDP-1", true)]), "", "ends when another screen is on");
+    t.eq(fallbackFor([out("DP-1", false)]), "DP-1", "uses any screen without a laptop one");
+    Displays.fallback = "";
+    Displays.outputs = [];
+  }
+
   function test_commandsFor(t) {
     Displays.outputs = [out("DP-1", true), out("HDMI-A-1", true)];
     t.eq(Displays.commandsFor({
