@@ -161,11 +161,11 @@ vim.pack.add({
 })
 ```
 
-[`config/nvim/lua/plugins/init.lua:3-17`](../../config/nvim/lua/plugins/init.lua#L3-L17)
+[`config/nvim/lua/plugins/init.lua:3-16`](../../config/nvim/lua/plugins/init.lua#L3-L16)
 
 `vim.pack` clones missing plugins on first start, and records the exact commit of each in [`nvim-pack-lock.json`](../../config/nvim/nvim-pack-lock.json), which is committed. Everyone who installs yurice gets the same plugin versions. On Debian, where the packaged neovim is too old, the installer downloads a pinned upstream release (v0.12.6) and checks its checksum (chapter 23).
 
-The plugins are few. mini.nvim provides comments, surround, indent guides, trailing space, icons, a file explorer and git signs in one package. fzf-lua does finding (`Space ff` files, `Space fg` grep, `Space fb` buffers). image.nvim shows images in kitty, and markdown-plus helps with markdown editing.
+The plugins are few. mini.nvim provides comments, surround, indent guides, trailing space, icons, a file explorer and git signs in one package. fzf-lua does finding (`Space ff` files, `Space fg` grep, `Space fb` buffers). [bloknot.nvim](https://github.com/yujiqo/bloknot.nvim) is for notes, plain markdown files in `~/Notes`: `Space nn` makes a new note, `Space nl` lists them and `Space ns` searches them. If that folder is a git repo with an `origin` remote, it also syncs them. In every markdown file it renders the text, shows images in kitty and adds editing keys that start with `Space m`. `Space no` switches between the rendered view and the markdown code.
 
 ### Colors
 
@@ -251,7 +251,7 @@ vim.api.nvim_create_autocmd("Signal", {
 
 [`config/nvim/lua/options.lua:79-92`](../../config/nvim/lua/options.lua#L79-L92)
 
-When box mode changes, the shell sends the same `SIGUSR1` as matugen, so running editors switch right away. markdown-plus is the exception: it copies `winborder` once at startup, so its table cell editor only changes after a restart.
+When box mode changes, the shell sends the same `SIGUSR1` as matugen, so running editors switch right away.
 
 ### Language servers
 

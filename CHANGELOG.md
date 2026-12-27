@@ -4,8 +4,13 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ## [Unreleased]
 
+### Added
+
+- notes in neovim with [bloknot.nvim](https://github.com/yujiqo/bloknot.nvim), a new note taking plugin. notes are plain markdown files in `~/Notes`, so create that folder first. `Space nn` makes a new note, `Space nl` lists them, `Space ns` searches them and `Space nt` opens today's note. if `~/Notes` is a git repo with a remote named `origin`, neovim commits, pulls and pushes your notes by itself. the plugin's README has all the keys and the sync setup.
+
 ### Changed
 
+- bloknot.nvim replaces markdown-plus.nvim and image.nvim in neovim. all markdown files now open rendered, with images shown below their line, and `Space no` switches to the markdown code and back. some editing keys changed: strikethrough is now `Space ms` (was `Space mS`) and inline code is `Space mc` (was ``Space m` ``).
 - switching between "Box" and "Rounded" in the settings now animates the shell's corners instead of jumping.
 
 ### Fixed

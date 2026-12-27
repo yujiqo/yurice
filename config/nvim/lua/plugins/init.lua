@@ -5,9 +5,8 @@ vim.pack.add({
 	{ src = github .. "echasnovski/mini.nvim" },
 	{ src = github .. "ibhagwan/fzf-lua" },
 	{ src = github .. "christoomey/vim-tmux-navigator" },
-	{ src = github .. "3rd/image.nvim" },
 	{ src = github .. "brenoprata10/nvim-highlight-colors" },
-	{ src = github .. "yousefhadder/markdown-plus.nvim" },
+	{ src = github .. "yujiqo/bloknot.nvim" },
 
 	{ src = github .. "neovim/nvim-lspconfig" },
 	{ src = github .. "mason-org/mason.nvim" },
@@ -19,7 +18,6 @@ vim.pack.add({
 require("plugins/colorscheme")
 require("plugins/nvim-highlight-colors")
 require("plugins/mini-nvim")
-require("plugins/image-nvim")
-require("plugins/markdown-plus-nvim")
 require("plugins/fzf-lua")
 require("plugins/vim-tmux-navigator")
+require("plugins/bloknot-nvim")
