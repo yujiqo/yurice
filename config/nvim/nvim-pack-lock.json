@@ -9,7 +9,7 @@
       "src": "https://www.github.com/saghen/blink.lib"
     },
     "bloknot.nvim": {
-      "rev": "e4d89fd427d510af6c1bc02bd5e59d654fe15e82",
+      "rev": "56106cc4423bbb4e5f445c6a1ccdc5c1ff617ae6",
       "src": "https://www.github.com/yujiqo/bloknot.nvim"
     },
     "efmls-configs-nvim": {
