@@ -50,7 +50,7 @@ quickshell ships modules that already talk to the common desktop daemons:
 | `Quickshell.Networking`        | NetworkManager           | `Network`, with `nmcli` for the rest        |
 | `Quickshell.Bluetooth`         | BlueZ                    | the connectivity island and panel, directly |
 
-When one of these exists, use it. It's event-driven, so it costs nothing while nothing changes, and it's already typed. Here's the whole audio service:
+When one of these exists, use it. It's event-driven, so it costs nothing while nothing changes, and it's already typed. Here's the core of the audio service:
 
 ```qml
 Singleton {
@@ -81,6 +81,18 @@ Singleton {
 `?.` and `??` are everywhere. At startup there may be no default sink yet, and a headless test machine may have no PipeWire at all. A service must never throw because some hardware is missing. It reports a sensible empty value (`0`, `false`, `""`) and an `available` or `ready` flag, and the modules hide or dim themselves.
 
 `PwObjectTracker` tells quickshell to keep the sink's live properties up to date. Without it, PipeWire objects are only partly loaded and `volume` never changes.
+
+The same service lists the devices for the Sound settings (chapter 15). `Pipewire.nodes` also holds cameras and the streams of running apps, so `devices` keeps only audio nodes that aren't streams:
+
+```qml
+  function devices(nodes, isSink) {
+    return nodes.filter(node => node?.audio && !node.isStream && node.isSink === isSink).sort((a, b) => deviceName(a).localeCompare(deviceName(b)) || a.name.localeCompare(b.name));
+  }
+```
+
+[`services/Audio.qml:29-31`](../../config/quickshell/services/Audio.qml#L29-L31)
+
+`setSink` and `setSource` write `Pipewire.preferredDefaultAudioSink` and `preferredDefaultAudioSource`. That's only a request. WirePlumber makes the switch, and the new device comes back through `defaultAudioSink` or `defaultAudioSource`, which is what the settings highlight.
 
 ### 2. Files
 

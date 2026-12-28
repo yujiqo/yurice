@@ -6,6 +6,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ### Added
 
+- audio output and input in the settings, under Sound. click "Output" or "Input" to see your devices and pick the one to use. the system remembers your choice.
 - notes in neovim with [bloknot.nvim](https://github.com/yujiqo/bloknot.nvim), a new note taking plugin. notes are plain markdown files in `~/Notes`, so create that folder first. `Space nn` makes a new note, `Space nl` lists them, `Space ns` searches them and `Space nt` opens today's note. if `~/Notes` is a git repo with a remote named `origin`, neovim commits, pulls and pushes your notes by itself. the plugin's README has all the keys and the sync setup.
 
 ### Changed

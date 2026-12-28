@@ -181,6 +181,63 @@ Column {
     onToggled: Settings.set(row.key, !Settings[row.key])
   }
 
+  component AudioDropdown: Dropdown {
+    id: dropdown
+
+    property string deviceIcon: ""
+    property var devices: []
+    property var current: null
+
+    signal selected(var device)
+
+    subtitle: current ? Audio.deviceName(current) : "None"
+
+    IdListModel {
+      id: deviceIds
+      ids: dropdown.devices.map(device => device.name)
+      holdLeaving: true
+    }
+
+    Repeater {
+      model: deviceIds.model
+
+      Collapse {
+        id: deviceSlot
+
+        required property string itemId
+        required property bool entering
+        required property bool leaving
+        readonly property var device: dropdown.devices.find(device => device.name === itemId) ?? null
+
+        width: parent?.width ?? 0
+        animateIn: entering
+        shown: !leaving
+        onDeviceChanged: {
+          if (!device)
+            return;
+          deviceRow.title = Audio.deviceName(device);
+          deviceRow.subtitle = Audio.deviceDetail(device);
+        }
+        onProgressChanged: {
+          if (leaving && progress === 0)
+            deviceIds.release(itemId);
+        }
+
+        MenuItem {
+          id: deviceRow
+
+          width: parent.width
+          icon: dropdown.deviceIcon
+          active: deviceSlot.device !== null && deviceSlot.device === dropdown.current
+          onClicked: {
+            if (deviceSlot.device)
+              dropdown.selected(deviceSlot.device);
+          }
+        }
+      }
+    }
+  }
+
   component AvatarChoice: Rectangle {
     id: choice
 
@@ -319,6 +376,30 @@ Column {
   }
 
   Group {
+    title: "Sound"
+
+    AudioDropdown {
+      icon: "volume_up"
+      title: "Output"
+      emptyText: devices.length === 0 ? "No output devices found" : ""
+      deviceIcon: "speaker"
+      devices: Audio.sinks
+      current: Audio.sink
+      onSelected: device => Audio.setSink(device)
+    }
+
+    AudioDropdown {
+      icon: "mic"
+      title: "Input"
+      emptyText: devices.length === 0 ? "No input devices found" : ""
+      deviceIcon: "mic"
+      devices: Audio.sources
+      current: Audio.source
+      onSelected: device => Audio.setSource(device)
+    }
+  }
+
+  Group {
     title: "Idle"
 
     DurationRow {
@@ -403,7 +484,6 @@ Column {
   Group {
     id: cursorGroup
 
-    property bool picking: false
     property string renamingId: ""
 
     Connections {
@@ -416,9 +496,7 @@ Column {
 
     title: "Cursor"
 
-    MenuItem {
-      x: 4
-      width: parent.width - 8
+    Dropdown {
       leading: Component {
         CursorPreview {
           themeId: Cursor.theme
@@ -426,162 +504,104 @@ Column {
       }
       title: "Theme"
       subtitle: Cursor.ready && !Cursor.installed ? `${Cursor.themeName} · not installed, using the system cursor` : Cursor.themeName
-      onClicked: {
-        if (!cursorGroup.picking)
-          Cursor.refresh();
-        cursorGroup.picking = !cursorGroup.picking;
-      }
+      emptyText: Cursor.ready && Cursor.themes.length === 0 ? "No cursor themes found" : ""
+      onOpening: Cursor.refresh()
 
-      Icon {
-        anchors.verticalCenter: parent.verticalCenter
-        text: "expand_more"
-        color: Theme.textVariant
-        size: Theme.menuIconSize
-        rotation: cursorGroup.picking ? 180 : 0
-
-        Behavior on rotation {
-          NumberAnimation {
-            duration: Theme.animMove
-            easing.type: Theme.easeOut
-            easing.overshoot: Theme.easeOvershoot
-          }
-        }
-      }
-    }
-
-    Collapse {
-      width: parent.width
-      shown: cursorGroup.picking
-      leading: 2
-
-      Item {
-        width: parent.width
-        height: options.implicitHeight
-
-        Rectangle {
-          x: 28
-          y: 4
-          width: 2
-          height: parent.height - 8
-          radius: Theme.corner(1)
-          color: Theme.divider
-        }
+      Repeater {
+        model: Cursor.themes
 
         Column {
-          id: options
+          id: themeSlot
 
-          x: 36
-          width: parent.width - 40
-          spacing: 2
+          required property var modelData
+          readonly property bool removable: Cursor.removable(modelData)
+          readonly property bool editing: cursorGroup.renamingId === modelData.id
 
-          Text {
-            visible: Cursor.ready && Cursor.themes.length === 0
-            leftPadding: 16
-            topPadding: 6
-            bottomPadding: 6
-            text: "No cursor themes found"
-            color: Theme.textVariant
-            font.family: Theme.labelFont
-            font.pixelSize: Theme.menuSubtitleSize
+          width: parent.width
+
+          function startRename() {
+            Cursor.clearRenameError();
+            cursorGroup.renamingId = modelData.id;
+            nameField.text = modelData.name;
+            nameField.focusInput();
           }
 
-          Repeater {
-            model: Cursor.themes
-
-            Column {
-              id: themeSlot
-
-              required property var modelData
-              readonly property bool removable: Cursor.removable(modelData)
-              readonly property bool editing: cursorGroup.renamingId === modelData.id
-
-              width: parent.width
-
-              function startRename() {
-                Cursor.clearRenameError();
-                cursorGroup.renamingId = modelData.id;
-                nameField.text = modelData.name;
-                nameField.focusInput();
-              }
-
-              function stopRename() {
-                cursorGroup.renamingId = "";
-                Cursor.clearRenameError();
-              }
-
-              MenuItem {
-                id: themeRow
-
-                width: parent.width
-                leading: Component {
-                  CursorPreview {
-                    themeId: themeSlot.modelData.id
-                    highlighted: themeRow.active
-                  }
-                }
-                title: themeSlot.modelData.name
-                subtitle: themeSlot.removable ? "Added by you" : ""
-                active: themeSlot.modelData.id === Cursor.theme
-                onClicked: Cursor.setTheme(themeSlot.modelData.id)
-
-                IconButton {
-                  icon: "edit"
-                  visible: themeSlot.removable
-                  onAccent: themeRow.active
-                  onClicked: themeSlot.editing ? themeSlot.stopRename() : themeSlot.startRename()
-                }
-
-                IconButton {
-                  icon: "close"
-                  visible: themeSlot.removable
-                  onAccent: themeRow.active
-                  onClicked: Cursor.remove(themeSlot.modelData.id)
-                }
-              }
-
-              Collapse {
-                width: parent.width
-                shown: themeSlot.editing
-                leading: 4
-
-                Column {
-                  width: parent.width
-                  spacing: 4
-                  bottomPadding: 6
-
-                  TextField {
-                    id: nameField
-                    x: 8
-                    width: parent.width - 16
-                    implicitHeight: 40
-                    leadingIcon: "edit"
-                    placeholder: "Theme name"
-                    hint: Cursor.renaming ? "" : "Enter"
-                    onAccepted: text => Cursor.rename(themeSlot.modelData.id, text)
-                    onKeyPressed: event => {
-                      if (event.key !== Qt.Key_Escape)
-                        return;
-                      themeSlot.stopRename();
-                      event.accepted = true;
-                    }
-                  }
-
-                  FormMessage {
-                    text: themeSlot.editing ? Cursor.renameError : ""
-                  }
-                }
-              }
-            }
+          function stopRename() {
+            cursorGroup.renamingId = "";
+            Cursor.clearRenameError();
           }
 
           MenuItem {
+            id: themeRow
+
             width: parent.width
-            icon: "add"
-            title: "Add a cursor theme"
-            subtitle: "From an archive or a folder"
-            onClicked: Cursor.openBrowser()
+            leading: Component {
+              CursorPreview {
+                themeId: themeSlot.modelData.id
+                highlighted: themeRow.active
+              }
+            }
+            title: themeSlot.modelData.name
+            subtitle: themeSlot.removable ? "Added by you" : ""
+            active: themeSlot.modelData.id === Cursor.theme
+            onClicked: Cursor.setTheme(themeSlot.modelData.id)
+
+            IconButton {
+              icon: "edit"
+              visible: themeSlot.removable
+              onAccent: themeRow.active
+              onClicked: themeSlot.editing ? themeSlot.stopRename() : themeSlot.startRename()
+            }
+
+            IconButton {
+              icon: "close"
+              visible: themeSlot.removable
+              onAccent: themeRow.active
+              onClicked: Cursor.remove(themeSlot.modelData.id)
+            }
+          }
+
+          Collapse {
+            width: parent.width
+            shown: themeSlot.editing
+            leading: 4
+
+            Column {
+              width: parent.width
+              spacing: 4
+              bottomPadding: 6
+
+              TextField {
+                id: nameField
+                x: 8
+                width: parent.width - 16
+                implicitHeight: 40
+                leadingIcon: "edit"
+                placeholder: "Theme name"
+                hint: Cursor.renaming ? "" : "Enter"
+                onAccepted: text => Cursor.rename(themeSlot.modelData.id, text)
+                onKeyPressed: event => {
+                  if (event.key !== Qt.Key_Escape)
+                    return;
+                  themeSlot.stopRename();
+                  event.accepted = true;
+                }
+              }
+
+              FormMessage {
+                text: themeSlot.editing ? Cursor.renameError : ""
+              }
+            }
           }
         }
+      }
+
+      MenuItem {
+        width: parent.width
+        icon: "add"
+        title: "Add a cursor theme"
+        subtitle: "From an archive or a folder"
+        onClicked: Cursor.openBrowser()
       }
     }
 

@@ -119,6 +119,8 @@ InfoRow {
 
 The "unify section titles and key rows" commit changed a handful of these files, and every panel followed.
 
+[`Dropdown`](../../config/quickshell/components/Dropdown.qml) is a `MenuItem` that opens a list of options under itself. The settings use it to pick an audio device or a cursor theme (chapter 15).
+
 [`SectionTitle`](../../config/quickshell/components/SectionTitle.qml) is the small, spaced-out, uppercase heading above a group of rows. [`EmptyState`](../../config/quickshell/components/EmptyState.qml) is the centered icon and message shown when a list has nothing in it.
 
 ## Meters and graphs

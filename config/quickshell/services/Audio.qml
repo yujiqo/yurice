@@ -13,6 +13,10 @@ Singleton {
   readonly property real volume: sink?.audio?.volume ?? 0
   readonly property int percent: Math.round((sink?.audio?.volume ?? 0) * 100)
 
+  readonly property var source: Pipewire.defaultAudioSource
+  readonly property var sinks: devices(Pipewire.nodes.values, true)
+  readonly property var sources: devices(Pipewire.nodes.values, false)
+
   readonly property bool wiredHeadphones: {
     const props = sink?.properties ?? {};
     if (String(props["device.api"] ?? "") !== "alsa")
@@ -20,6 +24,27 @@ Singleton {
     const icon = String(props["device.icon_name"] ?? props["device.icon-name"] ?? "").toLowerCase();
     const name = String(props["node.nick"] ?? sink?.nickname ?? sink?.name ?? "").toLowerCase();
     return icon === "audio-headphones" || name.includes("headphone");
+  }
+
+  function devices(nodes, isSink) {
+    return nodes.filter(node => node?.audio && !node.isStream && node.isSink === isSink).sort((a, b) => deviceName(a).localeCompare(deviceName(b)) || a.name.localeCompare(b.name));
+  }
+
+  function deviceName(node) {
+    return node?.nickname || node?.description || node?.name || "";
+  }
+
+  function deviceDetail(node) {
+    const description = node?.description ?? "";
+    return description === deviceName(node) ? "" : description;
+  }
+
+  function setSink(node) {
+    Pipewire.preferredDefaultAudioSink = node;
+  }
+
+  function setSource(node) {
+    Pipewire.preferredDefaultAudioSource = node;
   }
 
   function toggleMute() {

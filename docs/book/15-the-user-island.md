@@ -10,7 +10,7 @@ Below that, a "Settings" row expands into [`UserSettings.qml`](../../config/quic
 
 ## The settings page
 
-The settings page is long but repetitive, so it introduces one more QML feature: inline components. A `component Name: Type { … }` declaration inside a file defines a small type that only that file can use. The page defines four of them and then mostly just lists rows.
+The settings page is long but repetitive, so it introduces one more QML feature: inline components. A `component Name: Type { … }` declaration inside a file defines a small type that only that file can use. The page defines six of them and then mostly just lists rows.
 
 A `Group` is a section title over a card:
 
@@ -70,7 +70,15 @@ With those, the idle section is four lines per setting:
   }
 ```
 
-The page has sections for the profile picture, displays, idle times, box mode (Shape), animations, the cursor, which islands are on the bar, what the resources island shows, the clock, the weather (units and location), the dock and folders, in that order. Screen settings come first because they matter most, then how the shell looks, then the bar and the dock. Shape is a two-way choice too: "Rounded" (the default) or "Box", which makes every corner square (chapter 3). Animations is a two-way choice like the light and dark buttons in the theme panel: "Easing" (the default) or "Spring" (chapter 5). Every row writes through `Settings.set`, and nothing else. Since `Settings` watches its file, editing `settings.json` by hand updates the page live too.
+The page has sections for the profile picture, displays, sound, idle times, box mode (Shape), animations, the cursor, which islands are on the bar, what the resources island shows, the clock, the weather (units and location), the dock and folders, in that order. Screen settings come first because they matter most, then how the shell looks, then the bar and the dock. Shape is a two-way choice too: "Rounded" (the default) or "Box", which makes every corner square (chapter 3). Animations is a two-way choice like the light and dark buttons in the theme panel: "Easing" (the default) or "Spring" (chapter 5). Almost every row writes through `Settings.set`. Displays has its own editor, and Sound asks PipeWire. Since `Settings` watches its file, editing `settings.json` by hand updates the page live too.
+
+### Sound
+
+The Sound group picks the output and input device. Each row shows the current device, and clicking it opens the list underneath. That row and its list are [`Dropdown.qml`](../../config/quickshell/components/Dropdown.qml), which indents the list behind a thin divider line so it reads as part of the row rather than more settings. The Cursor group uses it too.
+
+The lists come from `Audio.sinks` and `Audio.sources` (chapter 7), which are computed again each time an app starts or stops playing. Each list goes through an `IdListModel` (chapter 13) keyed by the device name, so existing rows stay and keep keyboard focus. Each row is a `Collapse`: a device you plug in folds open, and one you unplug folds shut before `release()` takes its row out. The device is already gone while its row folds, so the row keeps the last title it had. A device is called by its short name, like "Speaker", with the full name below it when that's different.
+
+Nothing here goes into `settings.json`. WirePlumber remembers the device you pick, and switches to another one while it's unplugged.
 
 ### Folders
 
@@ -150,7 +158,7 @@ The avatar file keeps the same path, and QML caches images by URL, so without he
 
 ## The cursor
 
-The Cursor group, under Displays, picks the pointer theme and size. The first row is labeled Theme and shows the current one as its subtitle. Clicking it opens the list of installed themes underneath, indented behind a thin divider line so it reads as that row's dropdown rather than more settings, with the current theme highlighted. [`services/Cursor.qml`](../../config/quickshell/services/Cursor.qml) finds the themes with [`scripts/cursor-themes.sh`](../../config/quickshell/scripts/cursor-themes.sh). The script looks in `~/.local/share/icons`, `~/.icons` and the `icons` folder of every `$XDG_DATA_DIRS` entry for folders that have a `cursors` subfolder, and takes each display name from `index.theme`. The size row steps through the sizes the theme really has, such as 24, 48 and 72 for KDE's Oxygen, because niri can only draw those (chapter 21). `Cursor.size` is the available size nearest to the one in `settings.json`, so switching to a theme with other sizes snaps to the closest one without changing your setting. A theme whose sizes can't be read gets 24, 32, 48, 64 and 96.
+The Cursor group, under Displays, picks the pointer theme and size. The first row is labeled Theme and shows the current one as its subtitle. It's a `Dropdown`, like the rows in Sound, so clicking it opens the list of installed themes underneath with the current theme highlighted. [`services/Cursor.qml`](../../config/quickshell/services/Cursor.qml) finds the themes with [`scripts/cursor-themes.sh`](../../config/quickshell/scripts/cursor-themes.sh). The script looks in `~/.local/share/icons`, `~/.icons` and the `icons` folder of every `$XDG_DATA_DIRS` entry for folders that have a `cursors` subfolder, and takes each display name from `index.theme`. The size row steps through the sizes the theme really has, such as 24, 48 and 72 for KDE's Oxygen, because niri can only draw those (chapter 21). `Cursor.size` is the available size nearest to the one in `settings.json`, so switching to a theme with other sizes snaps to the closest one without changing your setting. A theme whose sizes can't be read gets 24, 32, 48, 64 and 96.
 
 Each row shows the theme's own pointer. Qt can't load Xcursor files, so after every scan [`scripts/cursor-preview.sh`](../../config/quickshell/scripts/cursor-preview.sh) reads each theme's `left_ptr` (or `default`), picks the image closest to 48 pixels from its table of contents, and hands the raw pixels to ImageMagick. Xcursor stores premultiplied alpha, so the colors are divided by alpha before the transparent edges are trimmed. The PNGs go to `~/.cache/yurice/cursor-previews/<theme>.png` and are only redrawn when the theme folder or the cursor file is newer than the PNG. Previews of themes that are gone are deleted. [`CursorPreview.qml`](../../config/quickshell/modules/bar/CursorPreview.qml) shows the PNG through `AppIcon` and falls back to the `arrow_selector_tool` icon while it's missing. The URL carries a revision number that goes up after each run, so QML's image cache doesn't keep showing an old preview.
 
