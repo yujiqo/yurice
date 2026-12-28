@@ -15,6 +15,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ### Fixed
 
+- monitors keep their saved resolution, scale, rotation and position when they come back on another port. the display settings now save them by make, model and serial number instead of port names like `DP-2`. a layout you already saved is converted the first time each monitor is connected, which rewrites `custom/niri/outputs.kdl`, so copy any edits you made there by hand first.
 - cropping a wallpaper to its full width now shows the crop on the desktop and lock screen. before, a rounding error could make the crop look a tiny bit wider than the image, so it was ignored and the wallpaper stayed centered.
 - changing an external monitor in the display settings with the laptop lid closed no longer saves the laptop screen as off. before, unplugging the monitor and opening the lid left you with a black screen. if yours is already saved as off, delete the `off` line for it in `custom/niri/outputs.kdl` and set `off` to `false` for it in `settings.json`.
 - unplugging the last screen that's on no longer leaves you with a black screen when the laptop screen is turned off in the display settings. the shell turns the laptop screen on, and turns it off again when you plug a monitor back in.

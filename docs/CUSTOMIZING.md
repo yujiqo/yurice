@@ -122,7 +122,7 @@ Island ids for `hiddenIslands`: `media`, `theme`, `wallpapers`, `danbooru`, `wee
 
 `resourcesPill` (the Resources section in the user settings) picks what it shows from `cpu`, `gpu`, `ram`, `swap`, `disk` and `fan`. They always appear in that order, and ones your machine doesn't have (no swap, no fan sensor) are skipped. With an empty list the island is just an icon.
 
-Display changes apply right away with a countdown, and go back to the old layout unless you press keep. When you keep a layout, the shell saves it to `outputs` and writes `custom/niri/outputs.kdl`, so niri uses it from the next login on. If you'd rather write output config by hand, put it in `custom/niri/config.kdl` and leave the display settings alone, otherwise the two will fight.
+Display changes apply right away with a countdown, and go back to the old layout unless you press keep. When you keep a layout, the shell saves it to `outputs` and writes `custom/niri/outputs.kdl`, so niri uses it from the next login on. Monitors are saved by make, model and serial number, so a layout follows the monitor to any port. `niri msg outputs` shows these names in quotes. If you'd rather write output config by hand, put it in `custom/niri/config.kdl` and leave the display settings alone, otherwise the two will fight.
 
 ## Cursors
 

@@ -194,7 +194,7 @@ Applying turns the draft into `niri msg output` commands, one line per setting p
   }
 ```
 
-[`services/Displays.qml:320-334`](../../config/quickshell/services/Displays.qml#L320-L334)
+[`services/Displays.qml:343-357`](../../config/quickshell/services/Displays.qml#L343-L357)
 
 Monitors are turned on before others are turned off, so there's always at least one screen lit, and `apply` refuses a draft with no enabled monitors at all. A monitor that's already off gets no `off` command. niri turns the laptop screen off by itself while the lid is closed, and an extra `off` could keep it dark after you open the lid.
 
@@ -205,13 +205,19 @@ These commands change niri's live state only, not its config. Before running the
 Only "Keep" makes the change permanent, in two places:
 
 ```qml
+  function save(stored) {
     Settings.set("outputs", stored);
-    writeKdl(stored);
+    kdl.setText(kdlFor(stored));
+  }
 ```
 
-[`services/Displays.qml:395-396`](../../config/quickshell/services/Displays.qml#L395-L396)
+[`services/Displays.qml:421-424`](../../config/quickshell/services/Displays.qml#L421-L424)
 
-`writeKdl` writes an `output` block per monitor to `~/.config/yurice/custom/niri/outputs.kdl`, which niri's config includes (chapter 21). That's what applies your layout on the next login, and since it's a plain KDL file in `custom/`, you can also edit it by hand.
+`kdlFor` builds an `output` block per monitor, and `save` writes them to `~/.config/yurice/custom/niri/outputs.kdl`, which niri's config includes (chapter 21). That's what applies your layout on the next login, and since it's a plain KDL file in `custom/`, you can also edit it by hand.
+
+Both files name a monitor by its make, model and serial number, like `LG Electronics LG TV 0x01010101`, and not by its connector, like `DP-2`. A connector belongs to the port, so the same monitor can be `DP-2` today and `DP-3` after you plug it in again. `monitorId` builds the name the same way niri does, with `Unknown` for a missing part. It uses the connector only when niri knows none of the three. niri also does that to the second of two monitors with the same make, model and serial.
+
+Layouts saved by older versions use connectors. When `parse` sees a connected monitor with such an entry, `keyedByMonitor` moves the entry to the monitor's name and both files are saved again. Entries for connectors with nothing plugged in stay until something is. `kdlFor` writes them last, because niri uses the first `output` block that matches. Live `niri msg output` commands still use the connector, since it can't change while they run.
 
 The copy in `settings.json` is for the editor. niri reports nothing useful for a monitor that's turned off: no mode, no position. Without a saved copy, turning a monitor off and back on would lose its resolution and place. `parse` falls back to the stored values for exactly that case.
 

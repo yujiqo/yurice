@@ -80,6 +80,23 @@ Singleton {
     return JSON.stringify(a) === JSON.stringify(b);
   }
 
+  function monitorId(output) {
+    const unnamed = output.make === "Unknown" && output.model === "Unknown" && !output.serial;
+    return unnamed ? output.name : `${output.make} ${output.model} ${output.serial ?? "Unknown"}`;
+  }
+
+  function keyedByMonitor(stored, connected) {
+    const moved = connected.filter(o => o.id !== o.name && stored[o.name]);
+    if (moved.length === 0)
+      return stored;
+    const next = Object.assign({}, stored);
+    moved.forEach(o => {
+      next[o.id] = next[o.id] ?? next[o.name];
+      delete next[o.name];
+    });
+    return next;
+  }
+
   function modeText(state) {
     return `${state.width}x${state.height}@${(state.refresh / 1000).toFixed(3)}`;
   }
@@ -92,8 +109,14 @@ Singleton {
       error = "Couldn't read outputs from niri";
       return;
     }
-    const stored = Settings.values.outputs ?? {};
-    const list = Object.values(data).map(o => {
+    const connected = Object.values(data).map(o => Object.assign({
+        id: monitorId(o)
+      }, o));
+    const saved = Settings.values.outputs ?? {};
+    const stored = keyedByMonitor(saved, connected);
+    if (stored !== saved && !confirming)
+      save(stored);
+    const list = connected.map(o => {
       const modes = (o.modes ?? []).map(m => ({
             width: m.width,
             height: m.height,
@@ -103,8 +126,7 @@ Singleton {
       const enabled = o.current_mode !== null && o.current_mode !== undefined && !!o.logical;
       let mode = enabled ? modes[o.current_mode] : null;
       if (!mode) {
-        const saved = stored[o.name]?.mode ?? "";
-        const match = saved.match(/^(\d+)x(\d+)(?:@([\d.]+))?$/);
+        const match = (stored[o.id]?.mode ?? "").match(/^(\d+)x(\d+)(?:@([\d.]+))?$/);
         mode = match ? modes.filter(m => m.width === +match[1] && m.height === +match[2]).sort((a, b) => Math.abs(a.refresh - (+match[3] || 0) * 1000) - Math.abs(b.refresh - (+match[3] || 0) * 1000))[0] : null;
       }
       mode = mode ?? modes.find(m => m.preferred) ?? modes[0] ?? {
@@ -113,6 +135,7 @@ Singleton {
         refresh: 0
       };
       return {
+        id: o.id,
         name: o.name,
         title: [o.make, o.model].filter(s => s && s !== "Unknown").join(" ") || o.name,
         modes: modes,
@@ -122,10 +145,10 @@ Singleton {
           height: mode.height,
           refresh: mode.refresh
         },
-        scale: o.logical?.scale ?? stored[o.name]?.scale ?? 1,
-        transform: normalizeTransform(o.logical?.transform ?? stored[o.name]?.transform),
-        x: o.logical?.x ?? stored[o.name]?.position?.x ?? 0,
-        y: o.logical?.y ?? stored[o.name]?.position?.y ?? 0
+        scale: o.logical?.scale ?? stored[o.id]?.scale ?? 1,
+        transform: normalizeTransform(o.logical?.transform ?? stored[o.id]?.transform),
+        x: o.logical?.x ?? stored[o.id]?.position?.x ?? 0,
+        y: o.logical?.y ?? stored[o.id]?.position?.y ?? 0
       };
     }).sort((a, b) => a.x - b.x || a.name.localeCompare(b.name));
     const previous = outputs;
@@ -151,7 +174,7 @@ Singleton {
       fallback = (outputs.find(o => o.name.startsWith("eDP")) ?? outputs[0]).name;
       Quickshell.execDetached(["niri", "msg", "output", fallback, "on"]);
     } else if (fallback !== "" && enabled.some(name => name !== fallback)) {
-      if (Settings.values.outputs?.[fallback]?.off)
+      if (Settings.values.outputs?.[outputs.find(o => o.name === fallback)?.id]?.off)
         Quickshell.execDetached(["niri", "msg", "output", fallback, "off"]);
       fallback = "";
     }
@@ -376,13 +399,13 @@ Singleton {
     snapshot = null;
     countdown = 0;
     scheduleResume();
-    const stored = Object.assign({}, Settings.values.outputs ?? {});
+    const stored = Object.assign({}, keyedByMonitor(Settings.values.outputs ?? {}, outputs));
     outputs.forEach(o => {
       const s = draft[o.name];
       if (!s)
         return;
-      stored[o.name] = {
-        off: !s.enabled && (before[o.name]?.enabled || (stored[o.name]?.off ?? false)),
+      stored[o.id] = {
+        off: !s.enabled && (before[o.name]?.enabled || (stored[o.id]?.off ?? false)),
         mode: modeText(s),
         scale: s.scale,
         transform: s.transform,
@@ -392,14 +415,19 @@ Singleton {
         }
       };
     });
-    Settings.set("outputs", stored);
-    writeKdl(stored);
+    save(stored);
   }
 
-  function writeKdl(stored) {
-    const blocks = Object.keys(stored).sort().map(name => {
-      const o = stored[name];
-      const lines = [`output "${name}" {`];
+  function save(stored) {
+    Settings.set("outputs", stored);
+    kdl.setText(kdlFor(stored));
+  }
+
+  function kdlFor(stored) {
+    const isConnector = id => !id.includes(" ");
+    const blocks = Object.keys(stored).sort((a, b) => isConnector(a) - isConnector(b) || a.localeCompare(b)).map(id => {
+      const o = stored[id];
+      const lines = [`output ${JSON.stringify(id)} {`];
       if (o.off)
         lines.push("  off");
       if (o.mode)
@@ -411,7 +439,7 @@ Singleton {
       lines.push("", "  hot-corners {", "    off", "  }", "}");
       return lines.join("\n");
     });
-    kdl.setText(blocks.join("\n\n") + "\n");
+    return blocks.join("\n\n") + "\n";
   }
 
   Timer {

@@ -289,7 +289,7 @@ Not everything needs the stream. The display service asks niri for monitor detai
   }
 ```
 
-[`services/Displays.qml:428-434`](../../config/quickshell/services/Displays.qml#L428-L434)
+[`services/Displays.qml:456-462`](../../config/quickshell/services/Displays.qml#L456-L462)
 
 The lock screen turns monitors off with `niri msg action power-off-monitors`, and the power menu logs out with `niri msg action quit --skip-confirmation`. These happen rarely, so a process is simpler than the socket.
 

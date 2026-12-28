@@ -103,6 +103,7 @@ QtObject {
 
   function out(name, enabled) {
     return {
+      id: "Dell " + name + " Unknown",
       name: name,
       enabled: enabled,
       mode: {
@@ -132,7 +133,7 @@ QtObject {
   function keptOff(savedOff, enabledBefore, enabledAfter) {
     const settings = Settings.values;
     Settings.set("outputs", savedOff === undefined ? {} : {
-      "eDP-1": {
+      "Dell eDP-1 Unknown": {
         off: savedOff
       }
     });
@@ -148,7 +149,7 @@ QtObject {
       })
     };
     Displays.keep();
-    const off = Settings.values.outputs["eDP-1"].off;
+    const off = Settings.values.outputs["Dell eDP-1 Unknown"].off;
     Settings.values = settings;
     Displays.outputs = [];
     Displays.draft = {};
@@ -188,6 +189,108 @@ QtObject {
         enabled: false
       })
     }).split("\n"), ["niri msg output 'DP-1' on", "niri msg output 'DP-1' mode 1920x1080@60.000", "niri msg output 'DP-1' scale 1", "niri msg output 'DP-1' transform normal", "niri msg output 'DP-1' position set -- 0 0", "niri msg output 'HDMI-A-1' off"]);
+  }
+
+  function test_monitorId(t) {
+    const id = (make, model, serial) => Displays.monitorId({
+        name: "DP-2",
+        make: make,
+        model: model,
+        serial: serial
+      });
+    t.eq(id("LG Electronics", "LG TV", "0x01010101"), "LG Electronics LG TV 0x01010101");
+    t.eq(id("Chimei Innolux Corporation", "0x1406", null), "Chimei Innolux Corporation 0x1406 Unknown");
+    t.eq(id("Unknown", "Unknown", null), "DP-2", "uses the connector when nothing else is known");
+  }
+
+  function test_keyedByMonitor(t) {
+    const tv = {
+      id: "LG TV 1",
+      name: "DP-2"
+    };
+    const unnamed = {
+      id: "DP-3",
+      name: "DP-3"
+    };
+    const old = {
+      "DP-2": {
+        scale: 2
+      },
+      "DP-3": {
+        scale: 1
+      },
+      "HDMI-A-1": {
+        scale: 3
+      }
+    };
+    t.eq(Displays.keyedByMonitor(old, [tv, unnamed]), {
+      "DP-3": {
+        scale: 1
+      },
+      "HDMI-A-1": {
+        scale: 3
+      },
+      "LG TV 1": {
+        scale: 2
+      }
+    });
+    t.eq(Displays.keyedByMonitor({
+      "DP-2": {
+        scale: 2
+      },
+      "LG TV 1": {
+        scale: 1
+      }
+    }, [tv]), {
+      "LG TV 1": {
+        scale: 1
+      }
+    }, "a layout saved for the monitor wins");
+    const current = {
+      "LG TV 1": {
+        scale: 1
+      }
+    };
+    t.ok(Displays.keyedByMonitor(current, [tv]) === current, "nothing to move");
+  }
+
+  function test_kdlFor(t) {
+    const names = Displays.kdlFor({
+      "DP-2": {},
+      "LG TV 1": {},
+      "Acer \"X\" 2": {}
+    }).split("\n").filter(line => line.startsWith("output"));
+    t.eq(names, ['output "Acer \\"X\\" 2" {', 'output "LG TV 1" {', 'output "DP-2" {'], "connectors come last because niri uses the first match");
+  }
+
+  function test_parse_findsSavedLayoutOnAnotherConnector(t) {
+    const settings = Settings.values;
+    Settings.set("outputs", {
+      "LG TV 1": {
+        mode: "1920x1080@60.000",
+        scale: 2,
+        position: {
+          x: 300,
+          y: 40
+        }
+      }
+    });
+    Displays.parse(JSON.stringify({
+      "DP-7": {
+        name: "DP-7",
+        make: "LG",
+        model: "TV",
+        serial: "1",
+        modes: [],
+        current_mode: null,
+        logical: null
+      }
+    }));
+    t.eq(Displays.outputs.map(o => [o.name, o.scale, o.x, o.y]), [["DP-7", 2, 300, 40]]);
+    Settings.values = settings;
+    Displays.outputs = [];
+    Displays.draft = {};
+    Displays.fallback = "";
   }
 
   function test_parse(t) {
