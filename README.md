@@ -12,7 +12,7 @@ _minimal yet pretty. keyboard first. weeb approved._
 [![quickshell](https://img.shields.io/badge/quickshell-qml-41CD52?style=for-the-badge&logo=qt&logoColor=white)](https://quickshell.org)
 [![matugen](https://img.shields.io/badge/matugen-material%20you-D0BCFF?style=for-the-badge)](https://github.com/InioX/matugen)
 
-![platforms](https://img.shields.io/badge/platforms-NixOS%20·%20Arch%20·%20Debian%2013-1e1e2e?style=flat-square)
+![platforms](https://img.shields.io/badge/platforms-NixOS%20·%20Arch-1e1e2e?style=flat-square)
 [![license](https://img.shields.io/badge/license-MIT-1e1e2e?style=flat-square)](LICENSE)
 
 ![yurice](screenshots/larp_setup_with_normie_aura.png)
@@ -156,7 +156,7 @@ programs.yurice.desktop.quickshellPackage = pkgs.unstable.quickshell;  # home.ni
 programs.yurice.greeter.quickshellPackage = pkgs.unstable.quickshell;  # configuration.nix
 ```
 
-if you have libreoffice, give it to yurice too. it keeps one running in the background, so previewing a docx or pptx in nautilus takes under 2 s instead of up to 4 s. it costs about 500 MB of ram. on arch and debian `install.sh` does this by itself when libreoffice is installed.
+if you have libreoffice, give it to yurice too. it keeps one running in the background, so previewing a docx or pptx in nautilus takes under 2 s instead of up to 4 s. it costs about 500 MB of ram. on arch `install.sh` does this by itself when libreoffice is installed.
 
 ```nix
 programs.yurice.desktop.libreofficePackage = pkgs.libreoffice;  # home.nix
@@ -179,7 +179,7 @@ programs.yurice.wallpaperSync.enable = true;  # home.nix, macos only. regenerate
 </details>
 
 <details>
-<summary><b>arch / debian 13+</b></summary>
+<summary><b>arch</b></summary>
 
 the configs are symlinked into the repo, so clone it somewhere it can stay:
 
@@ -198,18 +198,7 @@ cd ~/yurice
 
 useful flags: `--dry-run`, `--no-packages`, `--upscaler=build|aur|release|none`, `-y`. see `./install.sh -h`.
 
-on debian, niri and xwayland-satellite are built from pinned upstream tags into `/usr/local`, and matugen comes from its upstream release (on non-x86_64 it's built too and needs rustc 1.88, newer than debian 13 has). kitty and neovim come from their upstream releases too while debian's are too old (kitty needs 0.46 for background blur).
 anything the script would overwrite is backed up first.
-
-<details>
-<summary>space and memory for the debian builds</summary>
-
-the rust builds run in `~/.cache/yurice-build` (not `/tmp`, which debian 13 keeps in ram at half its size) and are deleted after each one finishes. plan for:
-
-- **disk:** ~5 GB free on top of the packages.
-- **ram:** 4 GB at least, 8 GB is comfortable. cargo runs one job per core and linking niri is heavy, so on a small vm with many cores cap it: `CARGO_BUILD_JOBS=2 ./install.sh`.
-
-</details>
 
 </details>
 
@@ -279,7 +268,7 @@ danbooru allows you to change permissions for each key. to prevent problems in c
 - every color, size and duration in the shell comes from `Theme.qml`. no hardcoded values.
 - if two places need the same thing, it becomes one component in `components/`.
 - everything must work with the keyboard only.
-- dependencies change in `deps/arch`, `deps/debian` and `nix/packages.nix` together.
+- dependencies change in `deps/arch` and `nix/packages.nix` together.
 - yes i used claude code to build it, but you most likely don't realize how intentional and careful that was.
 
 see more details in [docs/PHILOSOPHY.md](docs/PHILOSOPHY.md).
@@ -300,7 +289,7 @@ see more details in [docs/PHILOSOPHY.md](docs/PHILOSOPHY.md).
 - [rosé pine cursors](https://github.com/rose-pine/cursors) - the default cursor.
 - [end-4's dots](https://github.com/end-4/dots-hyprland) and [iNiR](https://github.com/snowarch/inir) - for ideas and inspiration (iNiR is literally the i used the most on my thinkpad).
 - [AngelOS-Dotfiles](https://github.com/MixaDoDs/AngelOS-Dotfiles) - for showing me what claude code is capable of.
-- distro logos in fastfetch: the [debian open use logo](https://www.debian.org/logos/) (© Software in the Public Interest, LGPLv3+ or CC-BY-SA 3.0+), the [arch linux logo](https://archlinux.org/art/) (a trademark of arch linux, icon cut from the official svg), and the [nixos logo](https://github.com/NixOS/nixos-artwork/tree/master/logo) (by Tim Cuthbertson, CC-BY 4.0).
+- distro logos in fastfetch: the [arch linux logo](https://archlinux.org/art/) (a trademark of arch linux, icon cut from the official svg) and the [nixos logo](https://github.com/NixOS/nixos-artwork/tree/master/logo) (by Tim Cuthbertson, CC-BY 4.0).
 
 ---
 

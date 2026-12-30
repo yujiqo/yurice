@@ -10,7 +10,7 @@ yurice is a desktop for niri built with quickshell (QML), themed by matugen, plu
 
 - `config/quickshell/`: the shell. `theme/` (tokens), `components/` (reusable pieces), `services/` (singletons that talk to the system), `modules/` (the UI), `scripts/`, `shaders/`, `tests/`.
 - `config/niri/`, `config/matugen/` and one folder per terminal program.
-- `install.sh` and `deps/{arch,debian}/*.txt`: the Arch and Debian installer and its package lists.
+- `install.sh` and `deps/arch/*.txt`: the Arch installer and its package lists.
 - `flake.nix` and `nix/`: the NixOS and home-manager modules, with `nix/packages.nix` as the Nix package list.
 - `dist/`: greeter, systemd units and other files the installers place.
 - `tools/`: scripts you run by hand while developing, like `fastfetch-ascii.py`, which renders the fastfetch logos.
@@ -29,7 +29,7 @@ yurice is a desktop for niri built with quickshell (QML), themed by matugen, plu
 - Keep `//@ pragma Env QSG_RENDER_LOOP=basic` in `shell.qml` and `greeter.qml`. The threaded render loop crashes in `eglSwapBuffers` when a window's surface is destroyed mid-frame. Don't create windows or `ScreencopyView`s while `Displays.outputsSettling` is true, or Qt can crash in `surface_enter` on a removed output. Prefer always-mapped windows with an empty `mask` over toggling `visible`.
 - Keep the `Quickshell.inhibitReloadPopup()` calls in `shell.qml`. quickshell's built-in reload popup crashes the shell on Qt 6.12.
 - Every new file starts with `pragma ComponentBehavior: Bound`. Format QML with `qmlformat -w 2`.
-- Dependencies change in `deps/arch/`, `deps/debian/` and `nix/packages.nix` together. Pinned versions in `install.sh` change tag, commit, URL and SHA-256 together.
+- Dependencies change in `deps/arch/` and `nix/packages.nix` together. Pinned versions in `install.sh` change tag, commit, URL and SHA-256 together.
 - User files belong in the right place: settings in `~/.config/yurice/custom/quickshell/settings.json`, keys in `~/.config/yurice/*.key`, state in `~/.local/state/yurice/`, generated files in `~/.cache/yurice/`. Every config ends by loading its optional file from `~/.config/yurice/custom/`.
 
 ## Checks

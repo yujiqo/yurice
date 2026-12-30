@@ -30,7 +30,7 @@ Name the branch after what it does: `fix/…`, `feat/…`, `docs/…`. If `dev` 
 
 Install your clone the normal way, so your configs link into it:
 
-- On Arch or Debian, run `./install.sh` from your clone. Your `~/.config/niri`, `~/.config/quickshell` and the rest now point at your working copy.
+- On Arch, run `./install.sh` from your clone. Your `~/.config/niri`, `~/.config/quickshell` and the rest now point at your working copy.
 - On NixOS, set the home-manager option `programs.yurice.configDir` to your clone's config folder as a string, for example `"/home/you/yurice/config"`. A string makes the module link to the live folder instead of the Nix store (chapter 23), so edits apply without a rebuild.
 
 From then on, saving a QML file reloads the shell. A few commands you'll use all the time:
@@ -41,7 +41,7 @@ qs kill; qs -d         # restart the shell if a reload got stuck
 qs ipc call panel toggle battery   # open things without a keybind
 ```
 
-Because your real desktop runs your working copy, switching branches switches your desktop too. That's usually what you want. For changes that can lock you out, like the lock screen, the greeter or `install.sh`, test in a virtual machine first: `nixos-rebuild build-vm` on NixOS, or a fresh Arch or Debian VM for the installer. If the shell breaks while locked, [TROUBLESHOOTING](TROUBLESHOOTING.md) has the recovery steps.
+Because your real desktop runs your working copy, switching branches switches your desktop too. That's usually what you want. For changes that can lock you out, like the lock screen, the greeter or `install.sh`, test in a virtual machine first: `nixos-rebuild build-vm` on NixOS, or a fresh Arch VM for the installer. If the shell breaks while locked, [TROUBLESHOOTING](TROUBLESHOOTING.md) has the recovery steps.
 
 ## Making a change
 
@@ -100,9 +100,9 @@ Read chapter 9.
 
 ### A new dependency
 
-1. Add the package to `deps/arch/<component>.txt`, `deps/debian/<component>.txt` and `nix/packages.nix`, all three.
-2. If Debian doesn't package it, add a pinned upstream build or download to `install.sh`: the tag, commit or URL, and SHA-256 sit together at the top of the file. Use `fetch` and `fetch_source`, which check them (chapter 23).
-3. Run `./install.sh --dry-run` on both distros if you can.
+1. Add the package to `deps/arch/<component>.txt` and `nix/packages.nix`, both.
+2. If Arch doesn't package it, add a pinned upstream build or download to `install.sh`: the tag, commit or URL, and SHA-256 sit together at the top of the file. Use `fetch` and `fetch_source`, which check them (chapter 23).
+3. Run `./install.sh --dry-run` on Arch if you can.
 
 When bumping an existing pin, change the tag, commit, URL and SHA-256 together, and get the checksum from the file itself with `sha256sum`, not from a release page.
 

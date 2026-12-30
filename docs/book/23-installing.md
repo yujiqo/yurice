@@ -1,12 +1,12 @@
 # 23. Installing
 
-Part VI is about getting yurice onto a machine and keeping it working. There are two ways in: [`install.sh`](../../install.sh) for Arch and Debian, and a Nix flake for NixOS and home-manager. They install the same things and put configs in the same places, and this chapter goes through both.
+Part VI is about getting yurice onto a machine and keeping it working. There are two ways in: [`install.sh`](../../install.sh) for Arch, and a Nix flake for NixOS and home-manager. They install the same things and put configs in the same places, and this chapter goes through both.
 
 Both follow one rule: your configs are links into the repo, not copies. Editing a file in the repo changes your desktop, and `git pull` updates it. That's why the installer ends with "Keep the repo in place: your configs link into it."
 
 ## install.sh
 
-The script is plain POSIX `sh`, about 900 lines, with one function per job. `main` reads almost like the README:
+The script is plain POSIX `sh`, about 600 lines, with one function per job. `main` reads almost like the README:
 
 ```sh
 main() {
@@ -21,10 +21,6 @@ main() {
   say "installing:$components from $repo"
   [ "$dry" = 1 ] && say "dry run: nothing will be changed"
   install_packages
-  if [ "$distro" = debian ]; then
-    has desktop && install_debian_desktop_extras
-    has terminal && install_debian_terminal_extras
-  fi
   has desktop && install_upscaler
   has desktop && install_cursor_theme
   has desktop && install_desktop
@@ -34,7 +30,7 @@ main() {
 }
 ```
 
-[`install.sh:926-953`](../../install.sh#L926-L953)
+[`install.sh:593-616`](../../install.sh#L593-L616)
 
 ### Components
 
@@ -42,47 +38,29 @@ There are three components: `desktop` (niri, quickshell, matugen, clipboard hist
 
 ### Checking the system
 
-`check_system` refuses to run as root (it calls `sudo` itself when it needs to, so files in your home stay yours), reads `/etc/os-release`, and accepts Arch and anything based on it, or Debian 13 (trixie) and newer. Anything else gets a clear error, and NixOS gets pointed at the flake.
+`check_system` refuses to run as root (it calls `sudo` itself when it needs to, so files in your home stay yours), reads `/etc/os-release`, and accepts Arch and anything based on it. Anything else gets a clear error, and NixOS gets pointed at the flake. `--uninstall` skips the distro check, because older versions also supported Debian, and those installs still need a way to be removed.
 
 ### Packages
 
-Package lists are plain text files in [`deps/`](../../deps), one per distro and component:
+Package lists are plain text files in [`deps/arch/`](../../deps/arch), one per component:
 
 ```text
 deps/
-├── arch/
-│   ├── desktop.txt
-│   ├── greeter.txt
-│   ├── terminal.txt
-│   ├── upscaler-build.txt
-│   └── upscaler-release.txt
-└── debian/
-    ├── backports.txt
-    ├── desktop-build.txt
+└── arch/
     ├── desktop.txt
     ├── greeter.txt
     ├── terminal.txt
+    ├── upscaler-build.txt
     └── upscaler-release.txt
 ```
 
-`install_packages` joins the lists for the chosen components, removes duplicates, and installs them all in one `pacman -S --needed` or `apt-get install`. Keeping them as files means adding a dependency is a one-line change, and it's easy to see the two distros side by side. [`nix/packages.nix`](../../nix/packages.nix) is the third list. When you add a dependency, all three should change together.
+`install_packages` joins the lists for the chosen components, removes duplicates, and installs them all in one `pacman -S --needed`. Keeping them as files means adding a dependency is a one-line change. [`nix/packages.nix`](../../nix/packages.nix) is the other list. When you add a dependency, both should change together.
 
 `--no-packages` skips this step, for when you manage packages yourself.
 
-### What Debian doesn't have
+### Pinned downloads
 
-Arch packages everything yurice needs. Debian 13 doesn't package niri, xwayland-satellite or matugen at all, quickshell comes from trixie-backports, and its kitty and neovim are too old for the configs. Debian also names some tools differently, so the script links `bat` and `fd` to Debian's `batcat` and `fdfind`. For those, the script builds or downloads pinned upstream versions into `/usr/local`, and the pins are at the top of the file:
-
-```sh
-niri_tag=v26.04
-niri_rev=8ed0da44d974c32c6877d2f4630c314da0717ecb
-...
-matugen_url=https://github.com/InioX/matugen/releases/download/v4.2.0/matugen-4.2.0-x86_64.tar.gz
-matugen_sha256=a2e3b50e49ed6439999ba3c252ed04fabd98ee4e9d12e5e5dff2e66370569751
-nvim_version=v0.12.6
-```
-
-[`install.sh:17-25`](../../install.sh#L17-L25)
+Arch packages almost everything yurice needs. The exceptions are the Rosé Pine cursors and the wallpaper upscaler, which are only in the AUR. For those, the script downloads or builds pinned upstream versions into `/usr/local`, and the pins are at the top of the file.
 
 Every download is checked against a SHA-256, and every source build against a commit:
 
@@ -99,19 +77,19 @@ fetch_source() {
 }
 ```
 
-[`install.sh:167-176`](../../install.sh#L167-L176)
+[`install.sh:134-143`](../../install.sh#L134-L143)
 
-A tag on GitHub can be moved to point at different code. Checking that the tag still resolves to the commit that was tested means the build is exactly what was tested, or nothing at all. The same goes for the fonts (Agave Nerd Font, Material Symbols), the adw-gtk3 theme, and the Rosé Pine cursors. Rosé Pine is only in the AUR on Arch and not packaged by Debian, so on both `install_cursor_theme` downloads `BreezeX-RosePine-Linux.tar.xz` and `BreezeX-RosePineDawn-Linux.tar.xz` from the v1.1.0 release of [rose-pine/cursors](https://github.com/rose-pine/cursors), checks each against its SHA-256, and unpacks them into `/usr/local/share/icons`, where niri and the greeter find them.
+A tag on GitHub can be moved to point at different code. Checking that the tag still resolves to the commit that was tested means the build is exactly what was tested, or nothing at all. `install_cursor_theme` downloads `BreezeX-RosePine-Linux.tar.xz` and `BreezeX-RosePineDawn-Linux.tar.xz` from the v1.1.0 release of [rose-pine/cursors](https://github.com/rose-pine/cursors), checks each against its SHA-256, and unpacks them into `/usr/local/share/icons`, where niri and the greeter find them.
 
-Rust programs are built with `cargo build --release --locked` in `~/.cache/yurice-build`, not in `/tmp`, which on Debian 13 is a small RAM disk that a niri build would fill. Tools that are already installed are skipped.
+Source builds run in `~/.cache/yurice-build`. Tools that are already installed are skipped.
 
 ### The upscaler
 
 `realesrgan-ncnn-vulkan` (chapter 17) is the one dependency with a choice, `--upscaler=`:
 
-- `build` compiles it from a pinned upstream commit against Arch's own `ncnn` and Vulkan libraries. This is the default on Arch.
+- `build` compiles it from a pinned upstream commit against Arch's own `ncnn` and Vulkan libraries. This is the default.
 - `aur` installs `realesrgan-ncnn-vulkan-bin` with paru or yay.
-- `release` downloads the prebuilt upstream binary, x86_64 only. This is the default on Debian.
+- `release` downloads the prebuilt upstream binary, x86_64 only.
 - `none` skips it, and the upscale button won't work.
 
 ### Linking configs
@@ -138,11 +116,11 @@ link() {
 }
 ```
 
-[`install.sh:149-165`](../../install.sh#L149-L165)
+[`install.sh:116-132`](../../install.sh#L116-L132)
 
 If the link already exists, nothing happens, so running the script again is safe. If something else is there, your old niri config say, it's moved to `~/.local/state/yurice/backup/<date>/` with its path kept, not deleted.
 
-Besides the links, the desktop step creates `~/.config/yurice/custom/`, installs the cliphist and polkit agent user services, sets the GTK icon theme and hides title bar buttons, copies the bundled wallpapers into `~/Pictures/Wallpapers` (once, and never over your own files), and enables Bluetooth, power profiles and NetworkManager. If another network manager is running, it asks before switching, since the Wi-Fi panel only works with NetworkManager. If LibreOffice is installed and its Python bridge imports, it also sets up fast office file previews (see [The home-manager module](#the-home-manager-module) for how they work): it writes the shim to `~/.local/share/yurice/sushi/libreoffice`, puts that folder first on the previewer's `PATH` with a D-Bus service file in `~/.local/share/dbus-1/services/` that overrides the system one, and enables `yurice-office.service`. On Debian the bridge is the `python3-uno` package. The terminal step writes `kitty.local.conf` with your fish path (chapter 22) and offers to make fish your login shell.
+Besides the links, the desktop step creates `~/.config/yurice/custom/`, installs the cliphist and polkit agent user services, sets the GTK icon theme and hides title bar buttons, copies the bundled wallpapers into `~/Pictures/Wallpapers` (once, and never over your own files), and enables Bluetooth, power profiles and NetworkManager. If another network manager is running, it asks before switching, since the Wi-Fi panel only works with NetworkManager. If LibreOffice is installed and its Python bridge imports, it also sets up fast office file previews (see [The home-manager module](#the-home-manager-module) for how they work): it writes the shim to `~/.local/share/yurice/sushi/libreoffice`, puts that folder first on the previewer's `PATH` with a D-Bus service file in `~/.local/share/dbus-1/services/` that overrides the system one, and enables `yurice-office.service`. The terminal step writes `kitty.local.conf` with your fish path (chapter 22) and offers to make fish your login shell.
 
 ### Remembering everything
 
@@ -156,9 +134,9 @@ record() {
 }
 ```
 
-[`install.sh:120-124`](../../install.sh#L120-L124)
+[`install.sh:87-91`](../../install.sh#L87-L91)
 
-Lines look like `link /home/you/.config/niri`, `file …`, `system /usr/local/bin/niri`, `unit yurice-cliphist.service`, `greetd-config` or `previous-dm sddm.service`. Each line is added only once, so running the installer twice doesn't duplicate anything. This is what makes uninstalling exact.
+Lines look like `link /home/you/.config/niri`, `file …`, `system /etc/yurice`, `unit yurice-cliphist.service`, `greetd-config` or `previous-dm sddm.service`. Each line is added only once, so running the installer twice doesn't duplicate anything. This is what makes uninstalling exact.
 
 ### Dry runs
 
@@ -192,7 +170,7 @@ The greeter is a copy, not a link, so after `git pull` you re-run `./install.sh 
     esac
 ```
 
-[`install.sh:899-913`](../../install.sh#L899-L913)
+[`install.sh:566-580`](../../install.sh#L566-L580)
 
 Links are removed only if they're still links, and the newest backup of each is moved back. Your old greetd config and your old display manager come back. Packages stay installed, since other programs may need them, and the backups folder is kept in case you want something from it. Your `custom/` folder, state and wallpapers aren't in the manifest, so they're never touched.
 

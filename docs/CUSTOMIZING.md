@@ -183,7 +183,7 @@ Keys live in plain text files in `~/.config/yurice/`, outside `custom/`, the she
 
 The greeter runs its own small niri session, so your `custom/niri/` files don't reach it. To set output scaling or other niri settings for the login screen:
 
-- **Arch / Debian:** write it to `/etc/yurice/greeter-local.kdl`. The greeter's niri config includes that file if it exists.
+- **Arch:** write it to `/etc/yurice/greeter-local.kdl`. The greeter's niri config includes that file if it exists.
 - **NixOS:** use the option:
 
   ```nix

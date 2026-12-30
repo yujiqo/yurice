@@ -15,6 +15,10 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 - bloknot.nvim replaces markdown-plus.nvim and image.nvim in neovim. all markdown files now open rendered, with images shown below their line, and `Space no` switches to the markdown code and back. some editing keys changed: strikethrough is now `Space ms` (was `Space mS`) and inline code is `Space mc` (was ``Space m` ``).
 - switching between "Box" and "Rounded" in the settings now animates the shell's corners instead of jumping.
 
+### Removed
+
+- debian support. `install.sh` now only installs on arch, and the debian logo in `fastfetch` is gone. if you already run yurice on debian, stay on 1.5.1, or remove it with `./install.sh --uninstall`, which still works there.
+
 ### Fixed
 
 - monitors keep their saved resolution, scale, rotation and position when they come back on another port. the display settings now save them by make, model and serial number instead of port names like `DP-2`. a layout you already saved is converted the first time each monitor is connected, which rewrites `custom/niri/outputs.kdl`, so copy any edits you made there by hand first.

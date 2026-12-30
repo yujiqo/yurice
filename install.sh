@@ -14,26 +14,6 @@ upscaler_rev=37026f49824c5cf84062e7c6a5dd71445dcf610f
 upscaler_url=https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-ubuntu.zip
 upscaler_sha256=e5aa6eb131234b87c0c51f82b89390f5e3e642b7b70f2b9bbe95b6a285a40c96
 
-niri_tag=v26.04
-niri_rev=8ed0da44d974c32c6877d2f4630c314da0717ecb
-satellite_tag=v0.8.3
-satellite_rev=b83eab900644e4c7c77982ce3d44cb490f0c5e1d
-matugen_tag=v4.2.0
-matugen_rev=bb27a35d7f9e0f57cf638703f3d8e3182aed0304
-matugen_url=https://github.com/InioX/matugen/releases/download/v4.2.0/matugen-4.2.0-x86_64.tar.gz
-matugen_sha256=a2e3b50e49ed6439999ba3c252ed04fabd98ee4e9d12e5e5dff2e66370569751
-nvim_version=v0.12.6
-nvim_sha256_x86_64=474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87
-nvim_sha256_arm64=8f1f64a0bdb97247034038c3823c6cbad5bdf9ecd5751b85494b71c3ee04c815
-kitty_version=0.49.2
-kitty_sha256_x86_64=d573618b911e9c461bd421b96c13c74c7f1cb2f1ac9c327818d4ff84366cf5c6
-kitty_sha256_arm64=0c81a995614426cccf0fecaf7d104d47cd63bbccf173d14976e9f92e3d60fce6
-agave_url=https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/Agave.tar.xz
-agave_sha256=0b29420ed47a4cc9bc2743d454ef17ea645ae31e6c348e86154d994b6ccc756e
-symbols_url='https://raw.githubusercontent.com/google/material-design-icons/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/variablefont/MaterialSymbolsSharp%5BFILL,GRAD,opsz,wght%5D.ttf'
-symbols_sha256=1fd72f99ec1f44ec461c74f99341c1dcfa8c140d7087a2902e747d4ee01e379b
-adw_url=https://github.com/lassekongo83/adw-gtk3/releases/download/v6.5/adw-gtk3v6.5.tar.xz
-adw_sha256=a81780fadfc432be0fc3d89c4ebb41aa28e4f032d42c36f9789c57dd10cfa41c
 rosepine_base=https://github.com/rose-pine/cursors/releases/download/v1.1.0
 rosepine_sha256=b330d59ce8e0e460209f638a97ce772b78d9e6b56ccf63c8a50e9d941289a1af
 rosepine_dawn_sha256=85a9dfc31f68a13d536e67200abeb72956300b5388cd3c239b1ce2e198dcadd8
@@ -44,15 +24,12 @@ assume_yes=0
 uninstall=0
 components=""
 upscaler=""
-distro=""
-codename=""
-backports=""
 
 usage() {
   cat <<EOF
 Usage: ./install.sh [components] [options]
 
-Supports Arch Linux and Debian 13 (trixie) or newer.
+Supports Arch Linux.
 
 Components (prompted for when none are given):
   desktop     niri, quickshell, matugen theming, clipboard history, wallpapers
@@ -64,24 +41,14 @@ Options:
   --no-packages   skip installing packages from the distro repositories
   --upscaler=MODE how to get the wallpaper upscaler (desktop only):
                     build    compile it from upstream source with official
-                             repo libraries (Arch only, default there)
+                             repo libraries (default)
                     aur      install realesrgan-ncnn-vulkan-bin with paru/yay
-                             (Arch only)
                     release  install the prebuilt upstream binary (x86_64
-                             only, default on Debian)
+                             only)
                     none     skip it; wallpaper upscaling will not work
   -y, --yes       answer yes to every question
   --uninstall     remove the links, files and units this script created
   -h, --help      show this help
-
-On Debian, niri and xwayland-satellite are built from pinned upstream
-sources, and matugen, the fonts and the adw-gtk3 theme are fetched from
-their upstream releases, all into $prefix. matugen is built from source
-too on anything but x86_64, which needs rustc 1.88. Source builds run in
-$build_root
-instead of /tmp, which is a small tmpfs on Debian 13. kitty and neovim
-also come from upstream releases while Debian's are too old for the
-configs (kitty before 0.46 has no background blur).
 EOF
 }
 
@@ -185,11 +152,6 @@ clean_build_dir() {
   rmdir "$build_root" 2>/dev/null || true
 }
 
-install_system() {
-  sudo install -D -m "$1" "$2" "$3"
-  record "system $3"
-}
-
 parse_args() {
   for arg in "$@"; do
     case $arg in
@@ -213,43 +175,20 @@ parse_args() {
 
 check_system() {
   [ "$(id -u)" -ne 0 ] || die "run this as your own user; it calls sudo when it needs to"
+  [ "$uninstall" = 0 ] || return 0
   [ -r /etc/os-release ] || die "cannot read /etc/os-release"
-  ID="" ID_LIKE="" VERSION_CODENAME=""
+  ID="" ID_LIKE=""
   . /etc/os-release
-  codename=$VERSION_CODENAME
-  if [ "$ID" = debian ]; then
-    distro=debian
-    case $codename in
-      buster | bullseye | bookworm) die "install.sh needs Debian 13 (trixie) or newer" ;;
-      trixie) backports=trixie-backports ;;
-    esac
-  else
-    case " $ID $ID_LIKE " in
-      *" arch "*) distro=arch ;;
-      *) die "install.sh supports Arch Linux and Debian only. On NixOS, use the flake modules instead." ;;
-    esac
-  fi
+  case " $ID $ID_LIKE " in
+    *" arch "*) ;;
+    *) die "install.sh supports Arch Linux only. On NixOS, use the flake modules instead." ;;
+  esac
 }
 
 choose_upscaler() {
-  if [ -z "$upscaler" ]; then
-    case $distro in
-      arch) upscaler=build ;;
-      debian)
-        if [ "$(uname -m)" = x86_64 ]; then
-          upscaler=release
-        else
-          warn "there is no prebuilt upscaler for $(uname -m); wallpaper upscaling will not work"
-          upscaler=none
-        fi
-        ;;
-    esac
-  fi
-  case $distro:$upscaler in
-    debian:build | debian:aur) die "--upscaler=$upscaler is Arch only; use --upscaler=release or --upscaler=none" ;;
-  esac
+  [ -n "$upscaler" ] || upscaler=build
   if [ "$upscaler" = release ] && [ "$(uname -m)" != x86_64 ]; then
-    die "the prebuilt upscaler is x86_64 only; use --upscaler=none"
+    die "the prebuilt upscaler is x86_64 only; use --upscaler=build or --upscaler=none"
   fi
 }
 
@@ -266,148 +205,22 @@ choose_components() {
 }
 
 package_list() {
-  [ -f "$repo/deps/$distro/$1.txt" ] || return 0
-  grep -v '^[[:space:]]*$' "$repo/deps/$distro/$1.txt"
+  [ -f "$repo/deps/arch/$1.txt" ] || return 0
+  grep -v '^[[:space:]]*$' "$repo/deps/arch/$1.txt"
 }
 
 install_packages() {
   [ "$packages" = 1 ] || return 0
   lists=$components
-  if has desktop; then
-    lists="$lists upscaler-$upscaler"
-    [ "$distro" = debian ] && lists="$lists desktop-build"
-  fi
+  has desktop && lists="$lists upscaler-$upscaler"
   official=$(for list in $lists; do package_list "$list"; done | sort -u | tr '\n' ' ')
-
-  case $distro in
-    arch)
-      say "installing packages from the official repositories"
-      run sudo pacman -S --needed $official
-      ;;
-    debian) install_debian_packages ;;
-  esac
+  say "installing packages from the official repositories"
+  run sudo pacman -S --needed $official
 }
-
-install_debian_packages() {
-  has desktop && [ -n "$backports" ] && enable_backports
-  say "refreshing the package index"
-  run sudo apt-get update
-  say "installing packages from the Debian repositories"
-  run sudo apt-get install $official
-
-  if has desktop; then
-    backported=$(package_list backports | tr '\n' ' ')
-    if [ -n "$backports" ]; then
-      run sudo apt-get install -t "$backports" $backported
-    else
-      run sudo apt-get install $backported
-    fi
-  fi
-
-  if has terminal; then
-    if apt_candidate_at_least neovim 0.11; then
-      run sudo apt-get install neovim
-    else
-      install_neovim_release
-    fi
-  fi
-
-  if apt_candidate_at_least kitty 0.46; then
-    run sudo apt-get install kitty
-  else
-    install_kitty_release
-  fi
-}
-
-apt_candidate_at_least() {
-  candidate=$(apt-cache policy "$1" 2>/dev/null | sed -n 's/^ *Candidate: //p')
-  [ -n "$candidate" ] && [ "$candidate" != "(none)" ] && dpkg --compare-versions "$candidate" ge "$2"
-}
-
-install_kitty_release() (
-  case $(uname -m) in
-    x86_64) arch=x86_64 sha=$kitty_sha256_x86_64 ;;
-    aarch64) arch=arm64 sha=$kitty_sha256_arm64 ;;
-    *)
-      warn "Debian's kitty is older than 0.46 and there is no upstream build for $(uname -m); installing it anyway, without background blur"
-      run sudo apt-get install kitty
-      exit 0
-      ;;
-  esac
-  dir=$prefix/lib/yurice-kitty
-  if [ -x "$dir/bin/kitty" ] && "$dir/bin/kitty" --version 2>/dev/null | grep -qF "kitty $kitty_version "; then
-    say "kitty $kitty_version already installed in $dir"
-    exit 0
-  fi
-  say "installing kitty $kitty_version from upstream (Debian's is older than 0.46, which background blur needs)"
-  if [ "$dry" = 1 ]; then
-    printf '  + fetch kitty %s for %s into %s\n' "$kitty_version" "$arch" "$dir"
-    exit 0
-  fi
-  work=$(mktemp -d)
-  trap 'rm -rf "$work"' EXIT
-  fetch "https://github.com/kovidgoyal/kitty/releases/download/v$kitty_version/kitty-$kitty_version-$arch.txz" "$sha" "$work/kitty.txz"
-  mkdir "$work/kitty"
-  tar -xJf "$work/kitty.txz" -C "$work/kitty"
-  sudo rm -rf "$dir"
-  sudo mkdir -p "$prefix/bin" "$prefix/lib" "$prefix/share/applications" "$prefix/share/icons/hicolor/256x256/apps" "$prefix/share/icons/hicolor/scalable/apps"
-  sudo cp -r "$work/kitty" "$dir"
-  record "system $dir"
-  for name in kitty kitten; do
-    sudo ln -sfn "$dir/bin/$name" "$prefix/bin/$name"
-    record "system $prefix/bin/$name"
-  done
-  for file in applications/kitty.desktop applications/kitty-open.desktop icons/hicolor/256x256/apps/kitty.png icons/hicolor/scalable/apps/kitty.svg; do
-    sudo ln -sfn "$dir/share/$file" "$prefix/share/$file"
-    record "system $prefix/share/$file"
-  done
-)
-
-enable_backports() {
-  if grep -rqsE "^[^#]*$backports" /etc/apt/sources.list /etc/apt/sources.list.d/; then
-    return 0
-  fi
-  warn "quickshell is only in $backports on Debian $codename, which is not enabled"
-  ask "Enable $backports?" || die "the desktop needs quickshell from $backports"
-  write_system /etc/apt/sources.list.d/yurice-backports.sources 644 <<EOF
-Types: deb
-URIs: http://deb.debian.org/debian
-Suites: $backports
-Components: main
-Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
-EOF
-}
-
-install_neovim_release() (
-  case $(uname -m) in
-    x86_64) arch=x86_64 sha=$nvim_sha256_x86_64 ;;
-    aarch64) arch=arm64 sha=$nvim_sha256_arm64 ;;
-    *) die "Debian's neovim is too old for the config and there is no upstream build for $(uname -m)" ;;
-  esac
-  dir=$prefix/lib/yurice-nvim
-  say "installing neovim $nvim_version from upstream (Debian's is older than 0.11)"
-  if [ "$dry" = 1 ]; then
-    printf '  + fetch neovim %s for %s into %s\n' "$nvim_version" "$arch" "$dir"
-    exit 0
-  fi
-  work=$(mktemp -d)
-  trap 'rm -rf "$work"' EXIT
-  fetch "https://github.com/neovim/neovim/releases/download/$nvim_version/nvim-linux-$arch.tar.gz" "$sha" "$work/nvim.tar.gz"
-  tar -xzf "$work/nvim.tar.gz" -C "$work"
-  sudo rm -rf "$dir"
-  sudo mkdir -p "$prefix/bin"
-  sudo cp -r "$work/nvim-linux-$arch" "$dir"
-  sudo ln -sfn "$dir/bin/nvim" "$prefix/bin/nvim"
-  record "system $dir"
-  record "system $prefix/bin/nvim"
-)
 
 install_upscaler() {
   if [ "$upscaler" != none ] && ! ls /usr/share/vulkan/icd.d/*.json >/dev/null 2>&1; then
-    case $distro in
-      arch) warn "no Vulkan driver found; the upscaler needs one (vulkan-intel, vulkan-radeon or nvidia-utils)" ;;
-      debian) warn "no Vulkan driver found; the upscaler needs one (mesa-vulkan-drivers or nvidia-vulkan-icd)" ;;
-    esac
+    warn "no Vulkan driver found; the upscaler needs one (vulkan-intel, vulkan-radeon or nvidia-utils)"
   fi
   case $upscaler in
     none)
@@ -498,102 +311,6 @@ install_upscaler_release() (
   record "system $prefix/bin/realesrgan-ncnn-vulkan"
 )
 
-cargo_build() {
-  CARGO_HOME="$1/cargo" cargo build --release --locked \
-    --manifest-path "$1/src/Cargo.toml" --target-dir "$1/target"
-}
-
-build_niri() (
-  if command -v niri >/dev/null 2>&1; then
-    say "niri already installed at $(command -v niri)"
-    exit 0
-  fi
-  say "building niri $niri_tag from source (this takes a while)"
-  if [ "$dry" = 1 ]; then
-    printf '  + build niri %s into %s\n' "$niri_rev" "$prefix"
-    exit 0
-  fi
-  work=$(build_dir)
-  trap 'clean_build_dir "$work"' EXIT
-  fetch_source "$work/src" https://github.com/niri-wm/niri "$niri_tag" "$niri_rev"
-  cargo_build "$work"
-  res=$work/src/resources
-  install_system 755 "$work/target/release/niri" "$prefix/bin/niri"
-  install_system 755 "$res/niri-session" "$prefix/bin/niri-session"
-  install_system 644 "$res/niri.desktop" "$prefix/share/wayland-sessions/niri.desktop"
-  install_system 644 "$res/niri.service" "$prefix/lib/systemd/user/niri.service"
-  install_system 644 "$res/niri-shutdown.target" "$prefix/lib/systemd/user/niri-shutdown.target"
-  install_system 644 "$res/niri-portals.conf" /etc/xdg/xdg-desktop-portal/niri-portals.conf
-)
-
-build_rust_tool() (
-  name=$1
-  url=$2
-  tag=$3
-  rev=$4
-  if command -v "$name" >/dev/null 2>&1; then
-    say "$name already installed at $(command -v "$name")"
-    exit 0
-  fi
-  say "building $name $tag from source"
-  if [ "$dry" = 1 ]; then
-    printf '  + build %s %s into %s\n' "$name" "$rev" "$prefix/bin/$name"
-    exit 0
-  fi
-  work=$(build_dir)
-  trap 'clean_build_dir "$work"' EXIT
-  fetch_source "$work/src" "$url" "$tag" "$rev"
-  cargo_build "$work"
-  install_system 755 "$work/target/release/$name" "$prefix/bin/$name"
-)
-
-has_font() {
-  fc-list : family 2>/dev/null | grep -qF "$1"
-}
-
-install_font() (
-  family=$1
-  url=$2
-  sha=$3
-  dir=$prefix/share/fonts/yurice
-  has_font "$family" && exit 0
-  say "installing the $family font"
-  if [ "$dry" = 1 ]; then
-    printf '  + fetch %s into %s\n' "$url" "$dir"
-    exit 0
-  fi
-  work=$(mktemp -d)
-  trap 'rm -rf "$work"' EXIT
-  file=$work/$(basename "$url" | sed 's/%5B/[/g; s/%5D/]/g')
-  fetch "$url" "$sha" "$file"
-  sudo install -d "$dir"
-  case $file in
-    *.tar.xz) sudo tar -xJf "$file" -C "$dir" --wildcards '*.ttf' ;;
-    *) sudo install -m644 "$file" "$dir/" ;;
-  esac
-  record "system $dir"
-  sudo fc-cache -f "$dir"
-)
-
-install_gtk_theme() (
-  dir=$prefix/share/themes
-  if [ -d /usr/share/themes/adw-gtk3 ] || [ -d "$dir/adw-gtk3" ]; then
-    exit 0
-  fi
-  say "installing the adw-gtk3 theme"
-  if [ "$dry" = 1 ]; then
-    printf '  + fetch %s into %s\n' "$adw_url" "$dir"
-    exit 0
-  fi
-  work=$(mktemp -d)
-  trap 'rm -rf "$work"' EXIT
-  fetch "$adw_url" "$adw_sha256" "$work/adw-gtk3.tar.xz"
-  sudo install -d "$dir"
-  sudo tar -xJf "$work/adw-gtk3.tar.xz" -C "$dir"
-  record "system $dir/adw-gtk3"
-  record "system $dir/adw-gtk3-dark"
-)
-
 install_cursor_theme() (
   dir=$prefix/share/icons
   if [ -d /usr/share/icons/BreezeX-RosePine-Linux ] || [ -d "$dir/BreezeX-RosePine-Linux" ]; then
@@ -615,48 +332,6 @@ install_cursor_theme() (
   done
 )
 
-install_matugen_release() (
-  if command -v matugen >/dev/null 2>&1; then
-    say "matugen already installed at $(command -v matugen)"
-    exit 0
-  fi
-  say "installing matugen $matugen_tag from upstream"
-  if [ "$dry" = 1 ]; then
-    printf '  + fetch %s (sha256 %s) into %s\n' "$matugen_url" "$matugen_sha256" "$prefix/bin/matugen"
-    exit 0
-  fi
-  work=$(mktemp -d)
-  trap 'rm -rf "$work"' EXIT
-  fetch "$matugen_url" "$matugen_sha256" "$work/matugen.tar.gz"
-  tar -xzf "$work/matugen.tar.gz" -C "$work" matugen
-  install_system 755 "$work/matugen" "$prefix/bin/matugen"
-)
-
-install_debian_desktop_extras() {
-  build_niri
-  build_rust_tool xwayland-satellite https://github.com/Supreeeme/xwayland-satellite "$satellite_tag" "$satellite_rev"
-  if [ "$(uname -m)" = x86_64 ]; then
-    install_matugen_release
-  else
-    build_rust_tool matugen https://github.com/InioX/matugen "$matugen_tag" "$matugen_rev"
-  fi
-  install_font "Agave Nerd Font" "$agave_url" "$agave_sha256"
-  install_font "Material Symbols Sharp" "$symbols_url" "$symbols_sha256"
-  install_gtk_theme
-}
-
-install_debian_terminal_extras() {
-  install_font "Agave Nerd Font" "$agave_url" "$agave_sha256"
-  for pair in bat:batcat fd:fdfind; do
-    name=${pair%%:*}
-    debian_name=${pair#*:}
-    command -v "$name" >/dev/null 2>&1 && continue
-    run sudo mkdir -p "$prefix/bin"
-    run sudo ln -sfn "/usr/bin/$debian_name" "$prefix/bin/$name"
-    record "system $prefix/bin/$name"
-  done
-}
-
 enable_system_service() {
   if systemctl is-enabled -q "$1" 2>/dev/null; then
     return 0
@@ -670,7 +345,7 @@ install_office_previews() {
   [ -n "$soffice" ] && [ -f "$previewer_service" ] || return 0
   program=$(dirname "$(readlink -f "$soffice")")
   if [ ! -f "$program/fundamentalrc" ] || ! python3 -c "import sys; sys.path.insert(0, '$program'); import uno" 2>/dev/null; then
-    warn "libreoffice has no python bridge, so office previews stay slow. On Debian, install python3-uno and run this again"
+    warn "libreoffice has no python bridge, so office previews stay slow"
     return 0
   fi
 
@@ -717,7 +392,6 @@ install_desktop() {
   agent=""
   for candidate in \
     /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 \
-    /usr/libexec/polkit-mate-authentication-agent-1 \
     /usr/lib/mate-polkit/polkit-mate-authentication-agent-1; do
     if [ -x "$candidate" ]; then
       agent=$candidate
@@ -764,9 +438,6 @@ install_desktop() {
       run sudo systemctl enable NetworkManager.service
     fi
   fi
-  if [ "$distro" = debian ] && grep -E '^[[:space:]]*iface[[:space:]]' /etc/network/interfaces 2>/dev/null | grep -qvE 'iface[[:space:]]+lo[[:space:]]'; then
-    warn "interfaces set up in /etc/network/interfaces are left to ifupdown and will not show in the wifi panel; remove them there to let NetworkManager manage them"
-  fi
 
   nm_daemon=$(command -v NetworkManager || echo /usr/sbin/NetworkManager)
   if [ -x "$nm_daemon" ] && ! "$nm_daemon" --print-config 2>/dev/null | grep -qE "^[[:space:]]*uri="; then
@@ -804,10 +475,6 @@ install_terminal() {
 }
 
 install_greeter() {
-  case $distro in
-    arch) greeter_user=greeter ;;
-    debian) greeter_user=_greetd ;;
-  esac
   say "installing the greeter (sudo)"
   run sudo rm -rf "$greeter_share/quickshell"
   run sudo install -d "$greeter_share"
@@ -833,7 +500,7 @@ EOF
 
   write_system /etc/tmpfiles.d/yurice.conf 644 <<EOF
 d /var/lib/yurice 0755 root root -
-d /var/lib/yurice/greeter 0755 $greeter_user $greeter_user -
+d /var/lib/yurice/greeter 0755 greeter greeter -
 d /var/lib/yurice/users 0755 root root -
 d /var/lib/yurice/users/$(id -un) 0755 $(id -un) $(id -gn) -
 EOF
@@ -848,7 +515,7 @@ vt = 1
 
 [default_session]
 command = "/etc/yurice/greeter-session.sh"
-user = "$greeter_user"
+user = "greeter"
 EOF
   record "greetd-config"
 
@@ -935,10 +602,6 @@ main() {
   say "installing:$components from $repo"
   [ "$dry" = 1 ] && say "dry run: nothing will be changed"
   install_packages
-  if [ "$distro" = debian ]; then
-    has desktop && install_debian_desktop_extras
-    has terminal && install_debian_terminal_extras
-  fi
   has desktop && install_upscaler
   has desktop && install_cursor_theme
   has desktop && install_desktop

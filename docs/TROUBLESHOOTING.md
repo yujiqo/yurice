@@ -65,7 +65,7 @@ command -v realesrgan-ncnn-vulkan   # is it installed?
 vulkaninfo --summary                # does Vulkan see your GPU?
 ```
 
-- If you installed with `--upscaler=none`, re-run `./install.sh desktop --upscaler=build` (Arch) or `--upscaler=release` (Debian, x86_64 only).
+- If you installed with `--upscaler=none`, re-run `./install.sh desktop --upscaler=build`, or `--upscaler=release` for the prebuilt one (x86_64 only).
 - Without a GPU driver, install your distro's Vulkan package (`vulkan-intel`, `vulkan-radeon`, `mesa-vulkan-drivers`, `nvidia-utils`…).
 - If the result comes out black or broken, the script notices, and the original wallpaper is kept.
 
@@ -100,7 +100,7 @@ journalctl -b -u greetd
 
 To get your old login manager back:
 
-- **Arch / Debian:** `./install.sh --uninstall` restores `/etc/greetd/config.toml` and re-enables the display manager that was there before. To remove only the greeter, disable greetd and enable your old one by hand (`sudo systemctl disable greetd && sudo systemctl enable gdm`, for example).
+- **Arch:** `./install.sh --uninstall` restores `/etc/greetd/config.toml` and re-enables the display manager that was there before. To remove only the greeter, disable greetd and enable your old one by hand (`sudo systemctl disable greetd && sudo systemctl enable gdm`, for example).
 - **NixOS:** set `programs.yurice.greeter.enable = false;` and rebuild, or boot the previous generation.
 
 If the greeter starts but at the wrong scale, see [CUSTOMIZING → The greeter](CUSTOMIZING.md#the-greeter).
@@ -113,9 +113,9 @@ This dialog comes from gnome-keyring, which keeps saved passwords for apps like 
 journalctl -b | grep gkr-pam
 ```
 
-- `stashed password to try later in open session`: the keyring daemon had stopped, and the lock screen couldn't start it again. The NixOS module handles this. On Arch and Debian, find the `auth optional pam_gnome_keyring.so` line in `/etc/pam.d/login` or a file it includes, and add `auto_start` to the end of it.
+- `stashed password to try later in open session`: the keyring daemon had stopped, and the lock screen couldn't start it again. The NixOS module handles this. On Arch, find the `auth optional pam_gnome_keyring.so` line in `/etc/pam.d/login` or a file it includes, and add `auto_start` to the end of it.
 - `the password for the login keyring was invalid` with no successful unlock after it: the keyring's password isn't your login password anymore, usually after you changed it with `passwd`. Open Passwords and Keys (`seahorse`), unlock the Login keyring with the old password, and change its password to your current one.
-- No `gkr-pam` lines at all: PAM doesn't load gnome-keyring. On NixOS, set `services.gnome.gnome-keyring.enable = true;`. On Arch and Debian, see your distribution's gnome-keyring page.
+- No `gkr-pam` lines at all: PAM doesn't load gnome-keyring. On NixOS, set `services.gnome.gnome-keyring.enable = true;`. On Arch, see the GNOME/Keyring page on the ArchWiki.
 
 ## Nautilus can't open the trash or a drive
 
@@ -124,11 +124,11 @@ Nautilus needs gvfs for the trash, phones and network shares, udisks2 to see and
 Check that the agent is running:
 
 ```sh
-systemctl --user status yurice-polkit-agent            # Arch / Debian
+systemctl --user status yurice-polkit-agent            # Arch
 systemctl --user status polkit-gnome-authentication-agent-1   # NixOS
 ```
 
-- **Arch / Debian:** if `install.sh` warned that no polkit agent was found, install `polkit-gnome` (Arch) or `mate-polkit` (Debian) and run `./install.sh` again.
+- **Arch:** if `install.sh` warned that no polkit agent was found, install `polkit-gnome` and run `./install.sh` again.
 - **NixOS:** gvfs and udisks2 come from `programs.yurice.enable` and the agent from `programs.yurice.desktop.enable`, so make sure you didn't turn them off in your host config.
 
 ## Office file previews are slow
@@ -139,7 +139,7 @@ Pressing space on a docx or pptx in Nautilus should take under 2 seconds. If it 
 systemctl --user status yurice-office
 ```
 
-- **Arch / Debian:** `install.sh` only sets this up when LibreOffice is installed and its Python bridge works. On Debian, install `python3-uno` and run `./install.sh` again.
+- **Arch:** `install.sh` only sets this up when LibreOffice is installed and its Python bridge works. If you installed LibreOffice later, run `./install.sh` again.
 - **NixOS:** set `programs.yurice.desktop.libreofficePackage = pkgs.libreoffice;` in your home config.
 
 A previewer that is already running keeps its old `PATH`, so after the first setup, run `pkill -f org.gnome.NautilusPreviewer` or log out and back in.
