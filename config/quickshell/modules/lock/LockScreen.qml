@@ -23,6 +23,7 @@ Scope {
       color: Theme.scrim
 
       LockSurface {
+        id: face
         anchors.fill: parent
         imageSize: Utility.pixelSize(surface.screen)
         onReady: SessionLock.surfaceReady(surface.screen?.name)
@@ -65,7 +66,9 @@ Scope {
             pixelSize: Theme.lockDateSize
           }
         ]
-        extras: LockMedia {}
+        extras: LockMedia {
+          backdrop: face.backdrop
+        }
         onPromptRequested: SessionLock.openPrompt(surface.screen?.name)
         onPromptDismissed: SessionLock.closePrompt()
         onSubmitted: password => SessionLock.submit(password)

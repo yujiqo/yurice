@@ -122,12 +122,20 @@ The overview's backdrop is black and workspace shadows are off.
 
 ## Rules
 
-[`modules/rules.kdl`](../../config/niri/modules/rules.kdl) has one layer rule and a few window rules:
+[`modules/rules.kdl`](../../config/niri/modules/rules.kdl) has two layer rules and a few window rules:
 
 ```kdl
 layer-rule {
   match namespace="^yurice-wallpaper$"
   place-within-backdrop true
+}
+
+layer-rule {
+  match namespace="^quickshell$"
+  match namespace="^yurice-(display-confirm|wallpaper-picker|wallpaper-editor)$"
+  background-effect {
+    xray false
+  }
 }
 
 window-rule {
@@ -137,9 +145,11 @@ window-rule {
 }
 ```
 
-[`config/niri/modules/rules.kdl:1-10`](../../config/niri/modules/rules.kdl#L1-L10)
+[`config/niri/modules/rules.kdl:1-18`](../../config/niri/modules/rules.kdl#L1-L18)
 
-The layer rule matches the wallpaper window by the namespace chapter 17 gave it, `yurice-wallpaper`, and puts it in niri's backdrop. The backdrop is what niri shows behind the workspaces in the overview, so the wallpaper stays visible there instead of a plain color. This is why every quickshell window in yurice sets a `WlrLayershell.namespace`: it's how niri rules can tell them apart.
+The first layer rule matches the wallpaper window by the namespace chapter 17 gave it, `yurice-wallpaper`, and puts it in niri's backdrop. The backdrop is what niri shows behind the workspaces in the overview, so the wallpaper stays visible there instead of a plain color. This is why every quickshell window in yurice sets a `WlrLayershell.namespace`: it's how niri rules can tell them apart. The bar is the exception and keeps quickshell's default, `quickshell`.
+
+The second layer rule is for transparent mode (chapter 10). By default niri blurs only the wallpaper and leaves out the windows in between, which it calls xray. `xray false` makes it blur what's really behind the bar, its panels, the toasts, the display prompt, the wallpaper picker and the crop editor, windows included. Without a blur region, so with transparent mode off, the rule does nothing.
 
 The window rule rounds every window's corners to 10 pixels and clips the content to that shape, so windows match the shell's rounded islands. In box mode `niri-corners.kdl` sets the radius back to 0, so windows are square like the rest of the shell.
 

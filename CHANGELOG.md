@@ -6,6 +6,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ### Added
 
+- transparent mode in the settings, under Background. pick "Transparent" instead of "Solid" and the bar, its panels and notifications become see-through, with the windows and wallpaper behind them blurred. the wallpaper picker, crop editor, screenshot tool, lock screen and login screen follow it too. the blur needs niri 26.04 or newer. it's saved as `transparentMode` in `settings.json`.
 - audio output and input in the settings, under Sound. click "Output" or "Input" to see your devices and pick the one to use. the system remembers your choice.
 - notes in neovim with [bloknot.nvim](https://github.com/yujiqo/bloknot.nvim), a new note taking plugin. notes are plain markdown files in `~/Notes`, so create that folder first. `Space nn` makes a new note, `Space nl` lists them, `Space ns` searches them and `Space nt` opens today's note. if `~/Notes` is a git repo with a remote named `origin`, neovim commits, pulls and pushes your notes by itself. the plugin's README has all the keys and the sync setup.
 

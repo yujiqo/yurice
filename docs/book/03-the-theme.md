@@ -53,7 +53,7 @@ yurice's tokens fall into groups, marked by the only comments in the codebase:
   readonly property real bouncyDamping: 0.7
 ```
 
-[`theme/Theme.qml:289-418`](../../config/quickshell/theme/Theme.qml#L289-L418)
+[`theme/Theme.qml:313-442`](../../config/quickshell/theme/Theme.qml#L313-L442)
 
 The animation durations are tokens too, which is how motion stays consistent: every hover takes `animHover` milliseconds and every press takes `animPress`. Curves and scales are tokens as well: `easeOut`, `easeIn`, `easeInOut` and `easePop` are the only easing curves in the shell, a pressed button shrinks to `pressScale` (or `pressScaleLarge` for whole islands and toasts), a hovered tile grows to `hoverScale`, and things that appear start at `enterScale`. Chapter 5 explains `animSlowdown`, the spring values, and which animation to use where.
 
@@ -82,6 +82,31 @@ Corner radii can be switched off. Box mode, a choice under Shape on the user isl
 When `boxy` changes, `roundness` moves to its new value over `animSlide` and every corner follows, so the whole shell changes shape with one animation. `roundnessAnimated` turns on after the saved setting is applied, so the shell starts in the right shape instead of changing into it.
 
 Every radius in the shell goes through `corner`: `radius: Theme.corner(height / 2)`, `topLeftRadius: Theme.corner(3)`, `radius: Theme.corner(Theme.panelRadius)`. That includes circles like avatars and round buttons, which become squares. Only a radius that copies another one, like `radius: parent.radius`, skips it, because the one it copies is already scaled. A component that animates its own radius, like the play button in the media panel, animates the unscaled number and passes that to `corner`. A `Behavior` on the scaled radius would restart on every frame of the switch and lag behind. The vinyl record in the media panel skips it on purpose and stays round (chapter 4). [`services/BoxMode.qml`](../../config/quickshell/services/BoxMode.qml) sets `Theme.boxy` from the `boxMode` setting, the same way `Motion` sets `animationPreset` (chapter 5). It also writes `~/.cache/yurice/niri-corners.kdl`, so niri's windows lose their rounded corners too (chapter 21), and `~/.cache/yurice/nvim-border`, so neovim's floating windows get square borders (chapter 22). The login screen follows it through `shape.json` (chapter 20).
+
+Backgrounds can be made transparent the same way. Transparent mode, a choice under Background on the settings page, makes the bar, its panels, the toasts and the full-screen tools see-through, with everything behind them blurred. The lock screen and the login screen follow it too. `glass` goes from 0 to 1 when it turns on, and one function mixes it into a color:
+
+```qml
+  property bool transparent: false
+  property bool glassAnimated: false
+  property real glass: transparent ? 1 : 0
+  readonly property bool blurred: glass > 0
+
+  Behavior on glass {
+    enabled: root.glassAnimated
+    NumberAnimation {
+      duration: root.animSlide
+      easing.type: root.easeInOut
+    }
+  }
+
+  function glassy(solid, opacity) {
+    return Qt.alpha(solid, 1 - (1 - opacity) * glass);
+  }
+```
+
+[`theme/Theme.qml:29-44`](../../config/quickshell/theme/Theme.qml#L29-L44)
+
+Three tokens use it. `panelSurface` and `panelSurfaceHover` are for things that sit directly on the desktop, and go down to `panelGlassOpacity` (0.8, the same as kitty's `background_opacity`). `cardSurface` is for cards on a panel, and goes down to `cardGlassOpacity` (0.4), because a card at 0.8 on top of a panel at 0.8 would look almost solid. Buttons and text fields stay solid so they're easy to read. With the mode off, the three are the plain `surface`, `surfaceHover` and `surfaceContainer`. Use them only for backgrounds: `surface` is also a text color on red buttons, and that one must stay solid. [`services/TransparentMode.qml`](../../config/quickshell/services/TransparentMode.qml) sets `Theme.transparent` from the `transparentMode` setting. The compositor draws the blur itself where it can (chapter 10), and the shell draws it where it can't (chapter 4).
 
 ## Step 2: colors come from a file
 
@@ -123,7 +148,7 @@ quickshell reads files with `FileView`, and maps JSON keys onto properties with 
   }
 ```
 
-[`theme/Theme.qml:257-287`](../../config/quickshell/theme/Theme.qml#L257-L287)
+[`theme/Theme.qml:281-311`](../../config/quickshell/theme/Theme.qml#L281-L311)
 
 `watchChanges: true` plus `onFileChanged: reload()` means that when matugen rewrites the file, the adapter's properties update a moment later. They're ordinary properties, so every binding that reads them runs again.
 
@@ -151,7 +176,7 @@ The file might not exist yet, for example on the very first start before any wal
   }
 ```
 
-[`theme/Theme.qml:81-255`](../../config/quickshell/theme/Theme.qml#L81-L255)
+[`theme/Theme.qml:105-279`](../../config/quickshell/theme/Theme.qml#L105-L279)
 
 An empty string is falsy in JavaScript, so `||` falls through to the default. The shell always has some theme, even with matugen missing entirely.
 
@@ -164,7 +189,7 @@ The public tokens read from `shown`, so they stay `readonly`:
   readonly property color primary: shown.primary
 ```
 
-[`theme/Theme.qml:52-72`](../../config/quickshell/theme/Theme.qml#L52-L72)
+[`theme/Theme.qml:69-96`](../../config/quickshell/theme/Theme.qml#L69-L96)
 
 When a new palette arrives, the 19 colors in `shown` fade over `animTheme`, and every token and binding built on them follows frame by frame. That's the whole shell changing color smoothly from 19 animations. The `on…` names from matugen become `text…` names in `shown`, because a property called `onSurface` next to one called `surface` reads as a signal handler. `animated` turns on in `onLoaded`, after the first load, so starting or reloading the shell shows the palette right away instead of fading in from the defaults.
 
@@ -203,7 +228,7 @@ Roles are still a bit abstract when you're drawing a wifi icon, so Theme adds on
   readonly property color warn: error
 ```
 
-[`theme/Theme.qml:33-49`](../../config/quickshell/theme/Theme.qml#L33-L49)
+[`theme/Theme.qml:50-66`](../../config/quickshell/theme/Theme.qml#L50-L66)
 
 The wifi island uses `Theme.wifi`, not `Theme.primary`. If you later decide wifi should be `tertiary`, you change one line here and nowhere else.
 

@@ -18,6 +18,7 @@ ShellRoot {
     Cursor.apply();
     Motion.apply();
     BoxMode.apply();
+    TransparentMode.apply();
   }
 
   Connections {

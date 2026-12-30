@@ -25,6 +25,10 @@ PanelWindow {
   implicitWidth: card.width + 40
   implicitHeight: card.height + 40
   color: "transparent"
+  BackgroundEffect.blurRegion: BlurRegion {
+    target: card
+    radius: card.radius
+  }
 
   Rectangle {
     id: card
@@ -32,7 +36,7 @@ PanelWindow {
     width: 380
     height: content.implicitHeight + 36
     radius: Theme.corner(Theme.panelRadius)
-    color: Theme.surface
+    color: Theme.panelSurface
     border.width: 1
     border.color: Theme.divider
     opacity: root.shown ? 1 : 0

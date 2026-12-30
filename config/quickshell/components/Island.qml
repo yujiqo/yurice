@@ -30,6 +30,12 @@ Rectangle {
   readonly property bool holding: hold || (panelLoader.item?.keepOpen ?? false) || (open && Panels.isOpen)
   readonly property real compactWidth: row.implicitWidth + padding * 2
   readonly property real openWidth: Math.max(compactWidth, panelWidth)
+  property Item backdrop: null
+  readonly property BlurRegion blur: BlurRegion {
+    target: root
+    radius: root.radius
+    offsetY: root.host?.hideOffset ?? 0
+  }
 
   signal clicked(var mouse)
   signal request(string name)
@@ -194,7 +200,7 @@ Rectangle {
   implicitWidth: compactWidth + (openWidth - compactWidth) * openSpring.value
   implicitHeight: Theme.pillHeight + panelHeight.value * openSpring.value
   radius: Theme.corner(Theme.pillHeight / 2 + (Theme.panelRadius - Theme.pillHeight / 2) * progress)
-  color: Theme.surface
+  color: Theme.panelSurface
   clip: true
   transformOrigin: Item.Top
   scale: mouse.pressed || held ? (open ? Theme.pressScaleLarge : Theme.pressScale) : 1
@@ -239,6 +245,11 @@ Rectangle {
       if (openSpring.value < 0.01)
         snap();
     }
+  }
+
+  GlassPane {
+    backdrop: root.backdrop
+    radius: root.radius
   }
 
   MouseArea {

@@ -54,6 +54,10 @@ PanelWindow {
   WlrLayershell.namespace: "yurice-wallpaper-editor"
   WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   color: "transparent"
+  BackgroundEffect.blurRegion: BlurRegion {
+    target: content
+    inset: 0
+  }
   mask: Region {
     item: root.shown ? content : null
   }

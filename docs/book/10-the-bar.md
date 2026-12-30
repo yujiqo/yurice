@@ -94,11 +94,31 @@ A transparent window still catches clicks, though. Without help, the empty area 
   }
 ```
 
-[`modules/bar/Bar.qml:152-176`](../../config/quickshell/modules/bar/Bar.qml#L152-L176)
+[`modules/bar/Bar.qml:156-180`](../../config/quickshell/modules/bar/Bar.qml#L156-L180)
 
 A `Region` tells the compositor which parts of the window accept input. Everything else passes straight through to whatever is underneath. The region here is the union of the three groups of islands and the visible toasts, or nothing while the bar is hidden (see "Getting out of the way" below). Since the regions follow the groups' sizes, and an island grows into its panel, an open panel is clickable automatically and the mask shrinks again when it closes.
 
 `Region` also has an `item` property that follows an item by itself, but it doesn't work here. It places the region where the item ends up after its transforms, and the groups slide with a `Translate` when the bar hides. Quickshell only rebuilds the region when the item's position or size changes, not when a transform does. So when the bar slid back in after a fullscreen window, the region stayed where the bar was on the first frame, above the screen, and the bar only took clicks again once an island changed width. Adding `hideOffset` to `y` by hand makes the region move with every frame of the slide.
+
+## The blur region
+
+In transparent mode (chapter 3) the islands are see-through, and niri blurs whatever is behind them. The shell only tells it where, with a second region:
+
+```qml
+  BackgroundEffect.blurRegion: Region {
+    regions: [workspaces, ...leftRow.children, ...rightRow.children].map(item => item.blur).filter(blur => blur).concat(toasts.blurs)
+  }
+```
+
+[`modules/bar/Bar.qml:152-154`](../../config/quickshell/modules/bar/Bar.qml#L152-L154)
+
+This one can't use the three groups like the mask does, because the gaps between the islands would be blurred too. So every `Island` has its own `blur` region, `BarSlot` passes on the one of the island inside it, and `Toasts` keeps a list with one per toast.
+
+Those are [`components/BlurRegion.qml`](../../config/quickshell/components/BlurRegion.qml), a `Region` that follows its `target`. `Utility.areaIn` goes from the item up through all its parents and adds up their positions and scales. Because that happens in a binding, it runs again when any of them changes, which `item` doesn't do. A `Translate` can't be read that way, so the bar's `hideOffset` comes in as `offsetY`. An item that's less than half visible gets no blur, because blur can't fade. The region is 1 pixel smaller than the item on each side (`Theme.blurInset`). Without that, the bright blurred background showed through the soft edge of rounded corners as a thin light line.
+
+By default niri would blur only the wallpaper, even with a window under the panel. A layer rule in `rules.kdl` turns that off (chapter 21), so you see the windows behind it too. It costs more, because niri has to blur again when something behind the bar changes.
+
+The display prompt, the wallpaper picker and the crop editor use a `BlurRegion` too. The last two cover the whole screen, so their `inset` is 0.
 
 ## Three groups
 
@@ -135,7 +155,7 @@ The bar has three groups of islands. The workspaces sit in the center, anchored 
     ...
 ```
 
-[`modules/bar/Bar.qml:203-229`](../../config/quickshell/modules/bar/Bar.qml#L203-L229)
+[`modules/bar/Bar.qml:207-233`](../../config/quickshell/modules/bar/Bar.qml#L207-L233)
 
 Every island gets `host: root`. That's how an island reaches the bar's `dropdown` and `request`, and it's the only thing an island knows about the bar.
 
@@ -218,6 +238,7 @@ Item {
   property bool animate: true
   default property alias content: holder.data
   readonly property real progress: spring.progress
+  readonly property var blur: holder.children[0]?.blur ?? null
 
   implicitWidth: (holder.width + Theme.barGap) * spring.value - Theme.barGap
   implicitHeight: holder.height

@@ -34,6 +34,7 @@ Item {
   property string layoutName: ""
   property alias dateExtras: dateSlot.data
   property alias extras: extrasSlot.data
+  readonly property alias backdrop: glassBackdrop
   readonly property real lockScale: 1 + Theme.lockZoom * (1 - reveal)
 
   readonly property var powerActions: {
@@ -218,6 +219,7 @@ Item {
   }
 
   Item {
+    id: wallpaperLayers
     anchors.fill: parent
     opacity: root.reveal
     scale: root.lockScale
@@ -266,6 +268,12 @@ Item {
     enabled: root.interactive
     opacity: root.reveal
     scale: root.lockScale
+
+    Backdrop {
+      id: glassBackdrop
+      anchors.fill: parent
+      target: wallpaperLayers
+    }
 
     MouseArea {
       anchors.fill: parent
@@ -418,11 +426,17 @@ Item {
               }
 
               Rectangle {
+                id: namePill
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: nameLabel.implicitWidth + 32
                 height: Theme.lockNameHeight
                 radius: Theme.corner(height / 2)
-                color: Theme.surface
+                color: Theme.panelSurface
+
+                GlassPane {
+                  backdrop: glassBackdrop
+                  radius: namePill.radius
+                }
 
                 Label {
                   id: nameLabel
@@ -502,12 +516,18 @@ Item {
         height: Theme.lockHintHeight
 
         Rectangle {
+          id: hintPill
           anchors.centerIn: parent
           visible: root.busy || root.error !== ""
           width: root.busy ? height : errorLabel.implicitWidth + 28
           height: parent.height
           radius: Theme.corner(height / 2)
-          color: Theme.surface
+          color: Theme.panelSurface
+
+          GlassPane {
+            backdrop: glassBackdrop
+            radius: hintPill.radius
+          }
 
           Spinner {
             anchors.centerIn: parent
@@ -527,6 +547,7 @@ Item {
     }
 
     Rectangle {
+      id: batteryPill
       anchors.top: parent.top
       anchors.right: parent.right
       anchors.margins: Theme.lockEdgeMargin
@@ -534,7 +555,12 @@ Item {
       width: batteryRow.implicitWidth + 28
       height: Theme.lockPillHeight
       radius: Theme.corner(height / 2)
-      color: Theme.surface
+      color: Theme.panelSurface
+
+      GlassPane {
+        backdrop: glassBackdrop
+        radius: batteryPill.radius
+      }
 
       Row {
         id: batteryRow
@@ -584,7 +610,7 @@ Item {
           width: buttonRow.implicitWidth + 24
           height: Theme.lockPillHeight
           radius: Theme.corner(height / 2)
-          color: isArmed ? Theme.error : buttonMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surface
+          color: isArmed ? Theme.error : buttonMouse.containsMouse ? Theme.glassy(Theme.surfaceContainerHighest, Theme.panelGlassOpacity) : Theme.panelSurface
           scale: buttonMouse.pressed ? Theme.pressScale : 1
 
           Behavior on color {
@@ -596,6 +622,11 @@ Item {
             NumberAnimation {
               duration: Theme.animPress
             }
+          }
+
+          GlassPane {
+            backdrop: glassBackdrop
+            radius: powerButton.radius
           }
 
           Row {

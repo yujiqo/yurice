@@ -3,6 +3,14 @@ layer-rule {
   place-within-backdrop true
 }
 
+layer-rule {
+  match namespace="^quickshell$"
+  match namespace="^yurice-(display-confirm|wallpaper-picker|wallpaper-editor)$"
+  background-effect {
+    xray false
+  }
+}
+
 window-rule {
   geometry-corner-radius 10
   draw-border-with-background false

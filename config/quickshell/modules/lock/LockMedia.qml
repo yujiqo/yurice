@@ -7,6 +7,8 @@ import qs.services
 Item {
   id: root
 
+  property Item backdrop: null
+
   readonly property var player: Media.active
   readonly property bool playing: player?.isPlaying ?? false
   readonly property string trackText: [player?.trackTitle || "", player?.trackArtist || ""].filter(part => part !== "").join(" · ") || player?.identity || ""
@@ -35,8 +37,13 @@ Item {
     width: content.implicitWidth + Theme.lockPillHeight / 2
     height: Theme.lockPillHeight
     radius: Theme.corner(height / 2)
-    color: Theme.surface
+    color: Theme.panelSurface
     clip: true
+
+    GlassPane {
+      backdrop: root.backdrop
+      radius: pill.radius
+    }
 
     Behavior on width {
       NumberAnimation {

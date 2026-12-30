@@ -213,6 +213,14 @@ On the QML side, [`RoundedImage.qml`](../../config/quickshell/components/Rounded
 
 Qt can't load `.frag` source directly. It needs a compiled `.qsb` file, which [`shaders/build.sh`](../../config/quickshell/shaders/build.sh) makes with Qt's `qsb` tool. The compiled file is committed, so you only rebuild it after editing the shader.
 
+## GlassPane: blur inside a window
+
+In transparent mode (chapter 3) niri blurs what's behind the shell's windows (chapter 10). That doesn't help when the thing behind a pill is in the same window: the lock screen and the login screen draw their own wallpaper, and the screenshot overlay draws a frozen copy of the screen. There the shell blurs it itself, with two components.
+
+[`components/Backdrop.qml`](../../config/quickshell/components/Backdrop.qml) makes a blurred copy of its `target` in a texture and doesn't show it. It lies over the same area as the target, and there's one per window. With transparent mode off its source is `null`, so nothing is rendered.
+
+[`components/GlassPane.qml`](../../config/quickshell/components/GlassPane.qml) goes inside a pill and draws the part of that texture the pill covers. It reuses the rounded image shader, with `uvRect` as the pane's place in the backdrop. `Utility.areaIn` finds that place by adding up the positions and scales of the parents, so the picture stays still while a pill moves over it. `z: -1` puts the pane under the pill's own color, because a child with a negative `z` is drawn before its parent.
+
 ## Disc: putting it together
 
 [`components/Disc.qml`](../../config/quickshell/components/Disc.qml), the spinning vinyl record in the media panel, uses nearly every primitive at once. Circles are `Rectangle`s with `radius: width / 2`, a `Repeater` draws seven faint groove rings, an `Icon` (`music_note`) stands in while there's no album art, two `RoundedImage`s show the cover cropped to a circle, and a `Shape` with a `ConicalGradient` makes the light glinting off the vinyl. It's the one thing box mode leaves round: its radii skip `Theme.corner`, because a record spinning as a square looks wrong.

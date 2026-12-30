@@ -87,6 +87,9 @@ QtObject {
         busyFor: item => false,
         checkedFor: item => false
       },
+      "components/BlurRegion.qml": {
+        target: stage
+      },
       "components/SearchFeed.qml": {
         urlFor: (q, p) => "",
         parser: body => ({

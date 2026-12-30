@@ -48,11 +48,14 @@ Singleton {
   readonly property string timeFormat: Utility.timeFormat(clockSettings.clock24h ?? true, clockSettings.clockSeconds ?? false)
   readonly property var cursorSettings: parseJson(cursorFile.text())
   readonly property string cursorKdl: Utility.cursorKdl(cursorSettings.theme, cursorSettings.size)
-  readonly property bool boxMode: parseJson(shapeFile.text()).boxMode === true
+  readonly property var shape: parseJson(shapeFile.text())
+  readonly property bool boxMode: shape.boxMode === true
+  readonly property bool transparentMode: shape.transparentMode === true
   readonly property string animationPreset: parseJson(motionFile.text()).animationPreset === "spring" ? "spring" : "easing"
 
   onCursorKdlChanged: Qt.callLater(writeCursor)
   onBoxModeChanged: Theme.boxy = boxMode
+  onTransparentModeChanged: Theme.transparent = transparentMode
   onAnimationPresetChanged: Theme.animationPreset = animationPreset
 
   function writeCursor() {
@@ -81,6 +84,8 @@ Singleton {
     Theme.paletteFile = `${userDir}/colors.json`;
     Theme.boxy = boxMode;
     Theme.roundnessAnimated = true;
+    Theme.transparent = transparentMode;
+    Theme.glassAnimated = true;
     Theme.animationPreset = animationPreset;
     readyTimeout.start();
     writeCursor();

@@ -19,7 +19,8 @@ QtObject {
       t.eq([Settings.boxMode, BoxMode.active, Theme.boxy], [boxy, boxy, boxy], `stored=${stored}`);
       t.eq(BoxMode.nvimBorder, boxy ? "single\n" : "rounded\n", `stored=${stored}`);
       t.eq(JSON.parse(WallpaperPublish.shapeJson), {
-        boxMode: boxy
+        boxMode: boxy,
+        transparentMode: Settings.transparentMode
       }, `stored=${stored}`);
     }
     Settings.values = before;

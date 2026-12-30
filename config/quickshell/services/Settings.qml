@@ -36,6 +36,7 @@ Singleton {
 
   readonly property string animationPreset: values.animationPreset === "spring" ? "spring" : "easing"
   readonly property bool boxMode: values.boxMode === true
+  readonly property bool transparentMode: values.transparentMode === true
 
   readonly property string cursorTheme: Utility.validCursorTheme(values.cursorTheme) ? values.cursorTheme : Utility.defaultCursorTheme
   readonly property int cursorSize: Number.isFinite(values.cursorSize) ? Math.round(Math.min(Utility.maxCursorSize, Math.max(Utility.minCursorSize, values.cursorSize))) : Utility.defaultCursorSize

@@ -45,6 +45,10 @@ PanelWindow {
   WlrLayershell.namespace: "yurice-wallpaper-picker"
   WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   color: "transparent"
+  BackgroundEffect.blurRegion: BlurRegion {
+    target: content
+    inset: 0
+  }
   mask: Region {
     item: root.shown ? content : null
   }
@@ -364,6 +368,8 @@ PanelWindow {
 
     Item {
       anchors.fill: parent
+      opacity: 1 - Theme.glass
+      visible: opacity > 0
 
       Item {
         id: backdrop
@@ -430,12 +436,12 @@ PanelWindow {
         source: backdrop
         levels: Theme.pickerBlurLevels
       }
+    }
 
-      Rectangle {
-        anchors.fill: parent
-        color: Theme.surface
-        opacity: Theme.pickerDim
-      }
+    Rectangle {
+      anchors.fill: parent
+      color: Theme.surface
+      opacity: Theme.pickerDim
     }
 
     Item {

@@ -22,7 +22,8 @@ Singleton {
     size: Cursor.size
   })
   readonly property string shapeJson: JSON.stringify({
-    boxMode: Settings.boxMode
+    boxMode: Settings.boxMode,
+    transparentMode: Settings.transparentMode
   })
   readonly property string motionJson: JSON.stringify({
     animationPreset: Settings.animationPreset

@@ -13,7 +13,7 @@ Rectangle {
   implicitHeight: column.implicitHeight + padding * 2
   height: implicitHeight
   radius: Theme.corner(Theme.menuItemRadius)
-  color: Theme.surfaceContainer
+  color: Theme.cardSurface
 
   Column {
     id: column

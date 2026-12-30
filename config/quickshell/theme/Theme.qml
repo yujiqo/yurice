@@ -26,6 +26,23 @@ Singleton {
     return radius * roundness;
   }
 
+  property bool transparent: false
+  property bool glassAnimated: false
+  property real glass: transparent ? 1 : 0
+  readonly property bool blurred: glass > 0
+
+  Behavior on glass {
+    enabled: root.glassAnimated
+    NumberAnimation {
+      duration: root.animSlide
+      easing.type: root.easeInOut
+    }
+  }
+
+  function glassy(solid, opacity) {
+    return Qt.alpha(solid, 1 - (1 - opacity) * glass);
+  }
+
   function reloadPalette() {
     paletteView.reload();
   }
@@ -58,6 +75,13 @@ Singleton {
   readonly property color surfaceContainerHigh: shown.surfaceContainerHigh
   readonly property color surfaceContainerHighest: shown.surfaceContainerHighest
   readonly property color outline: shown.outline
+  readonly property real panelGlassOpacity: 0.8
+  readonly property real cardGlassOpacity: 0.4
+  readonly property int blurInset: 1
+  readonly property int glassBlurLevels: 5
+  readonly property color panelSurface: glassy(surface, panelGlassOpacity)
+  readonly property color panelSurfaceHover: glassy(surfaceHover, panelGlassOpacity)
+  readonly property color cardSurface: glassy(surfaceContainer, cardGlassOpacity)
 
   // --- Material roles ---
   readonly property color primary: shown.primary

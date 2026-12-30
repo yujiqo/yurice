@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import qs.theme
+import qs.components
 import qs.services
 import qs.modules.bar
 
@@ -87,6 +88,12 @@ PanelWindow {
       else
         return;
       event.accepted = true;
+    }
+
+    Backdrop {
+      id: glassBackdrop
+      anchors.fill: parent
+      target: root.view
     }
 
     Loader {
@@ -199,6 +206,7 @@ PanelWindow {
       }
 
       Rectangle {
+        id: sizePill
         readonly property bool below: Screenshot.selY + Screenshot.selH + height + 12 < content.height
         visible: root.hasSel
         x: Math.max(4, Math.min(content.width - width - 4, Screenshot.selX + (Screenshot.selW - width) / 2))
@@ -206,7 +214,12 @@ PanelWindow {
         width: sizeText.implicitWidth + 16
         height: 24
         radius: Theme.corner(12)
-        color: Theme.surface
+        color: Theme.panelSurface
+
+        GlassPane {
+          backdrop: glassBackdrop
+          radius: sizePill.radius
+        }
 
         Text {
           id: sizeText
@@ -344,6 +357,7 @@ PanelWindow {
       Workspaces {
         id: hint
         output: root.name
+        backdrop: glassBackdrop
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: Theme.barMarginTop

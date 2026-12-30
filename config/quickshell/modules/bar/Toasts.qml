@@ -7,6 +7,8 @@ import qs.services
 ListView {
   id: list
 
+  property var blurs: []
+
   width: Theme.toastWidth
   height: Theme.dropdownMaxHeight + Theme.toastAreaHeight
   spacing: Theme.barGap
@@ -88,7 +90,17 @@ ListView {
     }
 
     onSourceChanged: captureActions()
-    Component.onCompleted: captureActions()
+    Component.onCompleted: {
+      captureActions();
+      list.blurs = [...list.blurs, blur];
+    }
+    Component.onDestruction: list.blurs = list.blurs.filter(b => b !== blur)
+
+    BlurRegion {
+      id: blur
+      target: card
+      radius: card.radius
+    }
 
     width: list.width
     height: card.height
@@ -109,7 +121,7 @@ ListView {
       width: parent.width
       height: Math.max(row.implicitHeight, 40) + 24
       radius: Theme.corner(Theme.panelRadius)
-      color: hover.hovered ? Theme.surfaceHover : Theme.surface
+      color: hover.hovered ? Theme.panelSurfaceHover : Theme.panelSurface
       border.width: toast.critical ? 1 : 0
       border.color: Theme.error
       scale: mouse.pressed ? Theme.pressScaleLarge : 1

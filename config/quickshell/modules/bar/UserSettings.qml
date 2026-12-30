@@ -459,6 +459,33 @@ Column {
     spacing: 2
 
     SectionTitle {
+      title: "Background"
+    }
+
+    ChoiceGroup {
+      width: parent.width
+      options: [
+        {
+          value: "solid",
+          icon: "square",
+          label: "Solid"
+        },
+        {
+          value: "transparent",
+          icon: "blur_on",
+          label: "Transparent"
+        }
+      ]
+      current: TransparentMode.active ? "transparent" : "solid"
+      onSelected: value => TransparentMode.set(value)
+    }
+  }
+
+  Column {
+    width: parent.width
+    spacing: 2
+
+    SectionTitle {
       title: "Animations"
     }
 

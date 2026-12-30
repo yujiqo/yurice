@@ -49,6 +49,32 @@ Singleton {
     return vertical === horizontalStack ? 0 : parent.spacing;
   }
 
+  function areaIn(item, ancestor) {
+    let left = 0;
+    let top = 0;
+    let right = item.width;
+    let bottom = item.height;
+    for (let p = item; p && p !== ancestor; p = p.parent) {
+      const originX = p.width * (p.transformOrigin % 3) / 2;
+      const originY = p.height * Math.floor(p.transformOrigin / 3) / 2;
+      left = p.x + originX + (left - originX) * p.scale;
+      right = p.x + originX + (right - originX) * p.scale;
+      top = p.y + originY + (top - originY) * p.scale;
+      bottom = p.y + originY + (bottom - originY) * p.scale;
+    }
+    return Qt.rect(left, top, right - left, bottom - top);
+  }
+
+  function shownOpacity(item) {
+    let opacity = 1;
+    for (let p = item; p; p = p.parent) {
+      if (!p.visible)
+        return 0;
+      opacity *= p.opacity;
+    }
+    return opacity;
+  }
+
   function sameItems(a, b) {
     return a.length === b.length && a.every((item, i) => item === b[i]);
   }

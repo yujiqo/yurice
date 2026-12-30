@@ -32,7 +32,7 @@ quickshell has a type for that, `ScreencopyView`, which shows a capture of a scr
         }
 ```
 
-[`modules/screenshot/ScreenshotOverlay.qml:110-130`](../../config/quickshell/modules/screenshot/ScreenshotOverlay.qml#L110-L130)
+[`modules/screenshot/ScreenshotOverlay.qml:117-137`](../../config/quickshell/modules/screenshot/ScreenshotOverlay.qml#L117-L137)
 
 Pressing `P` only swaps which one is on top. Both were taken at the same moment, so showing or hiding the pointer later is free and exact.
 
@@ -80,7 +80,7 @@ Over the frozen frame sits a 45% scrim. The selection has to look undimmed, so i
       }
 ```
 
-[`modules/screenshot/ScreenshotOverlay.qml:160-172`](../../config/quickshell/modules/screenshot/ScreenshotOverlay.qml#L160-L172)
+[`modules/screenshot/ScreenshotOverlay.qml:167-179`](../../config/quickshell/modules/screenshot/ScreenshotOverlay.qml#L167-L179)
 
 `sourceItem` is whichever capture is showing, and `sourceRect` is the same rectangle as the selection, so the region shows exactly the pixels under it at full brightness. That same item is what gets saved, which is the next section.
 
@@ -99,7 +99,7 @@ Selections snap to physical pixels:
   }
 ```
 
-[`modules/screenshot/ScreenshotOverlay.qml:49-56`](../../config/quickshell/modules/screenshot/ScreenshotOverlay.qml#L49-L56)
+[`modules/screenshot/ScreenshotOverlay.qml:50-57`](../../config/quickshell/modules/screenshot/ScreenshotOverlay.qml#L50-L57)
 
 On a screen with 1.5× scaling, one logical pixel is 1.5 real ones. Without rounding, a selection edge could fall in the middle of a real pixel and the saved image would have a blurry half-pixel border. Rounding in physical pixels and converting back keeps every edge on the pixel grid.
 
@@ -111,6 +111,7 @@ While you select, the center island on the bar shows the screenshot panel, a two
       Workspaces {
         id: hint
         output: root.name
+        backdrop: glassBackdrop
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: Theme.barMarginTop
@@ -121,9 +122,11 @@ While you select, the center island on the bar shows the screenshot panel, a two
       }
 ```
 
-[`modules/screenshot/ScreenshotOverlay.qml:344-354`](../../config/quickshell/modules/screenshot/ScreenshotOverlay.qml#L344-L354)
+[`modules/screenshot/ScreenshotOverlay.qml:357-368`](../../config/quickshell/modules/screenshot/ScreenshotOverlay.qml#L357-L368)
 
 Since an island only follows `current` (chapter 11), setting it directly opens the panel without any bar involved. It looks exactly like the bar's island growing, because it is the same component in the same spot. When you cancel, the phase becomes `closing`, the island shrinks, and only when its `progress` reaches zero does the overlay go away. The region hints are dimmed until there's a region to act on.
+
+In transparent mode the island and the size label are see-through. What's behind them is the frozen screen in the same window, so niri can't blur it. The overlay has a `Backdrop` made from the frozen screen, and passes it to the island as `backdrop` (chapter 4). None of this ends up in the saved picture.
 
 ## Saving
 
@@ -136,7 +139,7 @@ Saving uses `grabToImage`, which renders an item into an image:
   }
 ```
 
-[`modules/screenshot/ScreenshotOverlay.qml:58-61`](../../config/quickshell/modules/screenshot/ScreenshotOverlay.qml#L58-L61)
+[`modules/screenshot/ScreenshotOverlay.qml:59-62`](../../config/quickshell/modules/screenshot/ScreenshotOverlay.qml#L59-L62)
 
 It grabs the `ShaderEffectSource`, the same item showing the selection, at the capture's physical resolution, so a region on a HiDPI screen is saved at full detail. The full-screen save grabs the capture itself.
 

@@ -25,7 +25,7 @@ Item {
   Rectangle {
     anchors.fill: parent
     radius: Theme.corner(height / 2)
-    color: Theme.surfaceContainer
+    color: Theme.cardSurface
   }
 
   Rectangle {

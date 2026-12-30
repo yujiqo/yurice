@@ -18,7 +18,7 @@ Rectangle {
   implicitHeight: column.implicitHeight + padding * 2
   height: implicitHeight
   radius: Theme.corner(Theme.menuItemRadius)
-  color: Theme.surfaceContainer
+  color: Theme.cardSurface
 
   Column {
     id: column
@@ -31,7 +31,7 @@ Rectangle {
 
 [`components/Card.qml`](../../config/quickshell/components/Card.qml)
 
-That's the whole thing: a rounded `surfaceContainer` rectangle, one step lighter than the panel behind it, with a `Column` inside. It fills its parent's width and grows to fit its content, and thanks to `default property alias` (from the last chapter) you just put rows inside it.
+That's the whole thing: a rounded `cardSurface` rectangle (`surfaceContainer`, or a see-through version of it in transparent mode), one step lighter than the panel behind it, with a `Column` inside. It fills its parent's width and grows to fit its content, and thanks to `default property alias` (from the last chapter) you just put rows inside it.
 
 ## PanelHeader: the top of every panel
 

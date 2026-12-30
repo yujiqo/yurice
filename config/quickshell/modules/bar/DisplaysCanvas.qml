@@ -34,7 +34,7 @@ Rectangle {
 
   implicitHeight: 190
   radius: Theme.corner(Theme.menuItemRadius)
-  color: Theme.surfaceContainer
+  color: Theme.cardSurface
 
   function fit(b) {
     const scale = Math.min((width - padding * 2) / b.width, (height - padding * 2) / b.height);

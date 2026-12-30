@@ -9,6 +9,7 @@ Item {
   property bool animate: true
   default property alias content: holder.data
   readonly property real progress: spring.progress
+  readonly property var blur: holder.children[0]?.blur ?? null
 
   implicitWidth: (holder.width + Theme.barGap) * spring.value - Theme.barGap
   implicitHeight: holder.height

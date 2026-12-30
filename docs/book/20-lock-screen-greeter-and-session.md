@@ -14,7 +14,7 @@ Everything in it is driven by one number, `reveal`, from 0 to 1:
   readonly property real lockScale: 1 + Theme.lockZoom * (1 - reveal)
 ```
 
-[`modules/lock/LockSurface.qml:37`](../../config/quickshell/modules/lock/LockSurface.qml#L37)
+[`modules/lock/LockSurface.qml:38`](../../config/quickshell/modules/lock/LockSurface.qml#L38)
 
 The wallpaper, avatar and name fade in with `reveal` and settle from 125% to 100% scale. The pattern is chapter 5's, one number and everything derived from it, just with a fixed-length `NumberAnimation` of 550 ms instead of a spring, since locking is never interrupted halfway.
 
@@ -29,6 +29,8 @@ Any key opens the prompt, except modifiers, `Esc` and shortcuts with `Ctrl`, `Al
 The clock has no card behind it. For contrast on bright wallpapers, the wallpaper is covered by a `Theme.surface` layer at `Theme.lockWallpaperDim` opacity, which darkens it with dark colors and lightens it with light ones, so it always moves away from the text color. On top of that, a copy of the time and date in `Theme.surface` sits a few pixels lower and goes through `Blur`, which gives a soft shadow without `MultiEffect`. The weather in `dateExtras` can't be in two places, so the copy reserves its width with an empty item instead.
 
 The corners hold status and controls. Battery is a pill in the top-right corner and only shows when `Battery.available` says there's a laptop battery. UPower is on the system bus, so the greeter can read it too. The password field shows the keyboard layout when there's more than one, and a Caps Lock icon, inside the field next to the eye button. `PasswordField` has a `trailing` slot for them, and the text stops before the slot so it never runs under the icons. Each one is a `Reveal`, so turning Caps Lock on or off slides the icon in or out. Caps Lock comes from [`services/CapsLock.qml`](../../config/quickshell/services/CapsLock.qml), which only reads the LED and depends on nothing else, so the greeter can use it without loading notifications. The layout comes from `Niri.currentLayout`, which is empty with a single layout. The greeter runs its own niri, and `Niri.qml` depends on nothing else either, so the greeter shows the layout too. Its niri config has no `xkb` section, so niri takes the layouts and the switch key from systemd-localed, the same `us,ru` and `grp:` options you set system-wide.
+
+In transparent mode the pills (names, battery, power buttons, messages and the media controls) are see-through, with the wallpaper blurred behind them. niri doesn't blur behind lock surfaces, so `LockSurface` does it with a `Backdrop` and a `GlassPane` in each pill (chapter 4). The password field stays solid like the other text fields.
 
 Two slots take things only the lock screen has. `dateExtras` sits next to the date, and the lock screen puts the current weather there. `extras` sits in the bottom-left corner of the primary screen, opposite the power buttons, and the lock screen puts [`modules/lock/LockMedia.qml`](../../config/quickshell/modules/lock/LockMedia.qml) there: the same animated [`EqualizerBars`](../../config/quickshell/components/EqualizerBars.qml) as the bar's media island, the playing track, and previous, play/pause and next buttons. It slides up and fades in when a player appears, and keeps showing the last track while it fades out. From the keyboard, the media keys do the same, since their niri binds are `allow-when-locked`.
 
@@ -119,7 +121,7 @@ Locking starts by closing any open panel, launcher, power menu or picker, and wa
   }
 ```
 
-[`modules/lock/LockSurface.qml:249-256`](../../config/quickshell/modules/lock/LockSurface.qml#L249-L256)
+[`modules/lock/LockSurface.qml:251-258`](../../config/quickshell/modules/lock/LockSurface.qml#L251-L258)
 
 Like the screenshot overlays, the snapshot windows exist all the time, one per screen, with an empty input mask. Only the `ScreencopyView` inside is loaded, and only during `capturing`. So locking doesn't create a new surface on every screen just to take a picture.
 
@@ -282,7 +284,7 @@ On NixOS the module does the same setup with Nix (chapter 23), and `greeter.niri
 
 Real users have ids from 1000 up and a real login shell. System accounts are skipped. The last user who logged in is remembered in `/var/lib/yurice/greeter/last-user` and selected first. `profiles` turns each name into the name and avatar path the row shows. `←`/`→` change `selected` right away. The lock surface keeps two wallpaper layers, and when the selected user changes, it loads that user's wallpaper into the hidden layer and crossfades to it over `Theme.animWallpaper` once it's loaded, like the desktop wallpaper in chapter 17. A user who has never logged in has no wallpaper yet, so the crossfade goes to the plain background.
 
-Each user's look comes from the files their own session published (chapter 17): `/var/lib/yurice/users/<name>/wallpaper.jpg`, `avatar.jpg`, `colors.json`, `clock.json`, `cursor.json`, `shape.json` and `motion.json`. The greeter points `Theme.paletteFile` at that `colors.json`, so the login screen is in your colors, and switching users switches the whole palette. `clock.json` holds your `clock24h` and `clockSeconds` settings, because the greeter runs as its own user and can't read your `settings.json`. Without it, the clock is 24 hour. `shape.json` holds your `boxMode` setting, and the greeter sets `Theme.boxy` from it, so the login screen is square when your desktop is. `motion.json` holds your `animationPreset`, and the greeter sets `Theme.animationPreset` from it, so the login screen bounces when your desktop does.
+Each user's look comes from the files their own session published (chapter 17): `/var/lib/yurice/users/<name>/wallpaper.jpg`, `avatar.jpg`, `colors.json`, `clock.json`, `cursor.json`, `shape.json` and `motion.json`. The greeter points `Theme.paletteFile` at that `colors.json`, so the login screen is in your colors, and switching users switches the whole palette. `clock.json` holds your `clock24h` and `clockSeconds` settings, because the greeter runs as its own user and can't read your `settings.json`. Without it, the clock is 24 hour. `shape.json` holds your `boxMode` and `transparentMode` settings, and the greeter sets `Theme.boxy` and `Theme.transparent` from them, so the login screen is square or see-through when your desktop is. `motion.json` holds your `animationPreset`, and the greeter sets `Theme.animationPreset` from it, so the login screen bounces when your desktop does.
 
 `cursor.json` holds your cursor theme and size. The greeter turns it into a `cursor {}` block with `Utility.cursorKdl` and writes it to `/var/lib/yurice/greeter/cursor.kdl`, which the greeter user owns and the greeter's niri config includes. niri reloads included files when they change, so the pointer switches along with the user. A user without `cursor.json` gets BreezeX-RosePine-Linux at 24 pixels.
 
@@ -307,7 +309,7 @@ quickshell's `Greetd` type speaks greetd's protocol. Logging in is a short conve
     }
 ```
 
-[`services/GreeterSession.qml:192-198`](../../config/quickshell/services/GreeterSession.qml#L192-L198)
+[`services/GreeterSession.qml:197-203`](../../config/quickshell/services/GreeterSession.qml#L197-L203)
 
 The greeter remembers the user, plays the reveal backwards, and when the animation finishes, calls `Greetd.launch` with the session command. That's [`scripts/start-session.sh`](../../config/quickshell/scripts/start-session.sh) running `niri-session`, or whatever `$YURICE_SESSION` says. The script clears the console first, so you don't see a flash of text between the greeter and your desktop. Your session then starts with the intro from chapter 17.
 

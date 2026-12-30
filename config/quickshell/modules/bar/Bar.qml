@@ -149,6 +149,10 @@ PanelWindow {
   WlrLayershell.keyboardFocus: dropdown !== "" && !glancing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   color: "transparent"
 
+  BackgroundEffect.blurRegion: Region {
+    regions: [workspaces, ...leftRow.children, ...rightRow.children].map(item => item.blur).filter(blur => blur).concat(toasts.blurs)
+  }
+
   mask: Region {
     x: workspaces.x
     y: workspaces.y + root.hideOffset

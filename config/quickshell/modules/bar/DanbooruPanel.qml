@@ -265,7 +265,7 @@ Column {
     width: parent.width
     height: 72
     radius: Theme.corner(Theme.menuItemRadius)
-    color: Theme.surfaceContainer
+    color: Theme.cardSurface
     visible: Danbooru.down && !root.searching
 
     Row {
