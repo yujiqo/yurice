@@ -13,6 +13,8 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ### Changed
 
+- pinned apps in the dock settings are now draggable instead of having arrow buttons. with the keyboard, go to the handle on the left of an app, press `enter` to take it, move it with `j`, `k` or the arrows, and press `enter` to place it. `esc` puts it back.
+- "Add an app to the dock" now lists all your apps when you click it or press `enter` on it, so you can look through them without typing. the arrows pick an app and `enter` adds it.
 - bloknot.nvim replaces markdown-plus.nvim and image.nvim in neovim. all markdown files now open rendered, with images shown below their line, and `Space no` switches to the markdown code and back. some editing keys changed: strikethrough is now `Space ms` (was `Space mS`) and inline code is `Space mc` (was ``Space m` ``).
 - switching between "Box" and "Rounded" in the settings now animates the shell's corners instead of jumping.
 
@@ -23,6 +25,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ### Fixed
 
+- moving through the pinned apps in the settings with the keyboard now scrolls the panel along. before, the focus could move out of view.
 - monitors keep their saved resolution, scale, rotation and position when they come back on another port. the display settings now save them by make, model and serial number instead of port names like `DP-2`. a layout you already saved is converted the first time each monitor is connected, which rewrites `custom/niri/outputs.kdl`, so copy any edits you made there by hand first.
 - cropping a wallpaper to its full width now shows the crop on the desktop and lock screen. before, a rounding error could make the crop look a tiny bit wider than the image, so it was ignored and the wallpaper stayed centered.
 - changing an external monitor in the display settings with the laptop lid closed no longer saves the laptop screen as off. before, unplugging the monitor and opening the lid left you with a black screen. if yours is already saved as off, delete the `off` line for it in `custom/niri/outputs.kdl` and set `off` to `false` for it in `settings.json`.

@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 import Quickshell
 import QtQuick
+import qs.components
 
 Singleton {
   id: root
@@ -128,14 +129,17 @@ Singleton {
       pin(app.id);
   }
 
-  function move(id, delta) {
-    const index = pinned.indexOf(id);
-    const target = index + delta;
-    if (index < 0 || target < 0 || target >= pinned.length)
-      return;
-    const next = pinned.slice();
-    next.splice(index, 1);
+  function moved(ids, id, targetId) {
+    const target = ids.indexOf(targetId);
+    if (target < 0 || !ids.includes(id))
+      return ids;
+    const next = ids.filter(other => other !== id);
     next.splice(target, 0, id);
-    Settings.set("dockApps", next);
+    return next;
+  }
+
+  function reorder(ids) {
+    if (!Utility.sameItems(ids, pinned))
+      Settings.set("dockApps", ids);
   }
 }

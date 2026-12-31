@@ -183,7 +183,7 @@ Long panels scroll, and moving focus onto a control half outside the view isn't 
 
 [`components/Island.qml:82-91`](../../config/quickshell/components/Island.qml#L82-L91)
 
-`scrollerOf` walks up from the item until it finds something with `contentY`, which is any `Flickable` or `ListView`. The scroller moves just enough to show the item, and no further.
+`scrollerOf` walks up from the item until it finds something with `contentY`, which is any `Flickable` or `ListView`. It skips the ones with `interactive` off, like the list of pinned apps in the settings, because they are as tall as their rows and the panel around them does the scrolling. The scroller moves just enough to show the item, and no further.
 
 There's one more case. In a long list, the next row down may not exist yet, because a `ListView` only creates the delegates on screen. When `moveFocus` finds nothing below, it scrolls by one row and tries again on the next frame with `Qt.callLater`, after the new row has been created:
 

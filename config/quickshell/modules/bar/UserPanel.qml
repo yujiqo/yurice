@@ -8,7 +8,7 @@ Item {
   id: root
 
   property bool settingsOpen: false
-  readonly property bool keepOpen: AvatarEditor.active || Cursor.browsing || Displays.editing || Displays.confirming
+  readonly property bool keepOpen: AvatarEditor.active || Cursor.browsing || Displays.editing || Displays.confirming || settings.carrying
   readonly property string view: AvatarEditor.active ? "avatar" : Cursor.browsing ? "cursor" : Displays.editing ? "displays" : "main"
   readonly property real maxHeight: Theme.userPanelMaxHeight - Theme.pillHeight - Theme.panelPadding * 2
 
@@ -182,6 +182,8 @@ Item {
         shown: root.settingsOpen
 
         UserSettings {
+          id: settings
+          scroller: flick
           width: parent.width
           bottomPadding: 4
         }

@@ -10,6 +10,8 @@ Column {
 
   readonly property var minuteSteps: [0, 1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120]
   property var shownResults: []
+  property Flickable scroller: null
+  readonly property bool carrying: dock.carrying
 
   Connections {
     target: Weather
@@ -783,151 +785,9 @@ Column {
   Group {
     title: "Dock"
 
-    IdListModel {
-      id: pinnedIds
-      ids: Dock.pinned
-    }
-
-    ListView {
-      width: parent.width
-      height: contentHeight
-      interactive: false
-      model: pinnedIds.model
-
-      move: Transition {
-        NumberAnimation {
-          properties: "y"
-          duration: Theme.animMove
-          easing.type: Theme.easeOut
-        }
-      }
-      moveDisplaced: Transition {
-        NumberAnimation {
-          properties: "y"
-          duration: Theme.animMove
-          easing.type: Theme.easeOut
-        }
-      }
-      displaced: Transition {
-        NumberAnimation {
-          properties: "y"
-          duration: Theme.animMove
-          easing.type: Theme.easeOut
-        }
-      }
-
-      delegate: Collapse {
-        id: pinnedSlot
-
-        required property string itemId
-        required property bool entering
-        required property int index
-        readonly property var app: Dock.appsById[itemId] ?? null
-        property bool removing: false
-
-        width: ListView.view.width
-        animateIn: entering
-        shown: app !== null && !removing
-        onVisibleChanged: {
-          if (!visible && removing)
-            Dock.unpin(itemId);
-        }
-
-        MenuItem {
-          id: pinnedRow
-
-          x: 4
-          width: parent.width - 8
-          title: Dock.name(pinnedSlot.app)
-          leading: Component {
-            AppIcon {
-              size: Theme.menuIconSize + 4
-              sources: Dock.iconSources(pinnedSlot.app)
-              fallbackText: pinnedRow.title
-            }
-          }
-
-          IconButton {
-            icon: "arrow_upward"
-            visible: pinnedSlot.index > 0
-            onClicked: Dock.move(pinnedSlot.itemId, -1)
-          }
-
-          IconButton {
-            icon: "arrow_downward"
-            visible: pinnedSlot.index < Dock.pinned.length - 1
-            onClicked: Dock.move(pinnedSlot.itemId, 1)
-          }
-
-          IconButton {
-            icon: "close"
-            onClicked: pinnedSlot.removing = true
-          }
-        }
-      }
-    }
-
-    Column {
-      width: parent.width
-      spacing: 0
-      bottomPadding: 6
-
-      TextField {
-        id: dockSearch
-        x: 8
-        width: parent.width - 16
-        implicitHeight: 40
-        leadingIcon: "add"
-        placeholder: "Add an app to the dock"
-        escapeLeaves: true
-        clearable: true
-        onAccepted: {
-          const first = dockResults.model[0];
-          if (first) {
-            Dock.pin(first.id);
-            dockSearch.text = "";
-          }
-        }
-      }
-
-      Collapse {
-        width: parent.width
-        shown: dockSearch.text.trim() !== ""
-        leading: 6
-
-        Column {
-          width: parent.width
-          spacing: 2
-
-          Repeater {
-            id: dockResults
-
-            model: dockSearch.text.trim() === "" ? [] : Launcher.apps(dockSearch.text).filter(entry => !Dock.isPinned(entry.id)).slice(0, 5)
-
-            MenuItem {
-              id: resultRow
-
-              required property var modelData
-
-              x: 4
-              width: parent.width - 8
-              title: modelData.name
-              subtitle: modelData.genericName || modelData.comment || ""
-              leading: Component {
-                AppIcon {
-                  size: Theme.menuIconSize + 4
-                  sources: [Launcher.iconFor(resultRow.modelData.icon)].filter(source => source !== "")
-                  fallbackText: resultRow.title
-                }
-              }
-              onClicked: {
-                Dock.pin(modelData.id);
-                dockSearch.text = "";
-              }
-            }
-          }
-        }
-      }
+    DockSettings {
+      id: dock
+      scroller: root.scroller
     }
   }
 

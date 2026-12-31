@@ -457,6 +457,7 @@ Singleton {
   readonly property real hoverScale: 1.03
   readonly property real enterScale: 0.95
   readonly property int collapseDrop: 12
+  readonly property int dragScrollSpeed: 600
   readonly property real cropHandleGrow: 1.2
   readonly property int countdownTick: 1000
 }

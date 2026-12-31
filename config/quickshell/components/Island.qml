@@ -73,7 +73,7 @@ Rectangle {
 
   function scrollerOf(item) {
     for (let p = item.parent; p && p !== panelArea; p = p.parent) {
-      if (p.contentItem !== undefined && p.contentY !== undefined)
+      if (p.contentItem !== undefined && p.contentY !== undefined && p.interactive)
         return p;
     }
     return null;

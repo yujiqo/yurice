@@ -75,7 +75,7 @@ QtObject {
     t.eq(Dock.nextWindow([], 1), null);
   }
 
-  function test_pinMoveUnpin(t) {
+  function test_pinReorderUnpin(t) {
     const before = Settings.values;
     Settings.values = Object.assign({}, before, {
       dockApps: ["a", "b"]
@@ -84,13 +84,19 @@ QtObject {
     t.eq(Settings.dockApps, ["a", "b", "c"]);
     Dock.pin("a");
     t.eq(Settings.dockApps, ["a", "b", "c"], "pinning twice is a no-op");
-    Dock.move("c", -1);
+    Dock.reorder(["a", "c", "b"]);
     t.eq(Settings.dockApps, ["a", "c", "b"]);
-    Dock.move("a", -1);
-    t.eq(Settings.dockApps, ["a", "c", "b"], "can't move past the start");
     Dock.unpin("c");
     t.eq(Settings.dockApps, ["a", "b"]);
     Settings.set("dockApps", before.dockApps);
+  }
+
+  function test_movedTakesTheTargetsPlace(t) {
+    t.eq(Dock.moved(["a", "b", "c"], "a", "c"), ["b", "c", "a"]);
+    t.eq(Dock.moved(["a", "b", "c"], "c", "a"), ["c", "a", "b"]);
+    t.eq(Dock.moved(["a", "b", "c"], "b", "b"), ["a", "b", "c"]);
+    t.eq(Dock.moved(["a", "b"], "gone", "a"), ["a", "b"]);
+    t.eq(Dock.moved(["a", "b"], "a", "gone"), ["a", "b"]);
   }
 
   function test_invalidSetting(t) {

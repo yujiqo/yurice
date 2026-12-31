@@ -29,6 +29,8 @@ Item {
     for (let item = flickable?.parent; item; item = item.parent) {
       if (item.objectName === "panelArea")
         return item;
+      if (item instanceof Flickable)
+        return flickable;
     }
     return flickable;
   }

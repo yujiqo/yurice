@@ -62,7 +62,7 @@ The dock is a panel of the workspaces island, so it grows out of the bottom of t
   }
 ```
 
-[`services/Dock.qml:25-29`](../../config/quickshell/services/Dock.qml#L25-L29)
+[`services/Dock.qml:27-31`](../../config/quickshell/services/Dock.qml#L27-L31)
 
 `group(pinnedIds, windows, lookup)` does the merging. It takes the lookup as an argument so `tests/TestDock.qml` can feed it fake entries. Windows of an app whose entry can't be found are still grouped by their `app_id`, so they show up with a letter instead of an icon rather than not at all.
 
@@ -87,7 +87,7 @@ Clicking an app focuses its next window, so clicking again cycles through them. 
   }
 ```
 
-[`services/Dock.qml:91-106`](../../config/quickshell/services/Dock.qml#L91-L106)
+[`services/Dock.qml:92-107`](../../config/quickshell/services/Dock.qml#L92-L107)
 
 This needs to know which window has focus, so `Niri` handles `WindowFocusChanged` and `WindowUrgencyChanged` and keeps `is_focused` and `is_urgent` up to date on each window. While the dock holds the keyboard, niri may not report any window as focused, so `lastFocused` remembers the window the dock picked last and cycling still moves forward. The dots under an icon come from the same data: one per window up to three, wider for the focused app, and the urgent color when a window asks for attention. Middle click opens a new window.
 
@@ -134,7 +134,7 @@ The dock sets `holdLeaving` on its model, so an app that goes away isn't removed
 
 The slot's width is its full width times `presence`, and the icon fades and scales from `Theme.enterScale` with it. A new app grows in from zero width and a closed one shrinks back to zero before `release()` takes its row out, so adding and removing are the same motion played in opposite directions, and the neighbours glide aside instead of jumping. `IdListModel` marks rows inserted after its first sync as `entering`. Those grow in; slots that already exist when the dock opens snap to full width, so opening the dock doesn't animate every icon. The panel adds up the slot widths and hands the sum to the island as `dockSlotsWidth`, so the island's width follows the springs too. While any slot is moving, `dockResizing` turns off the island's usual width animation, which would otherwise lag behind the springs and leave the island narrower than its icons for a moment.
 
-Pinned apps are managed in the user panel's settings, under "Dock". Typing in "Add an app to the dock" searches with the launcher's `Launcher.apps()`, and each pinned app has buttons to move it up or down and to remove it.
+Pinned apps are managed in the user panel's settings, under "Dock" (chapter 15). You drag them into order there, with the mouse or the keyboard, and "Add an app to the dock" lists your apps with the launcher's `Launcher.apps()`.
 
 ## Connectivity
 

@@ -34,7 +34,7 @@ A `Group` is a section title over a card:
   }
 ```
 
-[`modules/bar/UserSettings.qml:34-50`](../../config/quickshell/modules/bar/UserSettings.qml#L34-L50)
+[`modules/bar/UserSettings.qml:36-52`](../../config/quickshell/modules/bar/UserSettings.qml#L36-L52)
 
 A `DurationRow` is a [`StepperRow`](../../config/quickshell/components/StepperRow.qml) (an `InfoRow` with − and + buttons) bound to one setting:
 
@@ -51,7 +51,7 @@ A `DurationRow` is a [`StepperRow`](../../config/quickshell/components/StepperRo
   }
 ```
 
-[`modules/bar/UserSettings.qml:52-61`](../../config/quickshell/modules/bar/UserSettings.qml#L52-L61)
+[`modules/bar/UserSettings.qml:54-63`](../../config/quickshell/modules/bar/UserSettings.qml#L54-L63)
 
 `Settings[key]` reads a property by name, so one row type serves every duration. The buttons step through a fixed list (0, 1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90 and 120 minutes) instead of adding one minute at a time, since nobody wants to click 29 times to get from 1 minute to 30. Zero shows as "Never".
 
@@ -100,13 +100,23 @@ Nothing here goes into `settings.json`. WirePlumber remembers the device you pic
     }
 ```
 
-[`modules/bar/UserSettings.qml:124-136`](../../config/quickshell/modules/bar/UserSettings.qml#L124-L136)
+[`modules/bar/UserSettings.qml:126-138`](../../config/quickshell/modules/bar/UserSettings.qml#L126-L138)
 
 The folder is created if needed, and the setting is only saved if it exists and is writable afterwards. The path is stored with `~` (from `Paths.display`), so `settings.json` stays portable between machines with different usernames. Clearing the field removes the key, which brings back the default.
 
 ### Dock
 
-The Dock group lists the pinned apps with buttons to move each one up or down and to remove it, and a search box that adds apps. It works like the location search below, except the results come from `Launcher.apps()` instead of a web API, and picking one appends its desktop entry id to `dockApps`. The rows are a `ListView` over an `IdListModel` (chapter 13), so moving an app is a real `move` on the model, and the `move` and `displaced` transitions slide the two rows past each other instead of redrawing the list. Removing doesn't use a `remove` transition. The list is exactly as tall as its rows, and `ListView` skips transitions for rows outside its area, which a removed last row immediately is. Instead each row is a `Collapse`: the remove button sets `removing`, the row folds shut, and only when it's hidden does it call `Dock.unpin`. Adding works the other way round with the same spring. The model marks new rows as `entering`, which turns on `animateIn`, so a pinned app's row folds open exactly the way an unpinned one folds shut. Chapter 13 covers the dock itself.
+The Dock group is its own file, [`DockSettings.qml`](../../config/quickshell/modules/bar/DockSettings.qml). It lists the pinned apps, which you drag into order, and has a search box that adds apps.
+
+The rows are a `ListView` over an `IdListModel` (chapter 13), so moving an app is a real `move` on the model, and the transitions slide the other rows aside. Nothing is saved while you move an app. `take` copies `Dock.pinned` into `draft`, the list shows the draft, and `place` writes it to `dockApps` with `Dock.reorder`. `cancel` just drops it.
+
+With the mouse, you can grab a row anywhere except its remove button. The `ListView` keeps control of the row's `y`, so the row follows the pointer with a `Translate` that adds the difference between the two. When its middle crosses into another row's place, the draft changes. On release, `settle` animates the difference back to 0.
+
+With the keyboard, you focus the handle on the left and press `Enter` to take the app. While it's taken, the handle accepts every key itself, so nothing reaches the island's navigation (chapter 12): `j`, `k` and the arrows move the app, `Enter` places it and `Esc` puts it back. The row shows these keys as its subtitle, and `smoothSubtitle` on the `MenuItem` makes that line grow and fade in and out instead of jumping. In both cases a `FrameAnimation` scrolls the panel at `Theme.dragScrollSpeed` when the row leaves the visible part, and `carrying` keeps the panel open.
+
+Removing doesn't use a `remove` transition. The list is exactly as tall as its rows, and `ListView` skips transitions for rows outside its area, which a removed last row immediately is. Instead each row is a `Collapse`: the remove button sets `removing`, the row folds shut, and only when it's hidden does it call `Dock.unpin`. Adding works the other way round with the same spring. The model marks new rows as `entering`, which turns on `animateIn`, so a pinned app's row folds open exactly the way an unpinned one folds shut.
+
+The search box opens a list of every app that isn't pinned yet when you click it or press `Enter` on it, and typing filters the list. It works like the launcher: the results come from `Launcher.apps()`, the text field keeps the focus, the up and down arrows or `Tab` move the selection, and `Enter` pins the selected app. `Esc` closes the list. Chapter 13 covers the dock itself.
 
 ### Weather location
 
