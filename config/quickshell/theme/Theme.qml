@@ -350,7 +350,7 @@ Singleton {
   readonly property int trayIconGap: 4
   readonly property int trayMenuIconSize: 26
   readonly property int trayMenuItemHeight: 42
-  readonly property int dockCell: 52
+  readonly property int dockCell: 58
   readonly property int dockIconSize: 34
   readonly property int dockGap: 6
   readonly property int dockMaxWidth: 760

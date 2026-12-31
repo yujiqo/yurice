@@ -209,7 +209,6 @@ Column {
 
               AppIcon {
                 anchors.centerIn: parent
-                anchors.verticalCenterOffset: -3
                 size: Theme.dockIconSize
                 sources: Dock.iconSources(slot.app)
                 fallbackText: Dock.name(slot.app)
