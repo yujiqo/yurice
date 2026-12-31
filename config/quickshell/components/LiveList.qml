@@ -10,7 +10,6 @@ MenuList {
       to: 1
       duration: Theme.animFadeIn
       easing.type: Theme.easeOut
-      easing.overshoot: Theme.easeOvershoot
     }
     NumberAnimation {
       property: "scale"
@@ -18,7 +17,6 @@ MenuList {
       to: 1
       duration: Theme.animFadeIn
       easing.type: Theme.easeOut
-      easing.overshoot: Theme.easeOvershoot
     }
   }
   remove: Transition {
@@ -40,7 +38,6 @@ MenuList {
       properties: "y"
       duration: Theme.animMove
       easing.type: Theme.easeOut
-      easing.overshoot: Theme.easeOvershoot
     }
     NumberAnimation {
       properties: "opacity,scale"
@@ -53,7 +50,6 @@ MenuList {
       properties: "y"
       duration: Theme.animMove
       easing.type: Theme.easeOut
-      easing.overshoot: Theme.easeOvershoot
     }
   }
 }

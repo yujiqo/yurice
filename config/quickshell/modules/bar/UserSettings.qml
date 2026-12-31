@@ -273,7 +273,6 @@ Column {
         NumberAnimation {
           duration: Theme.animMove
           easing.type: Theme.easeOut
-          easing.overshoot: Theme.easeOvershoot
         }
       }
 
@@ -478,33 +477,6 @@ Column {
       ]
       current: TransparentMode.active ? "transparent" : "solid"
       onSelected: value => TransparentMode.set(value)
-    }
-  }
-
-  Column {
-    width: parent.width
-    spacing: 2
-
-    SectionTitle {
-      title: "Animations"
-    }
-
-    ChoiceGroup {
-      width: parent.width
-      options: [
-        {
-          value: "easing",
-          icon: "line_curve",
-          label: "Easing"
-        },
-        {
-          value: "spring",
-          icon: "airwave",
-          label: "Spring"
-        }
-      ]
-      current: Motion.preset
-      onSelected: value => Motion.set(value)
     }
   }
 
@@ -827,7 +799,6 @@ Column {
           properties: "y"
           duration: Theme.animMove
           easing.type: Theme.easeOut
-          easing.overshoot: Theme.easeOvershoot
         }
       }
       moveDisplaced: Transition {
@@ -835,7 +806,6 @@ Column {
           properties: "y"
           duration: Theme.animMove
           easing.type: Theme.easeOut
-          easing.overshoot: Theme.easeOvershoot
         }
       }
       displaced: Transition {
@@ -843,7 +813,6 @@ Column {
           properties: "y"
           duration: Theme.animMove
           easing.type: Theme.easeOut
-          easing.overshoot: Theme.easeOvershoot
         }
       }
 

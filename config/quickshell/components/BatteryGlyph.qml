@@ -40,7 +40,6 @@ Item {
         NumberAnimation {
           duration: Theme.animSlide
           easing.type: Theme.easeOut
-          easing.overshoot: Theme.easeOvershoot
         }
       }
       Behavior on color {
@@ -82,7 +81,6 @@ Item {
       NumberAnimation {
         duration: Theme.animMove
         easing.type: Theme.easeOut
-        easing.overshoot: Theme.easeOvershoot
       }
     }
 

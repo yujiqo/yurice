@@ -51,12 +51,10 @@ Singleton {
   readonly property var shape: parseJson(shapeFile.text())
   readonly property bool boxMode: shape.boxMode === true
   readonly property bool transparentMode: shape.transparentMode === true
-  readonly property string animationPreset: parseJson(motionFile.text()).animationPreset === "spring" ? "spring" : "easing"
 
   onCursorKdlChanged: Qt.callLater(writeCursor)
   onBoxModeChanged: Theme.boxy = boxMode
   onTransparentModeChanged: Theme.transparent = transparentMode
-  onAnimationPresetChanged: Theme.animationPreset = animationPreset
 
   function writeCursor() {
     if (cursorLinker.running) {
@@ -86,7 +84,6 @@ Singleton {
     Theme.roundnessAnimated = true;
     Theme.transparent = transparentMode;
     Theme.glassAnimated = true;
-    Theme.animationPreset = animationPreset;
     readyTimeout.start();
     writeCursor();
   }
@@ -241,13 +238,6 @@ Singleton {
   FileView {
     id: shapeFile
     path: root.userName === "" ? "" : `${root.userDir}/shape.json`
-    blockLoading: true
-    printErrors: false
-  }
-
-  FileView {
-    id: motionFile
-    path: root.userName === "" ? "" : `${root.userDir}/motion.json`
     blockLoading: true
     printErrors: false
   }

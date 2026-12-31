@@ -18,7 +18,7 @@ Picture a weight on a spring, sliding through honey. The spring pulls the weight
 
 Each moment, the acceleration is `-k·x - c·v`. Add it to the velocity, add the velocity to the position, and repeat. That's the entire simulation.
 
-The useful knob isn't `c` itself but the damping ratio. Below 1 the spring overshoots and wobbles. Above 1 it's sluggish. At exactly 1, called critically damped, it arrives as fast as possible without overshooting. yurice uses 1.0 with a stiffness of 800 by default, the same values niri uses for its own movement springs. The "Spring" animation preset in the settings lowers the ratio to `Theme.bouncyDamping` (0.7), which overshoots by about 5% and settles after one small bounce. A spring with less damping also moves faster, so the preset lowers the stiffness to `Theme.bouncyStiffness` (600) too. That way it gets halfway at the same time as the default spring, about 100 ms in (see the end of this chapter).
+The useful knob isn't `c` itself but the damping ratio. Below 1 the spring overshoots and wobbles. Above 1 it's sluggish. At exactly 1, called critically damped, it arrives as fast as possible without overshooting. yurice uses 1.0 with a stiffness of 800, the same values niri uses for its own movement springs.
 
 ## Step 1: a spring you can see
 
@@ -63,7 +63,7 @@ Item {
   property real slowdown: Theme.animSlowdown
   readonly property bool running: frames.running
   readonly property real progress: Math.max(0, Math.min(1, value))
-  readonly property bool present: value > 0.001 && (target > 0 || velocity <= 0)
+  readonly property bool present: value > 0.001
 
   signal settled
 
@@ -126,9 +126,9 @@ It respects niri's speed. `dt` is divided by `slowdown`. niri's config has `anim
 
 There are two escape hatches. `snap()` jumps straight to the current target. Most users call it from `Component.onCompleted`, so things start in the right place instead of animating in when the shell loads. Things that should animate in when they are created call `start()` there instead. `jump(to)` sets value and target at once with no animation, and the slider uses it while you drag (step 4).
 
-`progress` is `value` clamped to 0–1. Many springs here go from 0 to 1, and `progress` is the safe one to drive opacity with, since opacity must never go negative even if the spring overshoots slightly.
+`progress` is `value` clamped to 0–1. Many springs here go from 0 to 1, and `progress` is the safe one to drive opacity with, since opacity must never go negative even if a spring that changes direction at speed overshoots slightly.
 
-`present` is the flag to drive `visible` with. It is false at rest at 0, and also while a spring that is closing bounces back up from below 0, so a closed thing never comes back for a frame with a negative width.
+`present` is the flag to drive `visible` with. It turns false once the value is practically 0, so a closed thing isn't drawn.
 
 ## Step 3: Reveal and Collapse
 
@@ -188,7 +188,7 @@ Here's how the clock uses it:
   }
 ```
 
-[`modules/bar/TimeIsland.qml:48-59`](../../config/quickshell/modules/bar/TimeIsland.qml#L48-L59)
+[`modules/bar/TimeIsland.qml:47-58`](../../config/quickshell/modules/bar/TimeIsland.qml#L47-L58)
 
 [`components/Collapse.qml`](../../config/quickshell/components/Collapse.qml) is the same idea turned 90 degrees, for heights inside panels. It adds one touch: the content also slides `Theme.collapseDrop` (12) pixels down as it appears (`y: root.leading + (root.progress - 1) * Theme.collapseDrop`), so new rows drop into place instead of being uncovered. It uses the same `stackGap` trick for the spacing of the `Column` it sits in, and `smoothResize: true` also animates changes to the height of the content while it's open, for forms whose fields come and go. With `animateIn: true` a new `Collapse` opens from closed instead of starting open, which is how a row added to a list can arrive the same way a removed one leaves.
 
@@ -295,8 +295,6 @@ The direction of the motion follows the layout. Things that are side by side, li
 | A short color or opacity change on hover or press                  | `Behavior` + `NumberAnimation` / `ColorAnimation` with a `Theme.anim*` duration     |
 | Press and hover feedback                                           | `scale` with `Theme.pressScale`, `Theme.pressScaleLarge` or `Theme.hoverScale`      |
 
-Curves come from the theme too: `Theme.easeOut` for things arriving, `Theme.easeIn` for things leaving, `Theme.easeInOut` for loops and crossfades, and `Theme.easePop` for the few small things that should overshoot, like the hover highlight. Nothing outside `Theme.qml` names an `Easing` value. Every `easeOut` animation also sets `easing.overshoot: Theme.easeOvershoot`. With the default "Easing" preset `easeOut` is `OutCubic`, which ignores it. With the "Spring" preset `easeOut` becomes `OutBack`, and the overshoot of 1.0 gives about the same small bounce as the springs.
-
-The preset is the `animationPreset` setting, picked under Animations on the user island's settings page (chapter 15). [`services/Motion.qml`](../../config/quickshell/services/Motion.qml) passes it to `Theme.animationPreset`, which switches `springStiffness`, `springDamping` and `easeOut`. It also writes `~/.cache/yurice/niri-animations.kdl`, so niri's own springs get the same damping, stiffness and epsilon (chapter 21). The login screen can't read your settings, so your session also publishes the preset as `motion.json`, and the greeter sets `Theme.animationPreset` from it (chapter 20).
+Curves come from the theme too: `Theme.easeOut` for things arriving, `Theme.easeIn` for things leaving, `Theme.easeInOut` for loops and crossfades, and `Theme.easePop` for the few small things that should overshoot, like the hover highlight. Nothing outside `Theme.qml` names an `Easing` value.
 
 We now have text, icons, images and motion. The last foundation is the set of bigger building blocks every panel is made of.

@@ -28,7 +28,6 @@ Item {
     to: 1
     duration: Theme.animMove
     easing.type: Theme.easeOut
-    easing.overshoot: Theme.easeOvershoot
   }
 
   Icon {

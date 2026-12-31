@@ -32,7 +32,7 @@ quickshell has a type for that, `ScreencopyView`, which shows a capture of a scr
         }
 ```
 
-[`modules/screenshot/ScreenshotOverlay.qml:117-137`](../../config/quickshell/modules/screenshot/ScreenshotOverlay.qml#L117-L137)
+[`modules/screenshot/ScreenshotOverlay.qml:116-136`](../../config/quickshell/modules/screenshot/ScreenshotOverlay.qml#L116-L136)
 
 Pressing `P` only swaps which one is on top. Both were taken at the same moment, so showing or hiding the pointer later is free and exact.
 
@@ -80,7 +80,7 @@ Over the frozen frame sits a 45% scrim. The selection has to look undimmed, so i
       }
 ```
 
-[`modules/screenshot/ScreenshotOverlay.qml:167-179`](../../config/quickshell/modules/screenshot/ScreenshotOverlay.qml#L167-L179)
+[`modules/screenshot/ScreenshotOverlay.qml:164-176`](../../config/quickshell/modules/screenshot/ScreenshotOverlay.qml#L164-L176)
 
 `sourceItem` is whichever capture is showing, and `sourceRect` is the same rectangle as the selection, so the region shows exactly the pixels under it at full brightness. That same item is what gets saved, which is the next section.
 
@@ -122,7 +122,7 @@ While you select, the center island on the bar shows the screenshot panel, a two
       }
 ```
 
-[`modules/screenshot/ScreenshotOverlay.qml:357-368`](../../config/quickshell/modules/screenshot/ScreenshotOverlay.qml#L357-L368)
+[`modules/screenshot/ScreenshotOverlay.qml:354-365`](../../config/quickshell/modules/screenshot/ScreenshotOverlay.qml#L354-L365)
 
 Since an island only follows `current` (chapter 11), setting it directly opens the panel without any bar involved. It looks exactly like the bar's island growing, because it is the same component in the same spot. When you cancel, the phase becomes `closing`, the island shrinks, and only when its `progress` reaches zero does the overlay go away. The region hints are dimmed until there's a region to act on.
 

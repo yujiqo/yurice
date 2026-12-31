@@ -63,14 +63,12 @@ Column {
         to: 0
         duration: Theme.animMove
         easing.type: Theme.easeOut
-        easing.overshoot: Theme.easeOvershoot
       }
       NumberAnimation {
         property: "scale"
         to: 0.6
         duration: Theme.animMove
         easing.type: Theme.easeOut
-        easing.overshoot: Theme.easeOvershoot
       }
     }
 
@@ -81,7 +79,6 @@ Column {
         to: 1
         duration: Theme.animMove
         easing.type: Theme.easeOut
-        easing.overshoot: Theme.easeOvershoot
       }
       NumberAnimation {
         property: "scale"
@@ -97,7 +94,6 @@ Column {
         properties: "x,y"
         duration: Theme.animSlide
         easing.type: Theme.easeOut
-        easing.overshoot: Theme.easeOvershoot
       }
       NumberAnimation {
         properties: "opacity,scale"
@@ -182,7 +178,6 @@ Column {
             NumberAnimation {
               duration: Theme.animMove
               easing.type: Theme.easeOut
-              easing.overshoot: Theme.easeOvershoot
             }
           }
         }
@@ -263,7 +258,6 @@ Column {
       NumberAnimation {
         duration: Theme.animHover
         easing.type: Theme.easeOut
-        easing.overshoot: Theme.easeOvershoot
       }
     }
     Behavior on color {

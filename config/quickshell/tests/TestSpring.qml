@@ -41,15 +41,11 @@ Item {
     t.eq(free.progress, 0.25);
   }
 
-  function test_presentHidesReboundWhenClosing(t) {
+  function test_presentUntilClosed(t) {
     free.jump(0.5);
-    t.ok(free.present, "resting above zero");
-    free.target = 0;
-    t.ok(free.present, "closing starts visible");
     free.velocity = 1;
-    t.ok(!free.present, "a rebound after undershooting zero stays hidden");
-    free.target = 1;
-    t.ok(free.present, "opening shows it whatever the velocity");
+    free.target = 0;
+    t.ok(free.present, "closing halfway through opening stays visible");
     free.jump(0);
     t.ok(!free.present, "resting at zero");
   }

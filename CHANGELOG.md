@@ -18,6 +18,7 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ### Removed
 
+- the "Spring" animation preset, and with it the Animations section in the settings. the shell, the login screen and niri now always use the smooth motion without the bounce. if you had it on, it's off after the update, and `animationPreset` in `settings.json` does nothing.
 - debian support. `install.sh` now only installs on arch, and the debian logo in `fastfetch` is gone. if you already run yurice on debian, stay on 1.5.1, or remove it with `./install.sh --uninstall`, which still works there.
 
 ### Fixed

@@ -255,7 +255,6 @@ Column {
           to: 1
           duration: Theme.animMove * 2
           easing.type: Theme.easeOut
-          easing.overshoot: Theme.easeOvershoot
         }
       }
     }
@@ -422,7 +421,6 @@ Column {
         NumberAnimation {
           duration: Theme.animMove
           easing.type: Theme.easeOut
-          easing.overshoot: Theme.easeOvershoot
         }
       }
       Behavior on scale {

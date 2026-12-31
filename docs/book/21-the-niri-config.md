@@ -15,7 +15,6 @@ include "modules/rules.kdl"
 include optional=true "~/.cache/yurice/niri-corners.kdl"
 include "modules/startup.kdl"
 include "modules/misc.kdl"
-include optional=true "~/.cache/yurice/niri-animations.kdl"
 include "modules/binds.kdl"
 include optional=true "~/.config/yurice/custom/niri/outputs.kdl"
 include optional=true "~/.config/yurice/custom/niri/config.kdl"
@@ -28,8 +27,7 @@ Each module is one topic, which keeps the files short and lets the cheatsheet pa
 - `niri-cursor.kdl` comes right after `input.kdl`, so the cursor you pick in the settings replaces the default there.
 - `niri-colors.kdl` comes right after `layout.kdl`, so the wallpaper's colors replace the placeholder colors there.
 - `niri-corners.kdl` comes right after `rules.kdl`. The shell writes it from the box mode setting: an empty window rule normally, and a window rule with `geometry-corner-radius 0` in box mode, which replaces the 10 pixels from `rules.kdl` for every window.
-- `niri-animations.kdl` comes right after `misc.kdl`. The shell writes it from the animation preset: an empty `animations` block for "Easing", and spring blocks for "Spring" that replace niri's defaults for workspace switching, window opening, view movement, window movement, resizing and the overview. niri merges `slowdown` from `misc.kdl` with it, but each animation block in the later file replaces the earlier one whole.
-- `optional=true` means a missing file isn't an error. The colors don't exist until matugen first runs, the cursor, corners and animations files until the shell first starts, and the two custom files only exist if you or the display editor made them.
+- `optional=true` means a missing file isn't an error. The colors don't exist until matugen first runs, the cursor and corners files until the shell first starts, and the two custom files only exist if you or the display editor made them.
 - The custom files come last, so anything in them overrides anything yurice sets.
 
 niri watches its config and all included files, and reloads on any change. That's why saving `binds.kdl` updates both niri and the cheatsheet at once, and why matugen's post hook can just run `niri msg action load-config-file`.

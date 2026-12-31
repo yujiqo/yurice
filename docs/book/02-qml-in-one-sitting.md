@@ -44,7 +44,7 @@ yurice uses this everywhere. Here's how the bar knows whether a full-size window
 readonly property bool covered: Niri.outputCovered(modelData.name, modelData.width, modelData.height)
 ```
 
-[`modules/bar/Bar.qml:19`](../../config/quickshell/modules/bar/Bar.qml#L21)
+[`modules/bar/Bar.qml:19`](../../config/quickshell/modules/bar/Bar.qml#L19)
 
 Nobody ever sets `covered`. When niri reports a window change, `Niri`'s data changes, the binding runs again, and `covered` flips.
 

@@ -8,8 +8,6 @@ Singleton {
   id: root
 
   property string paletteFile: Quickshell.env("HOME") + "/.cache/yurice/colors.json"
-  property string animationPreset: "easing"
-  readonly property bool bouncy: animationPreset === "spring"
   property bool boxy: false
   property bool roundnessAnimated: false
   property real roundness: boxy ? 0 : 1
@@ -437,10 +435,8 @@ Singleton {
   readonly property int barPeek: 2000
   readonly property int typingSettle: 300
   readonly property real animSlowdown: 1.7
-  readonly property real springStiffness: bouncy ? bouncyStiffness : 800
-  readonly property real springDamping: bouncy ? bouncyDamping : 1.0
-  readonly property real bouncyStiffness: 600
-  readonly property real bouncyDamping: 0.7
+  readonly property real springStiffness: 800
+  readonly property real springDamping: 1.0
   readonly property real springEpsilon: 0.0001
   readonly property real pickerStagger: 0.06
   readonly property real pickerRevealWidth: 0.35
@@ -452,11 +448,10 @@ Singleton {
   readonly property int pickerBlurLevels: 7
   readonly property real pickerDim: 0.45
   readonly property int transitionReadyLimit: 600
-  readonly property int easeOut: bouncy ? Easing.OutBack : Easing.OutCubic
+  readonly property int easeOut: Easing.OutCubic
   readonly property int easeIn: Easing.InCubic
   readonly property int easeInOut: Easing.InOutCubic
   readonly property int easePop: Easing.OutBack
-  readonly property real easeOvershoot: 1.0
   readonly property real pressScale: 0.95
   readonly property real pressScaleLarge: 0.98
   readonly property real hoverScale: 1.03

@@ -34,7 +34,6 @@ Singleton {
   readonly property bool weatherFahrenheit: values.weatherFahrenheit ?? false
   readonly property bool syncTimeZone: values.syncTimeZone ?? true
 
-  readonly property string animationPreset: values.animationPreset === "spring" ? "spring" : "easing"
   readonly property bool boxMode: values.boxMode === true
   readonly property bool transparentMode: values.transparentMode === true
 

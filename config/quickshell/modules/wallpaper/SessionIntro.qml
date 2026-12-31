@@ -53,7 +53,6 @@ Scope {
       to: 1
       duration: Theme.animLock + 250
       easing.type: Theme.easeOut
-      easing.overshoot: Theme.easeOvershoot
     }
     NumberAnimation {
       target: root
@@ -61,7 +60,6 @@ Scope {
       to: 0
       duration: Theme.animMove
       easing.type: Theme.easeOut
-      easing.overshoot: Theme.easeOvershoot
     }
     ScriptAction {
       script: root.active = false

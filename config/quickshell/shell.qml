@@ -16,7 +16,6 @@ ShellRoot {
     WallpaperPublish.schedule();
     TimeZone.refresh();
     Cursor.apply();
-    Motion.apply();
     BoxMode.apply();
     TransparentMode.apply();
   }

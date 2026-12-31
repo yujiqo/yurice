@@ -106,7 +106,6 @@ PanelWindow {
         NumberAnimation {
           duration: Theme.animMove
           easing.type: Theme.easeOut
-          easing.overshoot: Theme.easeOvershoot
         }
       }
 
@@ -147,7 +146,6 @@ PanelWindow {
         NumberAnimation {
           duration: Theme.animMove
           easing.type: Theme.easeOut
-          easing.overshoot: Theme.easeOvershoot
         }
       }
     }
@@ -160,7 +158,6 @@ PanelWindow {
         NumberAnimation {
           duration: Theme.animHover
           easing.type: Theme.easeOut
-          easing.overshoot: Theme.easeOvershoot
         }
       }
 
