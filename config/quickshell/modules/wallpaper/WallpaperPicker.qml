@@ -103,6 +103,10 @@ PanelWindow {
       warmRetry.restart();
       return;
     }
+    startWarming();
+  }
+
+  function startWarming() {
     warming = true;
     content.opacity = 1;
     warmFrame.restart();
@@ -152,9 +156,13 @@ PanelWindow {
   }
 
   function tryStart(force) {
-    if (phase !== "loading" || (!force && !allReady()))
+    if (phase !== "loading" || warming || (!force && !allReady()))
       return;
     loadTimeout.stop();
+    if (!warmed) {
+      startWarming();
+      return;
+    }
     phase = "opening";
     Wallpapers.coveredOutput = targetScreen?.name ?? "";
     content.forceActiveFocus();
@@ -211,6 +219,7 @@ PanelWindow {
   function cancel() {
     if (phase === "loading") {
       loadTimeout.stop();
+      stopWarming();
       phase = "closed";
       Wallpapers.pickerOpen = false;
       return;
@@ -365,6 +374,7 @@ PanelWindow {
     onTriggered: {
       root.stopWarming();
       root.warmed = true;
+      root.tryStart(true);
     }
   }
 
@@ -374,6 +384,10 @@ PanelWindow {
     function onWallpapersChanged() {
       if (root.phase === "closed" && !preloadDelay.running)
         root.syncItems();
+    }
+
+    function onThumbsChanged() {
+      root.warmed = false;
     }
 
     function onCurrentChanged() {
