@@ -51,7 +51,7 @@ yurice's tokens fall into groups, marked by the only comments in the codebase:
   readonly property real springDamping: 1.0
 ```
 
-[`theme/Theme.qml:311-439`](../../config/quickshell/theme/Theme.qml#L311-L439)
+[`theme/Theme.qml:313-441`](../../config/quickshell/theme/Theme.qml#L313-L441)
 
 The animation durations are tokens too, which is how motion stays consistent: every hover takes `animHover` milliseconds and every press takes `animPress`. Curves and scales are tokens as well: `easeOut`, `easeIn`, `easeInOut` and `easePop` are the only easing curves in the shell, a pressed button shrinks to `pressScale` (or `pressScaleLarge` for whole islands and toasts), a hovered tile grows to `hoverScale`, and things that appear start at `enterScale`. Chapter 5 explains `animSlowdown`, the spring values, and which animation to use where.
 
@@ -146,7 +146,7 @@ quickshell reads files with `FileView`, and maps JSON keys onto properties with 
   }
 ```
 
-[`theme/Theme.qml:279-309`](../../config/quickshell/theme/Theme.qml#L279-L309)
+[`theme/Theme.qml:281-311`](../../config/quickshell/theme/Theme.qml#L281-L311)
 
 `watchChanges: true` plus `onFileChanged: reload()` means that when matugen rewrites the file, the adapter's properties update a moment later. They're ordinary properties, so every binding that reads them runs again.
 
@@ -174,7 +174,7 @@ The file might not exist yet, for example on the very first start before any wal
   }
 ```
 
-[`theme/Theme.qml:103-277`](../../config/quickshell/theme/Theme.qml#L103-L277)
+[`theme/Theme.qml:105-279`](../../config/quickshell/theme/Theme.qml#L105-L279)
 
 An empty string is falsy in JavaScript, so `||` falls through to the default. The shell always has some theme, even with matugen missing entirely.
 
@@ -187,7 +187,7 @@ The public tokens read from `shown`, so they stay `readonly`:
   readonly property color primary: shown.primary
 ```
 
-[`theme/Theme.qml:67-94`](../../config/quickshell/theme/Theme.qml#L67-L94)
+[`theme/Theme.qml:67-96`](../../config/quickshell/theme/Theme.qml#L67-L96)
 
 When a new palette arrives, the 19 colors in `shown` fade over `animTheme`, and every token and binding built on them follows frame by frame. That's the whole shell changing color smoothly from 19 animations. The `on…` names from matugen become `text…` names in `shown`, because a property called `onSurface` next to one called `surface` reads as a signal handler. `animated` turns on in `onLoaded`, after the first load, so starting or reloading the shell shows the palette right away instead of fading in from the defaults.
 

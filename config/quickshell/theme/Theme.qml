@@ -73,6 +73,8 @@ Singleton {
   readonly property color surfaceContainerHigh: shown.surfaceContainerHigh
   readonly property color surfaceContainerHighest: shown.surfaceContainerHighest
   readonly property color outline: shown.outline
+  readonly property real focusRingOpacity: 0.5
+  readonly property color focusRing: Qt.alpha(text, focusRingOpacity)
   readonly property real panelGlassOpacity: 0.8
   readonly property real cardGlassOpacity: 0.4
   readonly property int blurInset: 1

@@ -81,7 +81,7 @@ Going the other way, an island has two signals that it forwards to the bar:
   }
 ```
 
-[`components/Island.qml:44-48`](../../config/quickshell/components/Island.qml#L44-L48)
+[`components/Island.qml:45-49`](../../config/quickshell/components/Island.qml#L45-L49)
 
 So `request("theme")` in the theme island really calls `Bar.request("theme")`, which sets `dropdown`, which makes `open` true. The state lives in one place, and the island just follows it.
 
@@ -97,7 +97,7 @@ The panels are `Component`s, not objects. A component is a recipe that hasn't be
     }
 ```
 
-[`components/Island.qml:295-301`](../../config/quickshell/components/Island.qml#L295-L301)
+[`components/Island.qml:293-299`](../../config/quickshell/components/Island.qml#L293-L299)
 
 The panel exists while the island is open and while it's still shrinking closed, and not a moment longer. This is the "only exists while it's open" idea from chapter 2, and it shapes how panels are written. A panel can start work in `Component.onCompleted` and stop it in `Component.onDestruction`, and that's exactly the panel's lifetime. The Wi-Fi panel turns on network scanning when it's created and turns it off when it's destroyed, so the laptop only scans while you're looking at the list.
 
@@ -115,7 +115,7 @@ Now the part you see. One spring goes from 0 (pill) to 1 (panel), and the island
   clip: true
 ```
 
-[`components/Island.qml:200-204`](../../config/quickshell/components/Island.qml#L200-L204)
+[`components/Island.qml:198-202`](../../config/quickshell/components/Island.qml#L198-L202)
 
 The width goes from the pill's own width to `panelWidth`. The height goes from one pill to a pill plus the panel. The radius goes from a full pill (half the height) to the panel's 22 pixels. `clip: true` hides the panel while there isn't room for it yet. It's the "boolean becomes a spring" pattern from chapter 5, with three properties hanging off one number.
 
@@ -137,7 +137,7 @@ There are two springs, not one:
   }
 ```
 
-[`components/Island.qml:236-248`](../../config/quickshell/components/Island.qml#L236-L248)
+[`components/Island.qml:234-246`](../../config/quickshell/components/Island.qml#L234-L246)
 
 `openSpring` is open or closed. `panelHeight` follows the panel's own height, because panels change height while open: a Wi-Fi list fills in, a section expands. With a separate spring, those changes glide too. The `snap()` makes sure the first height is known before the island starts opening, so it doesn't grow toward the wrong size.
 
@@ -147,7 +147,7 @@ The panel's content fades in over the second half of the morph:
     opacity: Math.max(0, root.progress * 2 - 1) * switcher.fade
 ```
 
-[`components/Island.qml:287`](../../config/quickshell/components/Island.qml#L287)
+[`components/Island.qml:285`](../../config/quickshell/components/Island.qml#L285)
 
 While the progress is below 0.5 the content stays invisible, so you never see text squeezed into a half-grown pill. From 0.5 to 1 it fades in.
 
@@ -169,7 +169,7 @@ The connectivity island holds Wi-Fi and Bluetooth. If Wi-Fi is open and you clic
   }
 ```
 
-[`components/Island.qml:208-218`](../../config/quickshell/components/Island.qml#L208-L218)
+[`components/Island.qml:206-216`](../../config/quickshell/components/Island.qml#L206-L216)
 
 `panel` is what should be shown, and `shownPanel` (`panels[switcher.shown]`) is what the loader actually shows. `lastPanelKey` only follows keys that have a panel, so when the island closes the old panel stays in the loader while it shrinks away. If the island is already mostly open, the switch is the same `TabTransition` the tabbed panels use from chapter 5, sliding in the order the panels are declared, so Bluetooth comes in from the right and Wi-Fi from the left. Otherwise `animate` is false and the new panel is shown right away. Meanwhile `panelHeight` springs to the new panel's height, so the island resizes smoothly between the two.
 
@@ -185,7 +185,7 @@ A panel opened by mouse closes when the mouse leaves, after a short grace period
   }
 ```
 
-[`components/Island.qml:308-312`](../../config/quickshell/components/Island.qml#L308-L312)
+[`components/Island.qml:316-320`](../../config/quickshell/components/Island.qml#L316-L320)
 
 The timer runs while the island is open and the mouse is elsewhere. If the mouse comes back within 400 ms, `running` turns false and the timer resets. That grace is what lets you move diagonally from an island into its panel without it snapping shut when the cursor clips a corner.
 
@@ -195,7 +195,7 @@ Some panels must not close like that, and `holding` collects the reasons:
   readonly property bool holding: hold || (panelLoader.item?.keepOpen ?? false) || (open && Panels.isOpen)
 ```
 
-[`components/Island.qml:30`](../../config/quickshell/components/Island.qml#L30)
+[`components/Island.qml:31`](../../config/quickshell/components/Island.qml#L31)
 
 An island can set `hold` itself. The center island always does, because the launcher is used from the keyboard and your mouse could be anywhere. A panel can set `keepOpen` while it's busy: the Wi-Fi panel while it asks for a password, the media panel while you drag the seek bar, the user panel while you crop an avatar. And a panel opened from the keyboard through `Panels` stays open until you close it, since you didn't hover anything to open it.
 
@@ -208,7 +208,7 @@ One last touch. Pressing an island scales it down a little, and less when it's o
   scale: mouse.pressed || held ? (open ? Theme.pressScaleLarge : Theme.pressScale) : 1
 ```
 
-[`components/Island.qml:205-206`](../../config/quickshell/components/Island.qml#L205-L206)
+[`components/Island.qml:203-204`](../../config/quickshell/components/Island.qml#L203-L204)
 
 `transformOrigin: Item.Top` keeps the top edge in place, so the island shrinks toward the bar and not away from it. Islands made of several segments set `held` from their segments, so pressing the volume part of the levels island presses the whole island.
 

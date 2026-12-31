@@ -230,7 +230,7 @@ Column {
               }
 
               FocusRing {
-                border.color: slot.carried ? Theme.textOnPrimary : Theme.text
+                border.color: slot.carried ? Qt.alpha(Theme.textOnPrimary, Theme.focusRingOpacity) : Theme.focusRing
               }
             }
 

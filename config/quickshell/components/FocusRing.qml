@@ -12,7 +12,7 @@ Rectangle {
   color: "transparent"
   radius: parent.radius ?? Theme.corner(height / 2)
   border.width: 2
-  border.color: Theme.text
+  border.color: Theme.focusRing
 
   Behavior on opacity {
     NumberAnimation {

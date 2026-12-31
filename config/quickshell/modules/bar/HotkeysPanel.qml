@@ -16,20 +16,15 @@ Item {
   Component.onCompleted: forceActiveFocus()
 
   function scrollTo(y) {
-    scroll.to = Math.max(0, Math.min(flick.contentHeight - flick.height, y));
-    scroll.restart();
+    scroll.scrollTo(flick, y);
   }
 
   function scrollBy(dy) {
-    scrollTo((scroll.running ? scroll.to : flick.contentY) + dy);
+    scroll.scrollBy(flick, dy);
   }
 
-  NumberAnimation {
+  SmoothScroll {
     id: scroll
-    target: flick
-    property: "contentY"
-    duration: Theme.animResize
-    easing.type: Theme.easeOut
   }
 
   Keys.onPressed: event => {

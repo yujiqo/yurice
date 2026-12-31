@@ -25,6 +25,7 @@ Rectangle {
   property Component panel: panels[panelKey] ?? null
   property string lastPanelKey: ""
   property bool reopening: false
+  property int pendingStep: 0
   readonly property Component shownPanel: panels[switcher.shown] ?? null
   readonly property real progress: openSpring.progress
   readonly property bool holding: hold || (panelLoader.item?.keepOpen ?? false) || (open && Panels.isOpen)
@@ -83,14 +84,11 @@ Rectangle {
     const scroller = scrollerOf(item);
     if (!scroller)
       return;
-    const top = item.mapToItem(scroller.contentItem, 0, 0).y;
-    if (top < scroller.contentY)
-      scroller.contentY = top;
-    else if (top + item.height > scroller.contentY + scroller.height)
-      scroller.contentY = top + item.height - scroller.height;
+    scroll.reveal(scroller, item.mapToItem(scroller.contentItem, 0, 0).y, item.height);
   }
 
   function focusOn(item) {
+    pendingStep = 0;
     item.forceActiveFocus();
     reveal(item);
   }
@@ -127,8 +125,8 @@ Rectangle {
     }
     const scroller = scrollerOf(from);
     if (scroller && dy !== 0 && canScroll) {
-      scroller.contentY = Math.max(0, Math.min(scroller.contentHeight - scroller.height, scroller.contentY + dy * from.height));
-      Qt.callLater(moveFocus, dx, dy, false);
+      scroll.scrollBy(scroller, dy * from.height);
+      pendingStep = scroll.running ? dy : 0;
     }
     return false;
   }
@@ -298,6 +296,16 @@ Rectangle {
       active: !root.reopening && (root.open || openSpring.value > 0)
       sourceComponent: root.shownPanel
       focus: true
+    }
+  }
+
+  SmoothScroll {
+    id: scroll
+    onFinished: {
+      const dy = root.pendingStep;
+      root.pendingStep = 0;
+      if (dy !== 0 && root.focusedItem())
+        root.moveFocus(0, dy, false);
     }
   }
 

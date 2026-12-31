@@ -38,7 +38,7 @@ Rectangle {
   radius: Theme.corner(Theme.menuItemRadius)
   color: Theme.surfaceContainerHigh
   border.width: 2
-  border.color: input.activeFocus ? Theme.primary : root.activeFocus ? Theme.text : "transparent"
+  border.color: input.activeFocus ? Theme.primary : root.activeFocus ? Theme.focusRing : "transparent"
 
   Behavior on border.color {
     ColorAnimation {

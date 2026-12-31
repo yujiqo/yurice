@@ -13,6 +13,8 @@ all notable changes to yurice. the format follows [keep a changelog](https://kee
 
 ### Changed
 
+- the ring around the focused item is dimmer.
+- moving with the keyboard now scrolls smoothly everywhere, like it already did in the wallpaper library: the settings, danbooru and wallhaven search, the launcher, the clipboard and other long lists.
 - pinned apps in the dock settings are now draggable instead of having arrow buttons. with the keyboard, go to the handle on the left of an app, press `enter` to take it, move it with `j`, `k` or the arrows, and press `enter` to place it. `esc` puts it back.
 - "Add an app to the dock" now lists all your apps when you click it or press `enter` on it, so you can look through them without typing. the arrows pick an app and `enter` adds it.
 - bloknot.nvim replaces markdown-plus.nvim and image.nvim in neovim. all markdown files now open rendered, with images shown below their line, and `Space no` switches to the markdown code and back. some editing keys changed: strikethrough is now `Space ms` (was `Space mS`) and inline code is `Space mc` (was ``Space m` ``).

@@ -17,6 +17,9 @@ ListView {
   spacing: Theme.menuGap
   boundsBehavior: Flickable.StopAtBounds
   interactive: contentHeight > height
+  highlightFollowsCurrentItem: followCurrent
+  highlightMoveDuration: Theme.animResize
+  highlightMoveVelocity: -1
   function keepInBounds() {
     const lowest = originY + Math.max(0, contentHeight - height);
     if (contentY > lowest && !moving)
@@ -25,10 +28,6 @@ ListView {
 
   onContentHeightChanged: keepInBounds()
   onHeightChanged: keepInBounds()
-  onCurrentIndexChanged: {
-    if (followCurrent)
-      positionViewAtIndex(currentIndex, ListView.Contain);
-  }
 
   Scrollbar {
     flickable: root
