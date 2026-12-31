@@ -53,7 +53,7 @@ yurice's tokens fall into groups, marked by the only comments in the codebase:
   readonly property real bouncyDamping: 0.7
 ```
 
-[`theme/Theme.qml:313-442`](../../config/quickshell/theme/Theme.qml#L313-L442)
+[`theme/Theme.qml:313-443`](../../config/quickshell/theme/Theme.qml#L313-L443)
 
 The animation durations are tokens too, which is how motion stays consistent: every hover takes `animHover` milliseconds and every press takes `animPress`. Curves and scales are tokens as well: `easeOut`, `easeIn`, `easeInOut` and `easePop` are the only easing curves in the shell, a pressed button shrinks to `pressScale` (or `pressScaleLarge` for whole islands and toasts), a hovered tile grows to `hoverScale`, and things that appear start at `enterScale`. Chapter 5 explains `animSlowdown`, the spring values, and which animation to use where.
 
@@ -242,7 +242,7 @@ First, `Wallpapers.generatePalette(path)` starts matugen:
 matugen.command = ["sh", "-c", '[ -z "$1" ] || { mkdir -p "${3%/*}" && magick "$2[0]" -crop "$1" +repage -resize "1024x1024>" "$3"; } || exit 1; shift 2; exec matugen image "$@"', "sh", crop, path, image, "-c", matugenConfig, "-m", matugen.mode, "--source-color-index", "0", "-q"];
 ```
 
-[`services/Wallpapers.qml:252`](../../config/quickshell/services/Wallpapers.qml#L252)
+[`services/Wallpapers.qml:300`](../../config/quickshell/services/Wallpapers.qml#L300)
 
 The `sh` part only matters for a cropped wallpaper: it cuts out the cropped area first, so the colors come from what you see (chapter 17). Otherwise it runs `matugen image` on the wallpaper directly. `-m` is `dark` or `light`, from the theme mode (chapter 17). `--source-color-index 0` always picks the image's dominant color, so you're never asked to choose one.
 

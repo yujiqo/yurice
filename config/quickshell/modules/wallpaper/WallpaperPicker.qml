@@ -16,6 +16,7 @@ PanelWindow {
   property int anchorIndex: 0
   property int selected: 0
   property int preloadIndex: -1
+  property int randomIndex: -1
   property string backdropPath: ""
   property bool warmed: false
   property bool warming: false
@@ -130,6 +131,7 @@ PanelWindow {
     anchorIndex = originIndex;
     selected = originIndex;
     preloadIndex = -1;
+    randomIndex = -1;
     progressSpring.jump(0);
     content.opacity = 0;
     focusOn(originIndex, false);
@@ -163,6 +165,11 @@ PanelWindow {
   function select(i) {
     if (i < 0 || i >= items.length)
       return;
+    randomIndex = -1;
+    show(i);
+  }
+
+  function show(i) {
     selected = i;
     focusOn(i, true);
     fullPreload.restart();
@@ -176,9 +183,29 @@ PanelWindow {
     select(r * cols + c);
   }
 
-  function confirm() {
-    if (interactive)
+  function openRandom(path) {
+    if (phase === "closing")
+      return;
+    Wallpapers.pickerOpen = true;
+    if (phase === "closed" || randomIndex >= 0)
+      return;
+    randomIndex = items.indexOf(path);
+    preloadIndex = randomIndex;
+  }
+
+  function walkToRandom() {
+    if (selected === randomIndex)
       close(selected);
+    else
+      show(selected + Utility.gridStep(selected, randomIndex, cols));
+  }
+
+  function confirm() {
+    if (!interactive)
+      return;
+    if (randomIndex >= 0)
+      select(randomIndex);
+    close(selected);
   }
 
   function cancel() {
@@ -276,6 +303,14 @@ PanelWindow {
   }
 
   Timer {
+    interval: Theme.animPickerStep
+    repeat: true
+    triggeredOnStart: true
+    running: root.interactive && root.randomIndex >= 0 && root.progress > Theme.pickerWalkAt
+    onTriggered: root.walkToRandom()
+  }
+
+  Timer {
     id: loadTimeout
     interval: 1000
     onTriggered: root.tryStart(true)
@@ -346,6 +381,10 @@ PanelWindow {
     function onCurrentChanged() {
       if (root.phase === "closed" && !preloadDelay.running)
         root.syncItems();
+    }
+
+    function onRandomPicked(path) {
+      root.openRandom(path);
     }
 
     function onPickerOpenChanged() {

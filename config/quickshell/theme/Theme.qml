@@ -432,6 +432,7 @@ Singleton {
   readonly property int animSpin: 900
   readonly property real lockZoom: 0.25
   readonly property int animPickerFade: 200
+  readonly property int animPickerStep: 100
   readonly property int panelSettle: 450
   readonly property int barPeek: 2000
   readonly property int typingSettle: 300
@@ -444,6 +445,7 @@ Singleton {
   readonly property real pickerStagger: 0.06
   readonly property real pickerRevealWidth: 0.35
   readonly property real pickerFadeOutAt: 0.03
+  readonly property real pickerWalkAt: 0.98
   readonly property real pickerThumbOversample: 1.0
   readonly property int pickerThumbMinHeight: 720
   readonly property real pickerBlurScale: 0.25

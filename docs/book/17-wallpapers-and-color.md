@@ -20,7 +20,7 @@ Part IV leaves the bar. This chapter follows the wallpaper: where the list comes
   }
 ```
 
-[`services/Wallpapers.qml:269-279`](../../config/quickshell/services/Wallpapers.qml#L269-L279)
+[`services/Wallpapers.qml:317-327`](../../config/quickshell/services/Wallpapers.qml#L317-L327)
 
 The folder is `~/Pictures/Wallpapers` unless you change it in settings. The model watches it, so copying a file in from a file manager or a terminal adds it to the picker straight away. `rebuild()` copies the paths and modification times into plain properties, since everything else in the shell wants arrays, not a model.
 
@@ -89,11 +89,15 @@ Every tile is exactly the size of the screen. The grid is as square as possible,
   readonly property real zoom: 1 + (Theme.pickerScale - 1) * progress
 ```
 
-[`modules/wallpaper/WallpaperPicker.qml:24-25`](../../config/quickshell/modules/wallpaper/WallpaperPicker.qml#L24-L25)
+[`modules/wallpaper/WallpaperPicker.qml:25-26`](../../config/quickshell/modules/wallpaper/WallpaperPicker.qml#L25-L26)
 
 At `progress` 0 the zoom is 1, and the current wallpaper's tile fills the screen exactly, so it looks like your desktop. At 1 the zoom is `pickerScale`, 0.3, and you see the tiles around it. Opening the picker is just springing `progress` from 0 to 1: your wallpaper shrinks into its place in the grid and its neighbours come into view. The tiles' corner radius is scaled with the zoom so they look rounded at the far end and square when full screen.
 
 Moving with the arrows or `hjkl` moves the focus springs to another tile. `Enter` sets the new wallpaper and springs `progress` back to 0, so the picked tile grows until it fills the screen. `Esc` does the same toward the original tile. Since the picker's last frame is pixel for pixel the new wallpaper, closing it shows no seam.
+
+`Mod+Alt+R` sets a random wallpaper by playing the same moves for you. `Wallpapers.pickRandom()` picks any wallpaper except the current one and emits `randomPicked`. The picker opens, stores the tile in `randomIndex` and starts loading its full image. Once the zoom out is 98% done (`Theme.pickerWalkAt`), a timer walks there one tile every 100 ms (`Theme.animPickerStep`), as if you pressed `hjkl`. A close wallpaper takes a step or two, and a far one takes longer. `Utility.gridStep` picks each step. It goes sideways first on the way down and up first on the way up, because the last row can be shorter than the others and the walk must never step on a missing tile. The focus springs don't settle between steps, so the steps blend into one movement. The zoom in is simply the next tick after the last step, so it starts while the last step is still moving. Waiting for a spring to settle at either end would look like a pause, because the last part of its movement is too small to see.
+
+Your keys still work during the walk: `Enter` skips ahead, `Esc` goes back to the old wallpaper, and moving to another tile clears `randomIndex`, which leaves the picker open for you to choose. If the picker is already open, `Mod+Alt+R` walks from the selected tile.
 
 The picker waits for its thumbnails before it opens, with a short timeout as a safety net. Animating a zoom over tiles that are still blank would look broken. While it covers a screen, it sets `Wallpapers.coveredOutput`, and the real wallpaper under it swaps instantly instead of cross-fading, since nobody can see it. The blurred backdrop behind the grid is the current wallpaper's thumbnail. If that thumbnail changes while the picker is open, for example when a new crop's thumbnail is done, the old picture goes into `backdropPrevious` on top and fades out over `Theme.animWallpaper`, so the backdrop doesn't jump. Both images sit in one item and `Blur` blurs that item once. In transparent mode this backdrop is hidden, and niri blurs your windows and wallpaper behind the grid instead (chapter 10).
 
@@ -124,7 +128,7 @@ When `current` changes, `Wallpapers` runs matugen:
   }
 ```
 
-[`services/Wallpapers.qml:241-254`](../../config/quickshell/services/Wallpapers.qml#L241-L254)
+[`services/Wallpapers.qml:289-302`](../../config/quickshell/services/Wallpapers.qml#L289-L302)
 
 This is the brightness queue from chapter 7 again. Flicking through wallpapers quickly can't start ten matugen runs at once: one runs, the latest request waits, and the ones in between are dropped.
 

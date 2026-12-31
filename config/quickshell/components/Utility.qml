@@ -75,6 +75,12 @@ Singleton {
     return opacity;
   }
 
+  function gridStep(from, to, columns) {
+    const down = Math.sign(Math.floor(to / columns) - Math.floor(from / columns));
+    const right = Math.sign(to % columns - from % columns);
+    return down < 0 || right === 0 ? down * columns : right;
+  }
+
   function sameItems(a, b) {
     return a.length === b.length && a.every((item, i) => item === b[i]);
   }

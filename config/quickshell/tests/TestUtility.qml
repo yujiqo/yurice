@@ -26,6 +26,22 @@ QtObject {
     t.eq(Utility.pick(39, steps, "low"), "low");
   }
 
+  function test_gridStep(t) {
+    const walk = (from, to, columns) => {
+      const path = [];
+      for (let i = from; i !== to && path.length < 20; )
+        path.push(i += Utility.gridStep(i, to, columns));
+      return path;
+    };
+    t.eq(walk(5, 5, 4), []);
+    t.eq(walk(0, 1, 4), [1]);
+    t.eq(walk(6, 4, 4), [5, 4]);
+    t.eq(walk(0, 9, 4), [1, 5, 9]);
+    t.eq(walk(3, 9, 4), [2, 1, 5, 9], "moves sideways before going down into a short last row");
+    t.eq(walk(9, 3, 4), [5, 1, 2, 3], "leaves a short last row before moving sideways");
+    t.eq(walk(0, 2, 1), [1, 2]);
+  }
+
   function test_sameItems(t) {
     t.ok(Utility.sameItems([], []));
     t.ok(Utility.sameItems([1, "a"], [1, "a"]));

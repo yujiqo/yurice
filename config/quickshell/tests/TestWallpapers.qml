@@ -73,6 +73,24 @@ QtObject {
     Wallpapers.modified = modifiedBefore;
   }
 
+  function test_pickRandom(t) {
+    const before = Wallpapers.allWallpapers;
+    const picked = [];
+    const record = path => picked.push(path);
+    Wallpapers.randomPicked.connect(record);
+    Wallpapers.allWallpapers = ["/w/a.jpg"];
+    Wallpapers.pickRandom();
+    t.eq(picked, [], "nothing to pick with one wallpaper");
+    Wallpapers.allWallpapers = ["/w/a.jpg", "/w/b.jpg", "/w/c.jpg"];
+    t.eq(Wallpapers.current, "/w/a.jpg");
+    for (let i = 0; i < 50; i++)
+      Wallpapers.pickRandom();
+    t.eq(picked.length, 50);
+    t.ok(picked.every(path => path === "/w/b.jpg" || path === "/w/c.jpg"), "never the current wallpaper");
+    Wallpapers.randomPicked.disconnect(record);
+    Wallpapers.allWallpapers = before;
+  }
+
   function test_weebModeDefaults(t) {
     t.eq(WeebMode.mode, "weeb");
     t.ok(!WeebMode.hidesWallpapers);

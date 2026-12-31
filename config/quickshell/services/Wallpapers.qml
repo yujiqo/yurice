@@ -278,6 +278,14 @@ Singleton {
     stateFile.writeAdapter();
   }
 
+  signal randomPicked(string path)
+
+  function pickRandom() {
+    const others = wallpapers.filter(path => path !== current);
+    if (others.length > 0)
+      randomPicked(others[Math.floor(Math.random() * others.length)]);
+  }
+
   function generatePalette(path) {
     if (path === "")
       return;
@@ -406,6 +414,9 @@ Singleton {
     }
     function set(path: string): void {
       root.set(path);
+    }
+    function random(): void {
+      root.pickRandom();
     }
     function crop(path: string): void {
       WallpaperCrops.editing = Paths.expand(path) || root.current;

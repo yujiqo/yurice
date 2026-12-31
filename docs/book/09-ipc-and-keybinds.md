@@ -45,7 +45,7 @@ Keep the handler thin. Each function just calls the service's own function, so t
 | `panel`      | `toggle(name)`, `open(name)`, `close()`                                         | [`Panels.qml`](../../config/quickshell/services/Panels.qml)           |
 | `launcher`   | `toggle()`, `toggleClipboard()`, `close()`                                      | [`Launcher.qml`](../../config/quickshell/services/Launcher.qml)       |
 | `power`      | `toggle()`, `open()`, `close()`                                                 | [`Session.qml`](../../config/quickshell/services/Session.qml)         |
-| `wallpaper`  | `toggle()`, `open()`, `close()`, `set(path)`, `regenerate()`, `get()`, `list()` | [`Wallpapers.qml`](../../config/quickshell/services/Wallpapers.qml)   |
+| `wallpaper`  | `toggle()`, `open()`, `close()`, `set(path)`, `random()`, `crop(path)`, `regenerate()`, `get()`, `list()` | [`Wallpapers.qml`](../../config/quickshell/services/Wallpapers.qml)   |
 | `theme`      | `toggle()`, `set(mode)`, `get()`, `setAuto(on)`                                 | [`ThemeMode.qml`](../../config/quickshell/services/ThemeMode.qml)     |
 | `weeb`       | `toggle()`, `set(mode)`, `get()`                                                | [`WeebMode.qml`](../../config/quickshell/services/WeebMode.qml)       |
 | `caffeine`   | `toggle()`, `set(on)`, `get()`                                                  | [`Caffeine.qml`](../../config/quickshell/services/Caffeine.qml)       |
@@ -69,7 +69,7 @@ binds {
   Mod+P repeat=false hotkey-overlay-title="Media" { spawn "qs" "ipc" "call" "panel" "toggle" "media"; }
 ```
 
-[`config/niri/modules/binds.kdl:1-12`](../../config/niri/modules/binds.kdl#L1-L12)
+[`config/niri/modules/binds.kdl:1-14`](../../config/niri/modules/binds.kdl#L1-L14)
 
 `spawn` takes the command as separate words, with no shell in between. `repeat=false` stops a held key from toggling the panel open and shut many times a second. `hotkey-overlay-title` is the human name for the bind; niri uses it in its own overlay, and so does yurice's cheatsheet. The `// section:` comments mean nothing to niri. They're for the cheatsheet too, as you'll see below.
 
@@ -81,7 +81,7 @@ Look at the media keys:
   XF86AudioRaiseVolume allow-when-locked=true hotkey-overlay-title="Volume up" { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
 ```
 
-[`config/niri/modules/binds.kdl:41`](../../config/niri/modules/binds.kdl#L41)
+[`config/niri/modules/binds.kdl:42`](../../config/niri/modules/binds.kdl#L42)
 
 The volume key calls PipeWire's `wpctl` directly, not the shell. That's deliberate. It works even if the shell has crashed or is restarting, and `allow-when-locked=true` lets it work on the lock screen. The shell still finds out. PipeWire tells the `Audio` service, and the volume island updates like it would after any other change. One source of truth again: nobody tells the shell "volume went up", it just sees it.
 
